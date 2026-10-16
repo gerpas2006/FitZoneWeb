@@ -1,0 +1,239 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background-color: #0c1017;
+  color: #ffffff;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.dashboard-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* Navbar */
+.navbar {
+  height: 60px;
+  background-color: #121824;
+  border-bottom: 1px solid #1e2638;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+}
+
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.logo-badge {
+  background-color: #ff5500;
+  color: #ffffff;
+  font-weight: bold;
+  font-size: 0.9rem;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+.logo-text {
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.logo-text .highlight {
+  color: #ff5500;
+}
+
+.badge-module {
+  background-color: #2b1d19;
+  color: #ff5500;
+  border: 1px solid #4a2717;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+.navbar-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.user-name {
+  color: #8c9ba5;
+  font-size: 0.9rem;
+}
+
+.btn-logout {
+  background-color: #1a2232;
+  border: 1px solid #2a354a;
+  color: #ffffff;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+/* Body */
+.dashboard-body {
+  display: flex;
+  flex: 1;
+}
+
+/* Main Content */
+.main-content {
+  flex: 1;
+  padding: 2.5rem;
+  background-color: #0f141d;
+}
+
+.page-header {
+  margin-bottom: 2rem;
+}
+
+.page-header h1 {
+  font-size: 2.2rem;
+  font-weight: 800;
+  margin: 0;
+}
+
+.subtitle {
+  color: #64748b;
+  font-size: 0.95rem;
+  margin-top: 6px;
+}
+
+/* Grid de Planes */
+.plans-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 380px));
+  gap: 1.5rem;
+  align-items: start;
+}
+
+/* Tarjeta base */
+.plan-card {
+  background-color: #121824;
+  border: 1px solid #1e2638;
+  border-radius: 14px;
+  padding: 1.8rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.plan-card.premium-card {
+  border: 1px solid #542b1b;
+}
+
+/* Header de la tarjeta */
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+
+.badge-plan {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 14px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.badge-plan.basic {
+  background-color: #1e2736;
+  color: #94a3b8;
+  border: 1px solid #2e3a4e;
+}
+
+.badge-plan.premium {
+  background-color: #311c15;
+  color: #ff6b2b;
+  border: 1px solid #542b1b;
+}
+
+.active-users {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+}
+
+.active-users .count {
+  font-size: 1.8rem;
+  font-weight: 800;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.active-users .label {
+  font-size: 0.75rem;
+  color: #64748b;
+  margin-top: 4px;
+}
+
+/* Precio */
+.card-price {
+  margin-bottom: 1rem;
+}
+
+.card-price .price {
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.card-price .price.highlight {
+  color: #ff5500;
+}
+
+.card-price .period {
+  font-size: 0.9rem;
+  color: #64748b;
+  margin-left: 4px;
+}
+
+.card-description {
+  color: #94a3b8;
+  font-size: 0.95rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Lista de características */
+.features-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.features-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #cbd5e1;
+  font-size: 0.95rem;
+}
+
+.check {
+  color: #94a3b8;
+  font-weight: bold;
+}
+
+.check.orange {
+  color: #ff5500;
+}

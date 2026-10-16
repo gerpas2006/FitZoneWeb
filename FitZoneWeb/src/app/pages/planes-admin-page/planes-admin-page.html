@@ -1,0 +1,82 @@
+<div class="dashboard-layout">
+  <!-- Barra de navegación superior -->
+  <header class="navbar">
+    <div class="navbar-brand">
+      <div class="logo">
+        <span class="logo-badge">FZ</span>
+        <span class="logo-text">FIT<span class="highlight">ZONE</span></span>
+      </div>
+      <span class="badge-module">Administración</span>
+    </div>
+
+    <div class="navbar-user">
+      <span class="user-name">admin</span>
+      <button class="btn-logout">Salir</button>
+    </div>
+  </header>
+
+  <div class="dashboard-body">
+    <!-- Componente del Menú Lateral -->
+    <app-menu-admin></app-menu-admin>
+
+    <!-- Contenido Principal -->
+    <main class="main-content">
+      <!-- Título de la página -->
+      <div class="page-header">
+        <h1>Planes</h1>
+        <p class="subtitle">Precios vigentes</p>
+      </div>
+
+      <!-- Grid de Tarjetas de Planes -->
+      <div class="plans-grid">
+        <!-- Tarjeta Plan BASICO -->
+        <div class="plan-card">
+          <div class="card-header">
+            <span class="badge-plan basic">BASICO</span>
+            <div class="active-users">
+              <span class="count">3</span>
+              <span class="label">socios activos</span>
+            </div>
+          </div>
+
+          <div class="card-price">
+            <span class="price">29.99€</span><span class="period">/mes</span>
+          </div>
+
+          <p class="card-description">Acceso a la sala de musculación</p>
+
+          <ul class="features-list">
+            <li><span class="check">✓</span> Sala de musculación</li>
+            <li><span class="check">✓</span> Vestuarios</li>
+            <li><span class="check">✓</span> Taquillas</li>
+          </ul>
+        </div>
+
+        <!-- Tarjeta Plan PREMIUM -->
+        <div class="plan-card premium-card">
+          <div class="card-header">
+            <span class="badge-plan premium">PREMIUM</span>
+            <div class="active-users">
+              <span class="count">4</span>
+              <span class="label">socios activos</span>
+            </div>
+          </div>
+
+          <div class="card-price">
+            <span class="price highlight">49.99€</span><span class="period">/mes</span>
+          </div>
+
+          <p class="card-description">Acceso completo + clases dirigidas</p>
+
+          <ul class="features-list">
+            <li><span class="check orange">✓</span> Sala de musculación</li>
+            <li><span class="check orange">✓</span> Clases dirigidas</li>
+            <li><span class="check orange">✓</span> Piscina</li>
+            <li><span class="check orange">✓</span> Vestuarios</li>
+            <li><span class="check orange">✓</span> Taquillas</li>
+          </ul>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>

@@ -1,1 +1,148 @@
-<p>socio-admin-page works!</p>
+<div class="dashboard-layout">
+  <!-- Barra de navegación superior -->
+  <header class="navbar">
+    <div class="navbar-brand">
+      <div class="logo">
+        <span class="logo-badge">FZ</span>
+        <span class="logo-text">FIT<span class="highlight">ZONE</span></span>
+      </div>
+      <span class="badge-module">Administración</span>
+    </div>
+
+    <div class="navbar-user">
+      <span class="user-name">admin</span>
+      <button class="btn-logout">Salir</button>
+    </div>
+  </header>
+
+  <div class="dashboard-body">
+    <!-- Componente del Menú Lateral llamado desde aquí -->
+    <app-menu-admin></app-menu-admin>
+
+    <!-- Contenido Principal -->
+    <main class="main-content">
+      <!-- Título y botón principal -->
+      <div class="page-header">
+        <div>
+          <h1>Socios</h1>
+          <p class="subtitle">8 registrados</p>
+        </div>
+        <button class="btn-primary">+ Nuevo socio</button>
+      </div>
+
+      <!-- Barra de Filtros y Búsqueda -->
+      <div class="filter-bar">
+        <div class="search-box">
+          <input type="text" placeholder="Buscar por nombre o DNI..." />
+        </div>
+
+        <div class="filter-group">
+          <select>
+            <option>Todos los estados</option>
+            <option>Activo</option>
+            <option>Inactivo</option>
+          </select>
+
+          <select>
+            <option>Todos los planes</option>
+            <option>PREMIUM</option>
+            <option>BASICO</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Tabla de Socios -->
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>DNI</th>
+              <th>NOMBRE</th>
+              <th>EMAIL</th>
+              <th>PLAN</th>
+              <th>ESTADO</th>
+              <th>MATRÍCULA</th>
+              <th>ALTA</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Fila 1 -->
+            <tr>
+              <td class="dni-cell">12345678Z</td>
+              <td class="name-cell">Carlos<br>Martínez<br>López</td>
+              <td class="email-cell">carlos@example.com</td>
+              <td>
+                <span class="badge badge-plan premium">PREMIUM</span>
+              </td>
+              <td>
+                <span class="badge badge-status activo">ACTIVO</span>
+              </td>
+              <td class="matricula-cell">1234ABC</td>
+              <td class="alta-cell">2024-01-15</td>
+            </tr>
+
+            <!-- Fila 2 -->
+            <tr>
+              <td class="dni-cell">87654321X</td>
+              <td class="name-cell">María<br>García<br>Ruiz</td>
+              <td class="email-cell">maria@example.com</td>
+              <td>
+                <span class="badge badge-plan">BASICO</span>
+              </td>
+              <td>
+                <span class="badge badge-status activo">ACTIVO</span>
+              </td>
+              <td class="matricula-cell">—</td>
+              <td class="alta-cell">2024-02-20</td>
+            </tr>
+
+            <!-- Fila 3 -->
+            <tr>
+              <td class="dni-cell">11223344B</td>
+              <td class="name-cell">Luis<br>Fernández<br>Torres</td>
+              <td class="email-cell">luis@example.com</td>
+              <td>
+                <span class="badge badge-plan premium">PREMIUM</span>
+              </td>
+              <td>
+                <span class="badge badge-status activo">ACTIVO</span>
+              </td>
+              <td class="matricula-cell">5678DEF</td>
+              <td class="alta-cell">2023-11-05</td>
+            </tr>
+
+            <!-- Fila 4 -->
+            <tr>
+              <td class="dni-cell">44332211C</td>
+              <td class="name-cell">Ana López<br>Sánchez</td>
+              <td class="email-cell">ana@example.com</td>
+              <td>
+                <span class="badge badge-plan">BASICO</span>
+              </td>
+              <td>
+                <span class="badge badge-status inactivo">INACTIVO</span>
+              </td>
+              <td class="matricula-cell">—</td>
+              <td class="alta-cell">2024-03-01</td>
+            </tr>
+
+            <!-- Fila 5 -->
+            <tr>
+              <td class="dni-cell">55667788D</td>
+              <td class="name-cell">Pedro<br>Jiménez</td>
+              <td class="email-cell">pedro@example.com</td>
+              <td>
+                <span class="badge badge-plan premium">PREMIUM</span>
+              </td>
+              <td>
+                <span class="badge badge-status activo">ACTIVO</span>
+              </td>
+              <td class="matricula-cell">—</td>
+              <td class="alta-cell">2024-04-10</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+</div>
