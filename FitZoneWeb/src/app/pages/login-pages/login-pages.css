@@ -57,12 +57,8 @@
 
 /* Card Formulario */
 .login-card {
-  background-color: #161c27;
-  border: 1px solid #232d3f;
-  border-radius: 12px;
   padding: 2rem;
   width: 100%;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
 }
 
 .login-card h2 {
