@@ -1,19 +1,60 @@
-<aside class="sidebar">
-  <nav class="sidebar-nav">
-    <a class="nav-item" routerLink="/sociosAdmin" routerLinkActive="active">
-      <span class="icon">👥</span> Socios
-    </a>
-    <a class="nav-item" routerLink="/planesAdmin" routerLinkActive="active">
-      <span class="icon">📋</span> Planes
-    </a>
-    <a class="nav-item" routerLink="/cuotasAdmin" routerLinkActive="active">
-      <span class="icon">💳</span> Cuotas
-    </a>
-    <a class="nav-item" routerLink="/accesosAdmin" routerLinkActive="active">
-      <span class="icon">🚪</span> Accesos
-    </a>
-    <a class="nav-item" routerLink="/informesAdmin" routerLinkActive="active">
-      <span class="icon">📊</span> Informes
-    </a>
+<!-- El contenedor dinámico añade/quita la clase 'collapsed' según la variable (isCollapsed) -->
+<aside class="sidebar" [class.collapsed]="isCollapsed">
+  <div class="sidebar-header-line"></div>
+
+  <div class="sidebar-header">
+    <span class="menu-title">MENÚ PRINCIPAL</span>
+    <button
+      class="toggle-btn"
+      (click)="toggleSidebar()"
+      type="button"
+      [attr.aria-label]="isCollapsed ? 'Abrir menú' : 'Cerrar menú'"
+      [attr.title]="isCollapsed ? 'Abrir menú' : 'Cerrar menú'"
+      [attr.aria-expanded]="!isCollapsed"
+      aria-controls="admin-menu-navigation"
+    >
+      <span>{{ isCollapsed ? '»' : '«' }}</span>
+    </button>
+  </div>
+
+  <nav id="admin-menu-navigation" class="sidebar-nav">
+    <ul>
+      <!-- Ítem seleccionado (Socios) -->
+      <li class="nav-item" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        <a routerLink="/sociosAdmin">
+          <span class="badge">SO</span>
+          <span class="nav-text">Socios</span>
+        </a>
+      </li>
+
+      <li class="nav-item" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        <a routerLink="/planesAdmin">
+          <span class="badge">PL</span>
+          <span class="nav-text">Planes</span>
+        </a>
+      </li>
+
+      <li class="nav-item" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        <a routerLink="/cuotasAdmin">
+          <span class="badge">CU</span>
+          <span class="nav-text">Cuotas</span>
+        </a>
+      </li>
+
+      <!-- Ítem enfocado / secundario (Accesos) -->
+      <li class="nav-item" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        <a routerLink="/accesosAdmin">
+          <span class="badge">AC</span>
+          <span class="nav-text">Accesos</span>
+        </a>
+      </li>
+
+      <li class="nav-item" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        <a routerLink="/informesAdmin">
+          <span class="badge">IN</span>
+          <span class="nav-text">Informes</span>
+        </a>
+      </li>
+    </ul>
   </nav>
 </aside>

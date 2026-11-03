@@ -1,0 +1,123 @@
+<div class="admin-layout">
+  <app-menu-admin></app-menu-admin>
+
+  <div class="page-container">
+    <app-admin-header></app-admin-header>
+
+  <main class="main-content">
+    <!-- Encabezado de la página con selector de Año -->
+    <div class="page-header">
+      <div class="header-titles">
+        <h1 class="page-title"><span class="accent-bar">|</span> INFORMES DE INGRESOS</h1>
+        <span class="subtitle">Cuotas pagadas por mes y plan</span>
+      </div>
+      <div class="year-selector">
+        <label for="anoSelect">Año:</label>
+        <input type="text" id="anoSelect" class="year-input" value="2026" />
+      </div>
+    </div>
+
+    <!-- Tarjetas de resumen (KPIs) -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-value text-accent">339.92€</span>
+        <span class="kpi-label">TOTAL 2026</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-value text-gray">89.97€</span>
+        <span class="kpi-label">BÁSICO</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-value text-accent">249.95€</span>
+        <span class="kpi-label">PREMIUM</span>
+      </div>
+    </div>
+
+    <!-- Gráfica de Barras Apiladas -->
+    <div class="chart-card">
+      <h2 class="chart-title">INGRESOS MENSUALES 2026</h2>
+
+      <div class="chart-container">
+        <!-- Eje de barras por meses -->
+        <div class="chart-bars">
+          <!-- Ene - Ago sin datos -->
+          <div class="bar-column"><div class="bar-wrapper"></div><span class="month-label">Ene</span></div>
+          <div class="bar-column"><div class="bar-wrapper"></div><span class="month-label">Feb</span></div>
+          <div class="bar-column"><div class="bar-wrapper"></div><span class="month-label">Mar</span></div>
+          <div class="bar-column"><div class="bar-wrapper"></div><span class="month-label">Abr</span></div>
+          <div class="bar-column"><div class="bar-wrapper"></div><span class="month-label">May</span></div>
+          <div class="bar-column"><div class="bar-wrapper"></div><span class="month-label">Jun</span></div>
+          <div class="bar-column"><div class="bar-wrapper"></div><span class="month-label">Jul</span></div>
+          <div class="bar-column"><div class="bar-wrapper"></div><span class="month-label">Ago</span></div>
+
+          <!-- Sep: solo básico -->
+          <div class="bar-column">
+            <div class="bar-wrapper">
+              <div class="bar-segment bar-basic" style="height: 15%;"></div>
+            </div>
+            <span class="month-label">Sep</span>
+          </div>
+
+          <!-- Oct: básico + premium -->
+          <div class="bar-column">
+            <div class="bar-wrapper">
+              <div class="bar-segment bar-premium" style="height: 45%;"></div>
+              <div class="bar-segment bar-basic" style="height: 15%;"></div>
+            </div>
+            <span class="month-label">Oct</span>
+          </div>
+
+          <!-- Nov: básico + premium alto -->
+          <div class="bar-column">
+            <div class="bar-wrapper">
+              <div class="bar-segment bar-premium" style="height: 65%;"></div>
+              <div class="bar-segment bar-basic" style="height: 15%;"></div>
+            </div>
+            <span class="month-label">Nov</span>
+          </div>
+
+          <!-- Dic sin datos -->
+          <div class="bar-column"><div class="bar-wrapper"></div><span class="month-label">Dic</span></div>
+        </div>
+      </div>
+
+      <!-- Leyenda -->
+      <div class="chart-legend">
+        <div class="legend-item">
+          <span class="legend-color color-premium"></span>
+          <span>Premium</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-color color-basic"></span>
+          <span>Básico</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabla Detallada -->
+    <div class="table-card">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>MES</th>
+            <th>PLAN BÁSICO</th>
+            <th>PLAN PREMIUM</th>
+            <th>TOTAL</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="font-bold">Septiembre</td>
+            <td class="text-secondary">29.99€</td>
+            <td class="text-accent">0.00€</td>
+            <td class="font-bold">29.99€</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- Botón flotante (?) -->
+  <button class="floating-help-btn" type="button" aria-label="Ayuda">?</button>
+  </div>
+</div>

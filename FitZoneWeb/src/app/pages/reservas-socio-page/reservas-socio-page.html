@@ -1,0 +1,50 @@
+<div class="admin-layout">
+  <app-menu-socio></app-menu-socio>
+
+  <div class="page-container">
+    <app-admin-header></app-admin-header>
+
+  <main class="main-content">
+    <!-- Encabezado de la página -->
+    <div class="page-header">
+      <h1 class="page-title"><span class="accent-bar">|</span> MIS RESERVAS</h1>
+      <span class="subtitle">1/3 reservas futuras activas</span>
+    </div>
+
+    <!-- Sección PRÓXIMAS -->
+    <section class="reservation-section">
+      <h2 class="section-label">PRÓXIMAS</h2>
+      
+      <div class="reservations-list">
+        <!-- Tarjeta de reserva próxima -->
+        <div class="reservation-card upcoming-card">
+          <div class="card-left">
+            <div class="time-badge">19:30</div>
+            <div class="activity-details">
+              <h3 class="activity-name">Pilates</h3>
+              <span class="activity-meta">2026-11-03 · Elena Vidal · Sala B</span>
+            </div>
+          </div>
+          <button type="button" class="btn-cancel">Cancelar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sección HISTORIAL -->
+    <section class="reservation-section">
+      <h2 class="section-label">HISTORIAL</h2>
+
+      <div class="reservations-list">
+        <!-- Tarjeta de historial -->
+        <div class="reservation-card history-card">
+          <div class="activity-details-inline">
+            <h3 class="activity-name-history">Spinning</h3>
+            <span class="history-date">2026-11-03 · 09:00</span>
+          </div>
+          <span class="status-completed">Completada</span>
+        </div>
+      </div>
+    </section>
+  </main>
+  </div>
+</div>

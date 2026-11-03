@@ -1,0 +1,224 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap');
+
+:host {
+  display: block;
+  font-family: 'Roboto', sans-serif;
+  color: #333333;
+}
+
+.admin-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.page-container {
+  flex: 1;
+  min-width: 0;
+  min-height: 100vh;
+  background-color: #f7f4ee;
+  background-image: 
+    linear-gradient(#e7e2d7 1px, transparent 1px),
+    linear-gradient(90deg, #e7e2d7 1px, transparent 1px);
+  background-size: 20px 20px;
+  position: relative;
+  padding-bottom: 40px;
+}
+
+.main-content {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 30px 20px;
+}
+
+/* Encabezado */
+.page-header {
+  margin-bottom: 25px;
+}
+
+.page-title {
+  font-size: 2.2rem;
+  font-weight: 900;
+  margin: 0;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #111111;
+}
+
+.accent-bar {
+  color: #c8441b;
+}
+
+/* Tarjeta Base */
+.card {
+  background-color: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #e0dad0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+  padding: 25px 30px;
+}
+
+/* Tarjeta Perfil */
+.profile-card {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  margin-bottom: 25px;
+}
+
+.avatar-circle {
+  width: 75px;
+  height: 75px;
+  min-width: 75px;
+  background-color: #cb461c;
+  border-radius: 20px;
+  color: #ffffff;
+  font-size: 1.8rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: -0.5px;
+}
+
+.profile-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.user-name {
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: #1a1a1a;
+  margin: 0 0 4px 0;
+  line-height: 1.1;
+}
+
+.member-since {
+  font-size: 0.85rem;
+  color: #777777;
+  margin-bottom: 12px;
+}
+
+.badges-container {
+  display: flex;
+  gap: 8px;
+}
+
+/* Badges */
+.badge {
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.badge-active,
+.badge-status-ok {
+  background-color: #d8f3e1;
+  color: #278848;
+}
+
+.badge-premium {
+  background-color: #faede6;
+  color: #c8441b;
+  border: 1px solid #f3cfc2;
+}
+
+/* Rejilla de Datos Personales */
+.details-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+@media (max-width: 600px) {
+  .details-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.info-card {
+  background-color: #faf7f2;
+  border: 1px solid #ece6db;
+  border-radius: 12px;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.info-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #777064;
+  letter-spacing: 0.5px;
+}
+
+.info-value {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #222222;
+}
+
+.font-mono {
+  font-family: monospace, monospace;
+}
+
+/* Tarjeta del Plan */
+.plan-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.plan-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.plan-title {
+  font-size: 1.1rem;
+  font-weight: 900;
+  color: #1a1a1a;
+  margin: 0;
+  letter-spacing: 0.5px;
+}
+
+.price-container {
+  margin-bottom: 15px;
+}
+
+.price-amount {
+  font-size: 2.2rem;
+  font-weight: 900;
+  color: #c8441b;
+}
+
+.price-period {
+  font-size: 0.9rem;
+  color: #666666;
+  font-weight: 500;
+}
+
+.features-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.features-list li {
+  font-size: 0.9rem;
+  color: #555555;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bullet {
+  color: #c8441b;
+}

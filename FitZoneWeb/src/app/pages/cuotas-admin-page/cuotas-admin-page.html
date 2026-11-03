@@ -1,1 +1,146 @@
-<p>cuotas-admin-page works!</p>
+<div class="admin-layout">
+  <app-menu-admin></app-menu-admin>
+
+	<div class="page-container">
+		<app-admin-header></app-admin-header>
+
+		<main class="main-content">
+    <!-- Encabezado de la página -->
+    <div class="page-header">
+      <h1 class="page-title"><span class="accent-bar">|</span> CUOTAS</h1>
+      <span class="subtitle">Gestión de pagos mensuales</span>
+    </div>
+
+    <!-- Tarjetas de resumen (KPIs) -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-value text-amber">3</span>
+        <span class="kpi-label">PENDIENTES</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-value text-green">4</span>
+        <span class="kpi-label">PAGADAS</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-value text-accent">179.96€</span>
+        <span class="kpi-label">INGRESADO</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-value text-red">3</span>
+        <span class="kpi-label">MOROSOS ESTE MES</span>
+      </div>
+    </div>
+
+    <!-- Grid principal de contenido -->
+    <div class="content-grid">
+      <!-- Columna izquierda: Formulario Generar Cuotas -->
+      <div class="card form-card">
+        <h2 class="card-title">GENERAR CUOTAS</h2>
+        <form class="generator-form">
+          <div class="form-group">
+            <label for="mes">MES</label>
+            <select id="mes" name="mes" class="form-control">
+              <option value="Noviembre" selected>Noviembre</option>
+              <option value="Diciembre">Diciembre</option>
+              <option value="Enero">Enero</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="ano">AÑO</label>
+            <input type="text" id="ano" name="ano" class="form-control" value="2026" />
+          </div>
+
+          <button type="submit" class="btn-submit">Generar cuotas de Noviembre</button>
+        </form>
+      </div>
+
+      <!-- Columna derecha: Lista de Cuotas del Mes -->
+      <div class="card list-card">
+        <div class="list-header">
+          <h2 class="card-title">CUOTAS DEL MES</h2>
+          <div class="filters">
+            <select class="filter-select">
+              <option value="Noviembre" selected>Noviembre</option>
+            </select>
+            <input type="text" class="filter-input-year" value="2026" readonly />
+          </div>
+        </div>
+
+        <div class="cuotas-list">
+          <div class="cuota-item">
+            <div class="user-info">
+              <span class="user-name">Carlos Martínez López</span>
+              <span class="user-dni">12345678Z</span>
+            </div>
+            <div class="cuota-actions">
+              <span class="cuota-price">49.99€</span>
+              <span class="badge badge-pagada">PAGADA</span>
+            </div>
+          </div>
+
+          <div class="cuota-item">
+            <div class="user-info">
+              <span class="user-name">María García Ruiz</span>
+              <span class="user-dni">87654321X</span>
+            </div>
+            <div class="cuota-actions">
+              <span class="cuota-price">29.99€</span>
+              <span class="badge badge-pendiente">PENDIENTE</span>
+              <button type="button" class="btn-cobrar">Cobrar</button>
+            </div>
+          </div>
+
+          <div class="cuota-item">
+            <div class="user-info">
+              <span class="user-name">Luis Fernández Torres</span>
+              <span class="user-dni">11223344B</span>
+            </div>
+            <div class="cuota-actions">
+              <span class="cuota-price">49.99€</span>
+              <span class="badge badge-pagada">PAGADA</span>
+            </div>
+          </div>
+
+          <div class="cuota-item">
+            <div class="user-info">
+              <span class="user-name">Pedro Jiménez Moreno</span>
+              <span class="user-dni">55667788D</span>
+            </div>
+            <div class="cuota-actions">
+              <span class="cuota-price">49.99€</span>
+              <span class="badge badge-pendiente">PENDIENTE</span>
+              <button type="button" class="btn-cobrar">Cobrar</button>
+            </div>
+          </div>
+
+          <div class="cuota-item">
+            <div class="user-info">
+              <span class="user-name">Laura González Navarro</span>
+              <span class="user-dni">99887766E</span>
+            </div>
+            <div class="cuota-actions">
+              <span class="cuota-price">29.99€</span>
+              <span class="badge badge-pagada">PAGADA</span>
+            </div>
+          </div>
+
+          <div class="cuota-item">
+            <div class="user-info">
+              <span class="user-name">Javier Díaz Castro</span>
+              <span class="user-dni">77665544F</span>
+            </div>
+            <div class="cuota-actions">
+              <span class="cuota-price">49.99€</span>
+              <span class="badge badge-pagada">PAGADA</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Botón flotante (?) -->
+  <button class="floating-help-btn" type="button" aria-label="Ayuda">?</button>
+	</div>
+</div>

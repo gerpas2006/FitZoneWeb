@@ -1,214 +1,206 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap');
+
 :host {
   display: block;
-  min-height: 100vh;
-  background-color: #0c1017;
-  color: #ffffff;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-family: 'Roboto', sans-serif;
+  color: #333333;
 }
 
-.dashboard-layout {
+.admin-layout {
   display: flex;
-  flex-direction: column;
   min-height: 100vh;
 }
 
-/* Navbar */
-.navbar {
+.page-container {
+  min-height: 100vh;
+  flex: 1;
+  min-width: 0;
+  background-color: #f7f4ee;
+  background-image: 
+    linear-gradient(#e7e2d7 1px, transparent 1px),
+    linear-gradient(90deg, #e7e2d7 1px, transparent 1px);
+  background-size: 20px 20px;
+  position: relative;
+}
+
+/* Header superior */
+.top-header {
   height: 60px;
-  background-color: #121824;
-  border-bottom: 1px solid #1e2638;
+  background-color: #ffffff;
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  padding: 0 1.5rem;
+  align-items: center;
+  padding: 0 30px;
 }
 
-.navbar-brand {
+.section-name {
+  color: #777777;
+  font-size: 0.95rem;
+}
+
+.header-user {
   display: flex;
   align-items: center;
   gap: 15px;
 }
 
-.logo {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.logo-badge {
-  background-color: #ff5500;
-  color: #ffffff;
-  font-weight: bold;
-  font-size: 0.9rem;
-  padding: 4px 8px;
-  border-radius: 4px;
-}
-
-.logo-text {
-  font-size: 1.3rem;
-  font-weight: 800;
-  letter-spacing: 0.5px;
-}
-
-.logo-text .highlight {
-  color: #ff5500;
-}
-
-.badge-module {
-  background-color: #2b1d19;
-  color: #ff5500;
-  border: 1px solid #4a2717;
-  font-size: 0.8rem;
-  font-weight: 600;
-  padding: 4px 10px;
-  border-radius: 6px;
-}
-
-.navbar-user {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.user-name {
-  color: #8c9ba5;
+.username {
+  color: #555555;
   font-size: 0.9rem;
 }
 
 .btn-logout {
-  background-color: #1a2232;
-  border: 1px solid #2a354a;
-  color: #ffffff;
-  padding: 6px 14px;
-  border-radius: 6px;
+  background: transparent;
+  border: 1px solid #d0c9bd;
+  border-radius: 4px;
+  padding: 8px 14px;
+  font-weight: 700;
+  font-size: 0.75rem;
+  color: #444444;
   cursor: pointer;
-  font-size: 0.85rem;
+  letter-spacing: 0.5px;
+  transition: all 0.2s;
 }
 
-/* Body */
-.dashboard-body {
-  display: flex;
-  flex: 1;
+.btn-logout:hover {
+  background-color: #f2ede4;
 }
 
-/* Main Content */
+/* Línea divisoria naranja */
+.header-line {
+  height: 4px;
+  background-color: #c8441b;
+}
+
+/* Contenido Principal */
 .main-content {
-  flex: 1;
-  padding: 2.5rem;
-  background-color: #0f141d;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 30px 20px;
 }
 
 .page-header {
-  margin-bottom: 2rem;
+  margin-bottom: 25px;
 }
 
-.page-header h1 {
+.page-title {
   font-size: 2.2rem;
-  font-weight: 800;
+  font-weight: 900;
   margin: 0;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #111111;
+}
+
+.accent-bar {
+  color: #c8441b;
 }
 
 .subtitle {
-  color: #64748b;
-  font-size: 0.95rem;
-  margin-top: 6px;
+  display: block;
+  font-size: 0.9rem;
+  color: #777777;
+  margin-top: 4px;
 }
 
-/* Grid de Planes */
+/* Rejilla de planes */
 .plans-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 380px));
-  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 400px));
+  gap: 25px;
   align-items: start;
 }
 
-/* Tarjeta base */
+/* Tarjetas */
 .plan-card {
-  background-color: #121824;
-  border: 1px solid #1e2638;
-  border-radius: 14px;
-  padding: 1.8rem;
-  display: flex;
-  flex-direction: column;
+  background-color: #ffffff;
+  border: 1px solid #e0dad0;
+  border-radius: 16px;
+  padding: 30px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
 }
 
-.plan-card.premium-card {
-  border: 1px solid #542b1b;
+.plan-card.plan-premium {
+  border-color: #f3cfc2;
+  box-shadow: 0 4px 15px rgba(200, 68, 27, 0.06);
 }
 
-/* Header de la tarjeta */
-.card-header {
+.plan-card-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-bottom: 1rem;
+  margin-bottom: 15px;
 }
 
-.badge-plan {
-  display: inline-block;
-  padding: 6px 12px;
-  border-radius: 14px;
-  font-size: 0.75rem;
+/* Badges */
+.plan-badge {
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.5px;
 }
 
-.badge-plan.basic {
-  background-color: #1e2736;
-  color: #94a3b8;
-  border: 1px solid #2e3a4e;
+.badge-basic {
+  background-color: #ece8df;
+  color: #666666;
+  border: 1px solid #dad5c9;
 }
 
-.badge-plan.premium {
-  background-color: #311c15;
-  color: #ff6b2b;
-  border: 1px solid #542b1b;
+.badge-premium {
+  background-color: #faede6;
+  color: #c8441b;
+  border: 1px solid #f3cfc2;
 }
 
-.active-users {
-  text-align: right;
+/* Contador de socios */
+.members-count {
   display: flex;
   flex-direction: column;
+  align-items: flex-end;
 }
 
-.active-users .count {
+.count-number {
   font-size: 1.8rem;
-  font-weight: 800;
+  font-weight: 900;
   line-height: 1;
-  color: #ffffff;
+  color: #1a1a1a;
 }
 
-.active-users .label {
+.count-label {
   font-size: 0.75rem;
-  color: #64748b;
-  margin-top: 4px;
+  color: #777777;
+  margin-top: 2px;
 }
 
-/* Precio */
-.card-price {
-  margin-bottom: 1rem;
+/* Precios */
+.price-container {
+  margin-bottom: 15px;
 }
 
-.card-price .price {
+.price-amount {
   font-size: 2.2rem;
-  font-weight: 800;
-  color: #ffffff;
+  font-weight: 900;
+  color: #222222;
 }
 
-.card-price .price.highlight {
-  color: #ff5500;
+.price-premium .price-amount {
+  color: #c8441b;
 }
 
-.card-price .period {
+.price-period {
   font-size: 0.9rem;
-  color: #64748b;
-  margin-left: 4px;
+  color: #666666;
+  font-weight: 500;
 }
 
-.card-description {
-  color: #94a3b8;
+.plan-summary {
   font-size: 0.95rem;
-  margin-bottom: 1.5rem;
+  font-weight: 500;
+  color: #444444;
+  margin: 0 0 20px 0;
 }
 
 /* Lista de características */
@@ -222,18 +214,34 @@
 }
 
 .features-list li {
+  font-size: 0.9rem;
+  color: #555555;
   display: flex;
   align-items: center;
-  gap: 10px;
-  color: #cbd5e1;
-  font-size: 0.95rem;
+  gap: 8px;
 }
 
-.check {
-  color: #94a3b8;
-  font-weight: bold;
+.bullet {
+  color: #888888;
 }
 
-.check.orange {
-  color: #ff5500;
+.bullet-accent {
+  color: #c8441b;
+}
+
+/* Botón flotante (?) */
+.floating-help-btn {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  border: 1px solid #d4ceb8;
+  color: #555555;
+  font-weight: 700;
+  font-size: 1.1rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
 }

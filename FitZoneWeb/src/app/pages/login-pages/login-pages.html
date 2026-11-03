@@ -1,41 +1,44 @@
-<div class="login-container">
-  <!-- Header / Logo -->
-  <header class="brand-header">
-    <div class="logo">
-      <span class="logo-badge">FZ</span>
-      <span class="logo-text">FIT<span class="highlight">ZONE</span></span>
-    </div>
-    <p class="subtitle">SafaReyes · Planta 1</p>
-  </header>
-
-  <!-- Formulario de Iniciar Sesión -->
-  <main class="login-card">
-    <h2>Iniciar sesión</h2>
+<div class="login-page">
+  <div class="login-card">
+    <div class="card-header-line"></div>
     
-    <form>
-      <div class="form-group">
-        <label for="username">USUARIO</label>
-        <input 
-          type="text" 
-          id="username" 
-          name="username" 
-          placeholder="Nombre de usuario" 
-          required
-        />
+    <div class="card-body">
+      <!-- Logo y Título de marca -->
+      <div class="brand-container">
+        <div class="logo-circle">FZ</div>
+        <div class="brand-text">
+          <span class="brand-title">FITZONE</span>
+          <span class="brand-subtitle">CLUB DEPORTIVO</span>
+        </div>
       </div>
 
-      <div class="form-group">
-        <label for="password">CONTRASEÑA</label>
-        <input 
-          type="password" 
-          id="password" 
-          name="password" 
-          placeholder="Contraseña" 
-          required
-        />
-      </div>
+      <hr class="divider" />
 
-      <button type="submit" class="btn-submit">Entrar</button>
-    </form>
-  </main>
+      <!-- Textos de Encabezado -->
+      <span class="section-tag">ACCESO DE MIEMBROS</span>
+      <h1 class="main-title">BIENVENIDO A FITZONE</h1>
+      <p class="description">Identifícate para entrar en tu zona del gimnasio.</p>
+
+      <!-- Formulario de Acceso -->
+      <form class="login-form" (ngSubmit)="onSubmit()" #loginForm="ngForm">
+        <div class="form-group">
+          <label for="usuario">USUARIO</label>
+          <input type="text" id="usuario" name="username" [(ngModel)]="credentials.username" autocomplete="username" required />
+        </div>
+
+        <div class="form-group">
+          <label for="password">CONTRASEÑA</label>
+          <input type="password" id="password" name="password" [(ngModel)]="credentials.password" autocomplete="current-password" required />
+        </div>
+
+        @if (errorMessage) {
+          <p class="error-message" role="alert">{{ errorMessage }}</p>
+        }
+
+        <button type="submit" class="btn-submit" [disabled]="loading || loginForm.invalid">
+          {{ loading ? 'ENTRANDO...' : 'ENTRAR' }}
+        </button>
+      </form>
+    </div>
+  </div>
 </div>

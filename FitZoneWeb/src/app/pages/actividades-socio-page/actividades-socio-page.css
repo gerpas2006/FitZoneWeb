@@ -1,0 +1,204 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap');
+
+:host {
+  display: block;
+  font-family: 'Roboto', sans-serif;
+  color: #333333;
+}
+
+.admin-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.page-container {
+  flex: 1;
+  min-width: 0;
+  min-height: 100vh;
+  background-color: #f7f4ee;
+  background-image: 
+    linear-gradient(#e7e2d7 1px, transparent 1px),
+    linear-gradient(90deg, #e7e2d7 1px, transparent 1px);
+  background-size: 20px 20px;
+  position: relative;
+  padding-bottom: 40px;
+}
+
+.main-content {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 30px 20px;
+}
+
+/* Encabezado */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.page-title {
+  font-size: 2.2rem;
+  font-weight: 900;
+  margin: 0;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #111111;
+}
+
+.accent-bar {
+  color: #c8441b;
+}
+
+.date-picker-container {
+  display: flex;
+  align-items: center;
+}
+
+.date-input {
+  height: 40px;
+  background-color: #ede9e0;
+  border: 1px solid #ddd7ca;
+  border-radius: 6px;
+  padding: 0 12px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #333333;
+  outline: none;
+  cursor: pointer;
+}
+
+/* Rejilla de Actividades */
+.activities-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 25px;
+}
+
+@media (max-width: 768px) {
+  .activities-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Tarjetas */
+.activity-card {
+  background-color: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #e0dad0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+  padding: 25px 30px;
+  display: flex;
+  flex-direction: column;
+}
+
+.activity-card.border-reserved {
+  border-color: #f3cfc2;
+}
+
+.card-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 6px;
+}
+
+.activity-title {
+  font-size: 1.3rem;
+  font-weight: 900;
+  color: #1a1a1a;
+  margin: 0;
+  letter-spacing: 0.5px;
+}
+
+.instructor-room {
+  font-size: 0.85rem;
+  color: #666666;
+  margin-bottom: 18px;
+}
+
+.time-slots-info {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.time-duration {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #333333;
+}
+
+.available-places {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #278848;
+}
+
+/* Barra de progreso */
+.progress-container {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 15px;
+}
+
+.progress-bar-bg {
+  width: 100%;
+  height: 6px;
+  background-color: #f1ede5;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background-color: #278848;
+  border-radius: 3px;
+}
+
+.progress-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: #888888;
+}
+
+/* Badges */
+.badge {
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.badge-reserved {
+  background-color: #fdf3eb;
+  color: #a36528;
+  border: 1px solid #f4decb;
+}
+
+/* Botón Reservar */
+.btn-reserve {
+  width: 100%;
+  height: 44px;
+  background-color: #faede6;
+  color: #c8441b;
+  border: 1px solid #f3cfc2;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: auto;
+  transition: all 0.2s ease;
+}
+
+.btn-reserve:hover {
+  background-color: #f5dfd3;
+}

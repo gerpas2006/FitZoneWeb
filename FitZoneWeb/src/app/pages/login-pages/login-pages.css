@@ -1,120 +1,180 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,700;0,900;1,400&display=swap');
+
 :host {
+  display: block;
+  font-family: 'Roboto', sans-serif;
+}
+
+/* Fondo con fotografía de gimnasio y capa de contraste */
+.login-page {
+  min-height: 100vh;
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 100vh;
-  background-color: #0f141d;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  color: #ffffff;
+  background: 
+    linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)),
+    url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=1920&auto=format&fit=crop') center/cover no-repeat;
+  padding: 20px;
+  box-sizing: border-box;
 }
 
-.login-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+/* Tarjeta principal */
+.login-card {
   width: 100%;
-  max-width: 400px;
-  padding: 20px;
+  max-width: 440px;
+  background-color: #ffffff;
+  border-radius: 4px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+}
+
+/* Línea superior naranja */
+.card-header-line {
+  height: 6px;
+  background-color: #cb461c;
+}
+
+.card-body {
+  padding: 35px 40px 45px 40px;
 }
 
 /* Logo */
-.brand-header {
-  text-align: center;
-  margin-bottom: 2rem;
+.brand-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
 }
 
-.logo {
+.logo-circle {
+  width: 44px;
+  height: 44px;
+  background-color: #cb461c;
+  border-radius: 50%;
+  color: #ffffff;
+  font-weight: 900;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  font-size: 1.1rem;
+  letter-spacing: -0.5px;
 }
 
-.logo-badge {
-  background-color: #ff5500;
-  color: #ffffff;
-  font-weight: bold;
-  font-size: 1.2rem;
-  padding: 6px 10px;
-  border-radius: 6px;
+.brand-text {
+  display: flex;
+  flex-direction: column;
 }
 
-.logo-text {
-  font-size: 2rem;
-  font-weight: 800;
-  letter-spacing: 1px;
+.brand-title {
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: #1a1a1a;
+  line-height: 1;
+  letter-spacing: 0.5px;
 }
 
-.logo-text .highlight {
-  color: #ff5500;
-}
-
-.subtitle {
-  color: #7a8b9e;
-  font-size: 0.85rem;
-  margin-top: 6px;
-}
-
-/* Card Formulario */
-.login-card {
-  padding: 2rem;
-  width: 100%;
-}
-
-.login-card h2 {
-  font-size: 1.3rem;
+.brand-subtitle {
+  font-size: 0.65rem;
   font-weight: 700;
-  margin-bottom: 1.5rem;
+  color: #666666;
+  letter-spacing: 0.8px;
+  margin-top: 3px;
+}
+
+.divider {
+  border: none;
+  border-top: 1px solid #eee8e0;
+  margin: 0 0 25px 0;
+}
+
+/* Textos informativos */
+.section-tag {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #8c857b;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+
+.main-title {
+  font-size: 1.65rem;
+  font-weight: 900;
+  color: #111111;
+  margin: 0 0 10px 0;
+  letter-spacing: 0.5px;
+}
+
+.description {
+  font-size: 0.85rem;
+  color: #666666;
+  margin: 0 0 30px 0;
+  line-height: 1.4;
+}
+
+/* Formulario */
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
 .form-group {
   display: flex;
   flex-direction: column;
-  margin-bottom: 1.2rem;
+  gap: 6px;
 }
 
 .form-group label {
   font-size: 0.75rem;
-  font-weight: 600;
-  color: #8c9ba5;
-  margin-bottom: 6px;
+  font-weight: 700;
+  color: #555555;
   letter-spacing: 0.5px;
 }
 
 .form-group input {
-  background-color: #1d2533;
-  border: 1px solid #2a3547;
-  border-radius: 8px;
-  padding: 12px 14px;
-  color: #ffffff;
+  height: 42px;
+  background-color: #eeebe3;
+  border: 1px solid #e0dad0;
+  border-radius: 3px;
+  padding: 0 12px;
   font-size: 0.95rem;
+  color: #333333;
   outline: none;
-  transition: border-color 0.2s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .form-group input:focus {
-  border-color: #ff5500;
+  background-color: #ffffff;
+  border-color: #cb461c;
 }
 
-.form-group input::placeholder {
-  color: #556375;
-}
-
-/* Botón */
 .btn-submit {
-  width: 100%;
-  background-color: #ff5500;
+  height: 44px;
+  background-color: #cb461c;
   color: #ffffff;
   border: none;
-  border-radius: 8px;
-  padding: 12px;
-  font-size: 1rem;
+  border-radius: 3px;
+  font-size: 0.9rem;
   font-weight: 700;
+  letter-spacing: 1px;
   cursor: pointer;
-  margin-top: 0.5rem;
+  margin-top: 5px;
   transition: background-color 0.2s ease;
 }
 
 .btn-submit:hover {
-  background-color: #e04b00;
+  background-color: #b33b15;
+}
+
+.btn-submit:disabled {
+  background-color: #b8b1a8;
+  cursor: wait;
+}
+
+.error-message {
+  margin: 0;
+  color: #b42318;
+  font-size: 0.8rem;
+  line-height: 1.4;
 }

@@ -1,0 +1,171 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap');
+
+:host {
+  display: block;
+  font-family: 'Roboto', sans-serif;
+  color: #333333;
+}
+
+.admin-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.page-container {
+  flex: 1;
+  min-width: 0;
+  min-height: 100vh;
+  background-color: #f7f4ee;
+  background-image: 
+    linear-gradient(#e7e2d7 1px, transparent 1px),
+    linear-gradient(90deg, #e7e2d7 1px, transparent 1px);
+  background-size: 20px 20px;
+  position: relative;
+  padding-bottom: 40px;
+}
+
+.main-content {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 30px 20px;
+}
+
+/* Encabezado */
+.page-header {
+  margin-bottom: 30px;
+}
+
+.page-title {
+  font-size: 2.2rem;
+  font-weight: 900;
+  margin: 0;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #111111;
+}
+
+.accent-bar {
+  color: #c8441b;
+}
+
+.subtitle {
+  display: block;
+  font-size: 0.9rem;
+  color: #777777;
+  margin-top: 4px;
+}
+
+/* Secciones */
+.reservation-section {
+  margin-bottom: 30px;
+}
+
+.section-label {
+  font-size: 0.8rem;
+  font-weight: 900;
+  color: #666666;
+  letter-spacing: 0.5px;
+  margin: 0 0 12px 0;
+}
+
+.reservations-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+/* Tarjeta Base */
+.reservation-card {
+  background-color: #ffffff;
+  border-radius: 16px;
+  padding: 16px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+}
+
+/* Tarjeta Próximas */
+.upcoming-card {
+  border: 1px solid #f3cfc2;
+}
+
+.card-left {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.time-badge {
+  background-color: #faede6;
+  color: #c8441b;
+  font-weight: 900;
+  font-size: 1.1rem;
+  padding: 12px 18px;
+  border-radius: 12px;
+}
+
+.activity-details {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.activity-name {
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #1a1a1a;
+  margin: 0;
+}
+
+.activity-meta {
+  font-size: 0.85rem;
+  color: #666666;
+}
+
+/* Botón Cancelar */
+.btn-cancel {
+  background-color: #fdeaea;
+  color: #c83737;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 18px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.btn-cancel:hover {
+  background-color: #f8d2d2;
+}
+
+/* Tarjeta Historial */
+.history-card {
+  border: 1px solid #e0dad0;
+}
+
+.activity-details-inline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.activity-name-history {
+  font-size: 1rem;
+  font-weight: 900;
+  color: #444444;
+  margin: 0;
+}
+
+.history-date {
+  font-size: 0.85rem;
+  color: #777777;
+}
+
+.status-completed {
+  font-size: 0.85rem;
+  color: #777777;
+}

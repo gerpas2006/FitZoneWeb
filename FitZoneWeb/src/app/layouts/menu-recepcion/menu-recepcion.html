@@ -1,0 +1,50 @@
+<aside class="sidebar" [class.collapsed]="isCollapsed">
+  <div class="sidebar-header-line"></div>
+
+  <div class="sidebar-header">
+    <span class="menu-title">MENÚ PRINCIPAL</span>
+    <button
+      class="toggle-btn"
+      (click)="toggleSidebar()"
+      type="button"
+      [attr.aria-label]="isCollapsed ? 'Abrir menú' : 'Cerrar menú'"
+      [attr.title]="isCollapsed ? 'Abrir menú' : 'Cerrar menú'"
+      [attr.aria-expanded]="!isCollapsed"
+      aria-controls="reception-menu-navigation"
+    >
+      <span>{{ isCollapsed ? '»' : '«' }}</span>
+    </button>
+  </div>
+
+  <nav id="reception-menu-navigation" class="sidebar-nav">
+    <ul>
+      <li class="nav-item" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        <a routerLink="/tornoRecepcion">
+          <span class="badge">TO</span>
+          <span class="nav-text">Torno</span>
+        </a>
+      </li>
+
+      <li class="nav-item" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        <a routerLink="/sociosRecepcion">
+          <span class="badge">SO</span>
+          <span class="nav-text">Socios</span>
+        </a>
+      </li>
+
+      <li class="nav-item" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        <a routerLink="/cuotasRecepcion">
+          <span class="badge">CU</span>
+          <span class="nav-text">Cuotas</span>
+        </a>
+      </li>
+
+      <li class="nav-item" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        <a routerLink="/aforoRecepcion">
+          <span class="badge">AF</span>
+          <span class="nav-text">Aforo</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+</aside>
