@@ -22,17 +22,29 @@
             type="text" 
             id="dniInput" 
             class="dni-input" 
+            [(ngModel)]="dni"
+            (keyup.enter)="registrarEntrada()"
             placeholder="DNI del socio (ej: 12345678Z)" 
             autocomplete="off" 
           />
         </div>
 
         <div class="button-group">
-          <button type="button" class="btn-primary">REGISTRAR ENTRADA</button>
-          <button type="button" class="btn-secondary">REGISTRAR SALIDA</button>
+          <button type="button" class="btn-primary" (click)="registrarEntrada()" [disabled]="procesando">
+            {{ procesando ? 'PROCESANDO...' : 'REGISTRAR ENTRADA' }}
+          </button>
+          <button type="button" class="btn-secondary" (click)="registrarSalida()" [disabled]="procesando">
+            REGISTRAR SALIDA
+          </button>
         </div>
 
         <span class="helper-text">Presiona Enter para registrar entrada</span>
+        @if (resultado) {
+          <span class="helper-text result-text">{{ resultado }}</span>
+        }
+        @if (error) {
+          <span class="helper-text error-text">{{ error }}</span>
+        }
       </div>
 
       <!-- Tarjeta Aforo Actual -->
@@ -40,19 +52,19 @@
         <h2 class="card-title">AFORO ACTUAL</h2>
 
         <div class="aforo-count-container">
-          <span class="count-number">3</span>
-          <span class="count-max">/ 150 personas</span>
+          <span class="count-number">{{ aforo.personasDentro }}</span>
+          <span class="count-max">/ {{ aforo.aforoMaximo }} personas</span>
         </div>
 
         <!-- Barra de progreso -->
         <div class="progress-container">
           <div class="progress-bar-bg">
-            <div class="progress-bar-fill" style="width: 2%;"></div>
+            <div class="progress-bar-fill" [style.width.%]="porcentajeAforo"></div>
           </div>
           <div class="progress-labels">
             <span>0</span>
-            <span class="occupancy-text">2% ocupado</span>
-            <span>150</span>
+            <span class="occupancy-text">{{ porcentajeAforo.toFixed(0) }}% ocupado</span>
+            <span>{{ aforo.aforoMaximo }}</span>
           </div>
         </div>
       </div>
@@ -64,9 +76,23 @@
         <h2 class="activity-title">Actividad reciente (sesión)</h2>
       </div>
 
-      <div class="activity-empty">
-        <p>Sin actividad aún.</p>
-      </div>
+      @if (actividad.length === 0) {
+        <div class="activity-empty">
+          <p>Sin actividad aún.</p>
+        </div>
+      } @else {
+        <div class="activity-list">
+          @for (evento of actividad; track evento.respuesta.id) {
+            <div class="activity-item">
+              <span class="activity-time">{{ formatearHora(evento.respuesta.fechaHoraEntrada) }}</span>
+              <span class="activity-type">{{ evento.tipo }}</span>
+              <span [class.activity-success]="evento.respuesta.resultado" [class.activity-error]="!evento.respuesta.resultado">
+                {{ evento.respuesta.resultado ? 'PERMITIDO' : evento.respuesta.motivoRechazo }}
+              </span>
+            </div>
+          }
+        </div>
+      }
     </div>
   </main>
 </div>

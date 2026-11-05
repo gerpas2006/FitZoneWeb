@@ -9,18 +9,11 @@
     <div class="page-header">
       <div class="title-container">
         <h1 class="page-title"><span class="accent-bar">|</span> SOCIOS</h1>
-        <span class="total-count">7 activos · 8 total</span>
+        <span class="total-count">
+          {{ listaSocios.length }} total
+        </span>
       </div>
       <button type="button" class="btn-primary">+ Nuevo socio</button>
-    </div>
-
-    <!-- Buscador -->
-    <div class="search-container">
-      <input 
-        type="text" 
-        class="search-input" 
-        placeholder="Buscar por nombre o DNI..." 
-      />
     </div>
 
     <!-- Tabla de Socios -->
@@ -32,81 +25,31 @@
             <th>NOMBRE</th>
             <th>PLAN</th>
             <th>ESTADO</th>
-            <th>CUOTA MES</th>
-            <th>DENTRO</th>
-            <th>ACCIONES</th>
+            <th>EMAIL</th>
+            <th>TELÉFONO</th>
           </tr>
         </thead>
         <tbody>
-          <tr>
-            <td class="text-secondary font-mono">12345678Z</td>
-            <td class="font-bold">Carlos Martínez López</td>
-            <td><span class="badge badge-plan-premium">PREMIUM</span></td>
-            <td><span class="badge badge-status-active">ACTIVO</span></td>
-            <td><span class="badge badge-cuota-aldia">AL DÍA</span></td>
-            <td class="text-secondary">Sí</td>
-            <td><button class="btn-action btn-edit">Editar</button></td>
-          </tr>
-
-          <tr>
-            <td class="text-secondary font-mono">87654321X</td>
-            <td class="font-bold">María García Ruiz</td>
-            <td><span class="badge badge-plan-basic">BASICO</span></td>
-            <td><span class="badge badge-status-active">ACTIVO</span></td>
-            <td><span class="badge badge-cuota-pendiente">PENDIENTE</span></td>
-            <td class="text-secondary">No</td>
-            <td><button class="btn-action btn-edit">Editar</button></td>
-          </tr>
-
-          <tr>
-            <td class="text-secondary font-mono">11223344B</td>
-            <td class="font-bold">Luis Fernández Torres</td>
-            <td><span class="badge badge-plan-premium">PREMIUM</span></td>
-            <td><span class="badge badge-status-active">ACTIVO</span></td>
-            <td><span class="badge badge-cuota-aldia">AL DÍA</span></td>
-            <td class="text-secondary">No</td>
-            <td><button class="btn-action btn-edit">Editar</button></td>
-          </tr>
-
-          <tr>
-            <td class="text-secondary font-mono">44332211C</td>
-            <td class="font-bold">Ana López Sánchez</td>
-            <td><span class="badge badge-plan-basic">BASICO</span></td>
-            <td><span class="badge badge-status-inactive">INACTIVO</span></td>
-            <td><span class="badge badge-cuota-pendiente">PENDIENTE</span></td>
-            <td class="text-secondary">No</td>
-            <td><button class="btn-action btn-edit">Editar</button></td>
-          </tr>
-
-          <tr>
-            <td class="text-secondary font-mono">55667788D</td>
-            <td class="font-bold">Pedro Jiménez Moreno</td>
-            <td><span class="badge badge-plan-premium">PREMIUM</span></td>
-            <td><span class="badge badge-status-active">ACTIVO</span></td>
-            <td><span class="badge badge-cuota-pendiente">PENDIENTE</span></td>
-            <td class="text-secondary">No</td>
-            <td><button class="btn-action btn-edit">Editar</button></td>
-          </tr>
-
-          <tr>
-            <td class="text-secondary font-mono">99887766E</td>
-            <td class="font-bold">Laura González Navarro</td>
-            <td><span class="badge badge-plan-basic">BASICO</span></td>
-            <td><span class="badge badge-status-active">ACTIVO</span></td>
-            <td><span class="badge badge-cuota-aldia">AL DÍA</span></td>
-            <td class="text-secondary">Sí</td>
-            <td><button class="btn-action btn-edit">Editar</button></td>
-          </tr>
-
-          <tr>
-            <td class="text-secondary font-mono">33445566F</td>
-            <td class="font-bold">Javier Díaz Castro</td>
-            <td><span class="badge badge-plan-premium">PREMIUM</span></td>
-            <td><span class="badge badge-status-active">ACTIVO</span></td>
-            <td><span class="badge badge-cuota-aldia">AL DÍA</span></td>
-            <td class="text-secondary">Sí</td>
-            <td><button class="btn-action btn-edit">Editar</button></td>
-          </tr>
+          @for (socio of listaSocios; track socio.dni) {
+            <tr>
+              <td class="text-secondary font-mono">{{ socio.dni }}</td>
+              <td class="font-bold">{{ socio.nombre }} {{ socio.apellidos }}</td>
+              <td class="text-secondary font-mono">{{ socio.planNombre }}</td>
+              <td>
+                <span class="badge" [class.badge-status-active]="socio.estado?.toLowerCase() === 'activo'" [class.badge-status-inactive]="socio.estado?.toLowerCase() !== 'activo'">
+                  {{ socio.estado }}
+                </span>
+              </td>
+              <td class="text-secondary">{{ socio.email }}</td>
+              <td class="text-secondary">{{ socio.telefono }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="empty-state">
+                {{ error ?? 'No hay socios que coincidan con la búsqueda.' }}
+              </td>
+            </tr>
+          }
         </tbody>
       </table>
     </div>

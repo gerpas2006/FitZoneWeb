@@ -163,6 +163,22 @@
   color: #777777;
 }
 
+.result-text {
+  color: #31734a;
+  margin-top: 8px;
+}
+
+.error-text,
+.activity-error {
+  color: #b33a2b;
+  margin-top: 8px;
+}
+
+button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
 /* Tarjeta Aforo */
 .card-aforo {
   display: flex;
@@ -270,4 +286,36 @@
   text-align: center;
   color: #666666;
   font-size: 0.95rem;
+}
+
+.activity-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.activity-item {
+  display: grid;
+  grid-template-columns: 90px 90px 1fr;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 20px;
+  border-bottom: 1px solid #eee8dd;
+  font-size: 0.85rem;
+}
+
+.activity-item:last-child {
+  border-bottom: 0;
+}
+
+.activity-time {
+  color: #777777;
+  font-family: monospace;
+}
+
+.activity-type {
+  font-weight: 900;
+}
+
+.activity-success {
+  color: #31734a;
 }

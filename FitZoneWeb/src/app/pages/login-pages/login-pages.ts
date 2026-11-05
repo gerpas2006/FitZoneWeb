@@ -45,7 +45,7 @@ export class LoginPages {
           return;
         }
 
-        if (normalizedRoles.includes('ADMIN') || normalizedRoles.includes('ADMINISTRADOR')) {
+        if (normalizedRoles.includes('ADMIN')) {
           void this.router.navigate(['/sociosAdmin']);
           return;
         }
