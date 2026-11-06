@@ -13,19 +13,32 @@
     <!-- Tarjeta Principal de Aforo -->
     <div class="aforo-card">
       <div class="counter-container">
-        <span class="main-count">3</span>
-        <span class="count-subtitle">personas dentro · máximo 150</span>
+        <span class="main-count">{{ sociosDentro().length }}</span>
+        <span class="count-subtitle">personas dentro · máximo {{ aforoMaximo }}</span>
       </div>
 
       <!-- Barra de progreso / aforo -->
       <div class="progress-section">
         <div class="progress-bar-bg">
-          <div class="progress-bar-fill" style="width: 2%;"></div>
+          <div
+            class="progress-bar-fill"
+            [style.width.%]="porcentajeAforo()"
+          ></div>
         </div>
-        <span class="percentage-text">2% del aforo máximo</span>
+        <span class="percentage-text">{{ porcentajeAforo() | number: '1.0-0' }}% del aforo máximo</span>
       </div>
 
-      <button type="button" class="btn-update">Actualizar datos</button>
+      <button
+        type="button"
+        class="btn-update"
+        [disabled]="cargando()"
+        (click)="cargarSociosDentro()"
+      >
+        {{ cargando() ? 'Cargando...' : 'Actualizar datos' }}
+      </button>
+      @if (error()) {
+        <p class="error-message">{{ error() }}</p>
+      }
     </div>
 
     <!-- Sección de Socios Dentro -->
@@ -35,23 +48,17 @@
       </div>
 
       <div class="members-tags-grid">
-        <div class="member-tag">
-          <span class="status-bullet">•</span>
-          <span class="member-name">Carlos Martínez López</span>
-          <span class="member-dni">12345678Z</span>
-        </div>
-
-        <div class="member-tag">
-          <span class="status-bullet">•</span>
-          <span class="member-name">Laura González Navarro</span>
-          <span class="member-dni">99887766E</span>
-        </div>
-
-        <div class="member-tag">
-          <span class="status-bullet">•</span>
-          <span class="member-name">Javier Díaz Castro</span>
-          <span class="member-dni">33445566F</span>
-        </div>
+        @for (socio of sociosDentro(); track socio.dni) {
+          <div class="member-tag">
+            <span class="status-bullet">•</span>
+            <span class="member-name">{{ socio.nombre }} {{ socio.apellidos }}</span>
+            <span class="member-dni">{{ socio.dni }}</span>
+          </div>
+        } @empty {
+          <p class="empty-message">
+            {{ cargando() ? 'Cargando socios dentro...' : 'No hay socios dentro del gimnasio.' }}
+          </p>
+        }
       </div>
     </div>
   </main>
