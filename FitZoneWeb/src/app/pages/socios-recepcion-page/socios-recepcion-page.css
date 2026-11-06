@@ -82,11 +82,15 @@
 
 /* Buscador */
 .search-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin-bottom: 25px;
 }
 
 .search-input {
-  width: 100%;
+  flex: 1 1 150px;
+  min-width: 0;
   height: 44px;
   background-color: #ece8df;
   border: 1px solid #dcd5c7;
@@ -96,6 +100,22 @@
   color: #333333;
   outline: none;
   box-sizing: border-box;
+}
+
+.search-container .btn-primary {
+  flex: 0 0 auto;
+  height: 44px;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .search-container {
+    flex-wrap: wrap;
+  }
+
+  .search-input {
+    flex-basis: 180px;
+  }
 }
 
 .search-input::placeholder {

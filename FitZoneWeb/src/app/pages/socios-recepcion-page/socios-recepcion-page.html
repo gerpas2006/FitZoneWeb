@@ -14,13 +14,28 @@
         <button type="button" class="btn-primary">+ Nuevo socio</button>
       </div>
 
-      <!-- Buscador -->
+      <!-- Filtros -->
       <div class="search-container">
         <input
           type="text"
           class="search-input"
-          placeholder="Buscar por nombre o DNI..."
+          placeholder="Nombre..."
+          #nombre
         />
+        <input type="text" class="search-input" placeholder="DNI..." #dni />
+        <select class="search-input" #estado>
+          <option value="">Todos los estados</option>
+          <option value="ACTIVO">Activo</option>
+          <option value="INACTIVO">Inactivo</option>
+        </select>
+        <input type="date" class="search-input" #fechaInicio />
+        <input type="date" class="search-input" #fechaFin />
+        <input type="text" class="search-input" placeholder="ID del plan..." #planId />
+        <button
+          type="button"
+          class="btn-primary">
+          Filtrar
+        </button>
       </div>
 
       <!-- Tabla de Socios -->
