@@ -4,6 +4,7 @@ export interface SocioResponseDto {
 	nombre: string;
 	apellidos: string;
 	email: string;
+	matricula: string;
 	telefono: string;
 	fechaAlta: string;
 	estado: string;
