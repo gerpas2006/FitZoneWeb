@@ -11,10 +11,21 @@
           <h1 class="page-title"><span class="accent-bar">|</span> SOCIOS</h1>
           <span class="total-count">{{ listaSocios().length }} total</span>
         </div>
-        <button type="button" class="btn-primary">+ Nuevo socio</button>
+        <div class="header-actions">
+          <button
+            type="button"
+            class="btn-filter-toggle"
+            (click)="alternarFiltros()"
+            [attr.aria-expanded]="filtrosAbiertos()">
+            <span class="filter-icon">&#9776;</span>
+            {{ filtrosAbiertos() ? 'Ocultar filtros' : 'Mostrar filtros' }}
+          </button>
+          <button type="button" class="btn-primary">+ Nuevo socio</button>
+        </div>
       </div>
 
       <!-- Filtros -->
+      @if (filtrosAbiertos()) {
       <div class="search-container">
         <input
           type="text"
@@ -24,19 +35,32 @@
         />
         <input type="text" class="search-input" placeholder="DNI..." #dni />
         <select class="search-input" #estado>
-          <option value="">Todos los estados</option>
+          <option value="">Estado</option>
           <option value="ACTIVO">Activo</option>
           <option value="INACTIVO">Inactivo</option>
         </select>
-        <input type="date" class="search-input" #fechaInicio />
-        <input type="date" class="search-input" #fechaFin />
-        <input type="text" class="search-input" placeholder="ID del plan..." #planId />
+        <label class="date-filter">
+          Fecha de alta desde
+          <input type="date" class="search-input" aria-label="Fecha de alta desde" #fechaInicio />
+        </label>
+        <label class="date-filter">
+          Fecha de alta hasta
+          <input type="date" class="search-input" aria-label="Fecha de alta hasta" #fechaFin />
+        </label>
+        <select class="search-input" #planId>
+          <option value="">Planes</option>
+          @for (plan of planes(); track plan.id) {
+            <option [value]="plan.id">{{ plan.nombre }}</option>
+          }
+        </select>
         <button
           type="button"
-          class="btn-primary">
+          class="btn-primary"
+          (click)="filtrarSocios(estado.value, fechaInicio.value, fechaFin.value, planId.value, nombre.value, dni.value)">
           Filtrar
         </button>
       </div>
+      }
 
       <!-- Tabla de Socios -->
       <div class="table-card">
