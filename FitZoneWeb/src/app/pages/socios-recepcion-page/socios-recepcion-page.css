@@ -38,6 +38,12 @@
   margin-bottom: 20px;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .title-container {
   display: flex;
   flex-direction: column;
@@ -80,13 +86,114 @@
   background-color: #7d4d12;
 }
 
-/* Buscador */
-.search-container {
-  margin-bottom: 25px;
+.btn-filter-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 15px;
+  color: #935d18;
+  background-color: #fffaf2;
+  border: 1px solid #d8c6aa;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, transform 0.2s;
 }
 
-.search-input {
+.btn-filter-toggle:hover {
+  color: #ffffff;
+  background-color: #935d18;
+  transform: translateY(-1px);
+}
+
+.filter-icon {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+/* Buscador */
+.search-container {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(140px, 1fr));
+  align-items: end;
+  gap: 14px;
+  padding: 18px;
+  margin-bottom: 25px;
+  background-color: rgba(255, 255, 255, 0.78);
+  border: 1px solid #e0dad0;
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(80, 55, 25, 0.06);
+}
+
+.search-container > .search-input {
   width: 100%;
+}
+
+.date-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  color: #777064;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.date-filter .search-input {
+  width: 100%;
+}
+
+.search-input:focus {
+  border-color: #935d18;
+  box-shadow: 0 0 0 3px rgba(147, 93, 24, 0.12);
+  background-color: #ffffff;
+}
+
+.search-container .btn-primary {
+  width: 100%;
+  min-height: 44px;
+  white-space: nowrap;
+}
+
+.search-container .btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(125, 77, 18, 0.2);
+}
+
+@media (max-width: 900px) {
+  .search-container {
+    grid-template-columns: repeat(2, minmax(160px, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .page-header {
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .header-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .header-actions button {
+    white-space: nowrap;
+  }
+
+  .search-container {
+    grid-template-columns: 1fr;
+    padding: 14px;
+  }
+}
+
+/* Campos del filtro */
+.search-input {
+  min-width: 0;
   height: 44px;
   background-color: #ece8df;
   border: 1px solid #dcd5c7;
@@ -96,6 +203,11 @@
   color: #333333;
   outline: none;
   box-sizing: border-box;
+}
+
+.search-container .btn-primary {
+  height: 44px;
+  white-space: nowrap;
 }
 
 .search-input::placeholder {

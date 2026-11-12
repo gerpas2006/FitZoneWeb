@@ -18,21 +18,39 @@
         <label for="dniInput" class="form-label">PASAR DNI</label>
         
         <div class="input-container">
-          <input 
+          <input
             type="text" 
             id="dniInput" 
             class="dni-input" 
             placeholder="DNI del socio (ej: 12345678Z)" 
-            autocomplete="off" 
+            autocomplete="off"
+            #dniInput
+            (keyup.enter)="registrarEntrada(dniInput.value)"
           />
         </div>
 
         <div class="button-group">
-          <button type="button" class="btn-primary">REGISTRAR ENTRADA</button>
-          <button type="button" class="btn-secondary">REGISTRAR SALIDA</button>
+          <button
+            type="button"
+            class="btn-primary"
+            [disabled]="procesando()"
+            (click)="registrarEntrada(dniInput.value)"
+          >REGISTRAR ENTRADA</button>
+          <button
+            type="button"
+            class="btn-secondary"
+            [disabled]="procesando()"
+            (click)="registrarSalida(dniInput.value)"
+          >REGISTRAR SALIDA</button>
         </div>
 
-        <span class="helper-text">Presiona Enter para registrar entrada</span>
+        <span class="helper-text">{{ procesando() ? 'Procesando...' : 'Presiona Enter para registrar entrada' }}</span>
+        @if (error()) {
+          <p class="error-message">{{ error() }}</p>
+        }
+        @if (mensaje() && !error()) {
+          <p class="success-message">{{ mensaje() }}</p>
+        }
       </div>
 
       <!-- Tarjeta Aforo Actual -->
@@ -40,33 +58,83 @@
         <h2 class="card-title">AFORO ACTUAL</h2>
 
         <div class="aforo-count-container">
-          <span class="count-number">3</span>
-          <span class="count-max">/ 150 personas</span>
+          <span class="count-number">{{ personasDentro() }}</span>
+          <span class="count-max">/ {{ aforoMaximo() }} personas</span>
         </div>
 
         <!-- Barra de progreso -->
         <div class="progress-container">
           <div class="progress-bar-bg">
-            <div class="progress-bar-fill" style="width: 2%;"></div>
+            <div class="progress-bar-fill" [style.width.%]="porcentajeOcupacion()"></div>
           </div>
           <div class="progress-labels">
             <span>0</span>
-            <span class="occupancy-text">2% ocupado</span>
-            <span>150</span>
+            <span class="occupancy-text">{{ porcentajeOcupacion() | number:'1.0-0' }}% ocupado</span>
+            <span>{{ aforoMaximo() }}</span>
           </div>
         </div>
+
       </div>
     </div>
 
     <!-- Sección Actividad Reciente -->
     <div class="card card-activity">
       <div class="activity-header">
-        <h2 class="activity-title">Actividad reciente (sesión)</h2>
+        <h2 class="activity-title">Actividad reciente</h2>
+        <span class="activity-count">{{ actividades().length }} registros</span>
       </div>
 
-      <div class="activity-empty">
-        <p>Sin actividad aún.</p>
-      </div>
+      @if (cargandoActividades()) {
+        <div class="activity-empty">
+          <p>Cargando actividad...</p>
+        </div>
+      } @else if (actividades().length === 0) {
+        <div class="activity-empty">
+          <p>No hay accesos recientes.</p>
+        </div>
+      } @else {
+        <div class="activity-table-wrapper">
+          <table class="activity-table">
+            <thead>
+              <tr>
+                <th scope="col">Tipo</th>
+                <th scope="col">Socio</th>
+                <th scope="col">Entrada</th>
+                <th scope="col">Salida</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Parking</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (actividad of actividades(); track actividad.id) {
+                <tr>
+                  <td class="activity-type">{{ tipoAcceso(actividad) }}</td>
+                  <td class="activity-person">{{ actividad.socioNombre }}</td>
+                  <td>
+                    {{ actividad.fechaHoraEntrada ? (actividad.fechaHoraEntrada | date:'dd/MM/yyyy HH:mm') : '-' }}
+                  </td>
+                  <td>
+                    {{ actividad.fechaHoraSalida ? (actividad.fechaHoraSalida | date:'dd/MM/yyyy HH:mm') : '-' }}
+                  </td>
+                  <td>
+                    <span [class.activity-approved]="actividad.resultado" [class.activity-rejected]="!actividad.resultado">
+                      {{ actividad.resultado ? 'Correcta' : 'Rechazada' }}
+                    </span>
+                    @if (actividad.motivoRechazo) {
+                      <small class="activity-reason">{{ actividad.motivoRechazo }}</small>
+                    }
+                  </td>
+                  <td>
+                    <span [class.parking-badge]="actividad.bonificacionParkingAplicada">
+                      {{ actividad.bonificacionParkingAplicada ? 'Bonificado' : '-' }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
     </div>
   </main>
 </div>

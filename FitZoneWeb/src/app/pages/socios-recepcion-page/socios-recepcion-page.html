@@ -4,112 +4,97 @@
   <div class="page-container">
     <app-admin-header></app-admin-header>
 
-  <main class="main-content">
-    <!-- Encabezado de la página -->
-    <div class="page-header">
-      <div class="title-container">
-        <h1 class="page-title"><span class="accent-bar">|</span> SOCIOS</h1>
-        <span class="total-count">7 activos · 8 total</span>
+    <main class="main-content">
+      <!-- Encabezado de la página -->
+      <div class="page-header">
+        <div class="title-container">
+          <h1 class="page-title"><span class="accent-bar">|</span> SOCIOS</h1>
+          <span class="total-count">{{ listaSocios().length }} total</span>
+        </div>
+        <div class="header-actions">
+          <button
+            type="button"
+            class="btn-filter-toggle"
+            (click)="alternarFiltros()"
+            [attr.aria-expanded]="filtrosAbiertos()">
+            <span class="filter-icon">&#9776;</span>
+            {{ filtrosAbiertos() ? 'Ocultar filtros' : 'Mostrar filtros' }}
+          </button>
+          <button type="button" class="btn-primary">+ Nuevo socio</button>
+        </div>
       </div>
-      <button type="button" class="btn-primary">+ Nuevo socio</button>
-    </div>
 
-    <!-- Buscador -->
-    <div class="search-container">
-      <input 
-        type="text" 
-        class="search-input" 
-        placeholder="Buscar por nombre o DNI..." 
-      />
-    </div>
+      <!-- Filtros -->
+      @if (filtrosAbiertos()) {
+      <div class="search-container">
+        <input
+          type="text"
+          class="search-input"
+          placeholder="Nombre..."
+          #nombre
+        />
+        <input type="text" class="search-input" placeholder="DNI..." #dni />
+        <select class="search-input" #estado>
+          <option value="">Estado</option>
+          <option value="ACTIVO">Activo</option>
+          <option value="INACTIVO">Inactivo</option>
+        </select>
+        <label class="date-filter">
+          Fecha de alta desde
+          <input type="date" class="search-input" aria-label="Fecha de alta desde" #fechaInicio />
+        </label>
+        <label class="date-filter">
+          Fecha de alta hasta
+          <input type="date" class="search-input" aria-label="Fecha de alta hasta" #fechaFin />
+        </label>
+        <select class="search-input" #planId>
+          <option value="">Planes</option>
+          @for (plan of planes(); track plan.id) {
+            <option [value]="plan.id">{{ plan.nombre }}</option>
+          }
+        </select>
+        <button
+          type="button"
+          class="btn-primary"
+          (click)="filtrarSocios(estado.value, fechaInicio.value, fechaFin.value, planId.value, nombre.value, dni.value)">
+          Filtrar
+        </button>
+      </div>
+      }
 
-    <!-- Tabla de Socios -->
-    <div class="table-card">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>DNI</th>
-            <th>NOMBRE</th>
-            <th>PLAN</th>
-            <th>ESTADO</th>
-            <th>CUOTA MES</th>
-            <th>DENTRO</th>
-            <th>ACCIONES</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td class="text-secondary font-mono">12345678Z</td>
-            <td class="font-bold">Carlos Martínez López</td>
-            <td><span class="badge badge-plan-premium">PREMIUM</span></td>
-            <td><span class="badge badge-status-active">ACTIVO</span></td>
-            <td><span class="badge badge-cuota-aldia">AL DÍA</span></td>
-            <td class="text-secondary">Sí</td>
-            <td><button class="btn-action btn-edit">Editar</button></td>
-          </tr>
-
-          <tr>
-            <td class="text-secondary font-mono">87654321X</td>
-            <td class="font-bold">María García Ruiz</td>
-            <td><span class="badge badge-plan-basic">BASICO</span></td>
-            <td><span class="badge badge-status-active">ACTIVO</span></td>
-            <td><span class="badge badge-cuota-pendiente">PENDIENTE</span></td>
-            <td class="text-secondary">No</td>
-            <td><button class="btn-action btn-edit">Editar</button></td>
-          </tr>
-
-          <tr>
-            <td class="text-secondary font-mono">11223344B</td>
-            <td class="font-bold">Luis Fernández Torres</td>
-            <td><span class="badge badge-plan-premium">PREMIUM</span></td>
-            <td><span class="badge badge-status-active">ACTIVO</span></td>
-            <td><span class="badge badge-cuota-aldia">AL DÍA</span></td>
-            <td class="text-secondary">No</td>
-            <td><button class="btn-action btn-edit">Editar</button></td>
-          </tr>
-
-          <tr>
-            <td class="text-secondary font-mono">44332211C</td>
-            <td class="font-bold">Ana López Sánchez</td>
-            <td><span class="badge badge-plan-basic">BASICO</span></td>
-            <td><span class="badge badge-status-inactive">INACTIVO</span></td>
-            <td><span class="badge badge-cuota-pendiente">PENDIENTE</span></td>
-            <td class="text-secondary">No</td>
-            <td><button class="btn-action btn-edit">Editar</button></td>
-          </tr>
-
-          <tr>
-            <td class="text-secondary font-mono">55667788D</td>
-            <td class="font-bold">Pedro Jiménez Moreno</td>
-            <td><span class="badge badge-plan-premium">PREMIUM</span></td>
-            <td><span class="badge badge-status-active">ACTIVO</span></td>
-            <td><span class="badge badge-cuota-pendiente">PENDIENTE</span></td>
-            <td class="text-secondary">No</td>
-            <td><button class="btn-action btn-edit">Editar</button></td>
-          </tr>
-
-          <tr>
-            <td class="text-secondary font-mono">99887766E</td>
-            <td class="font-bold">Laura González Navarro</td>
-            <td><span class="badge badge-plan-basic">BASICO</span></td>
-            <td><span class="badge badge-status-active">ACTIVO</span></td>
-            <td><span class="badge badge-cuota-aldia">AL DÍA</span></td>
-            <td class="text-secondary">Sí</td>
-            <td><button class="btn-action btn-edit">Editar</button></td>
-          </tr>
-
-          <tr>
-            <td class="text-secondary font-mono">33445566F</td>
-            <td class="font-bold">Javier Díaz Castro</td>
-            <td><span class="badge badge-plan-premium">PREMIUM</span></td>
-            <td><span class="badge badge-status-active">ACTIVO</span></td>
-            <td><span class="badge badge-cuota-aldia">AL DÍA</span></td>
-            <td class="text-secondary">Sí</td>
-            <td><button class="btn-action btn-edit">Editar</button></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </main>
-</div>
+      <!-- Tabla de Socios -->
+      <div class="table-card">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>DNI</th>
+              <th>NOMBRE</th>
+              <th>EMAIL</th>
+              <th>TELÉFONO</th>
+              <th>PLAN</th>
+              <th>ESTADO</th>
+              <th>FECHA DE ALTA</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (socio of listaSocios(); track socio.id) {
+              <tr>
+                <td class="text-secondary font-mono">{{ socio.dni }}</td>
+                <td class="font-bold">{{ socio.nombre }} {{ socio.apellidos }}</td>
+                <td class="text-secondary">{{ socio.email }}</td>
+                <td class="text-secondary">{{ socio.telefono }}</td>
+                <td><span class="badge badge-plan-basic">{{ socio.planNombre }}</span></td>
+                <td><span class="badge badge-status-active">{{ socio.estado }}</span></td>
+                <td class="text-secondary">{{ socio.fechaAlta }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="8" class="text-secondary">No hay socios para mostrar.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
 </div>

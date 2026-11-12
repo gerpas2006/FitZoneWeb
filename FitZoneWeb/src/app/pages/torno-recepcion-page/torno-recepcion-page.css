@@ -265,6 +265,86 @@
   margin: 0;
 }
 
+.activity-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.activity-count {
+  color: #777777;
+  font-size: 0.8rem;
+}
+
+.activity-table-wrapper {
+  overflow-x: auto;
+}
+
+.activity-table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.activity-table th,
+.activity-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #eee8dd;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.activity-table th {
+  background-color: #f1ece3;
+  color: #777777;
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.activity-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.activity-table tbody tr:hover {
+  background-color: #fdfbf8;
+}
+
+.activity-type {
+  color: #7d4d12;
+  font-size: 0.85rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.activity-person,
+.activity-table td {
+  color: #666666;
+}
+
+.parking-badge {
+  color: #7d4d12;
+  font-weight: 700;
+}
+
+.activity-approved {
+  color: #2f7d4a;
+}
+
+.activity-rejected {
+  color: #b23a2d;
+}
+
+.activity-reason {
+  display: block;
+  margin-top: 4px;
+  color: #b23a2d;
+  font-size: 0.8rem;
+}
+
 .activity-empty {
   padding: 40px 20px;
   text-align: center;
