@@ -32,12 +32,12 @@
           <form class="generator-form" (submit)="$event.preventDefault(); generarCuotas()">
             <div class="form-group">
               <label for="mes">MES</label>
-              <select id="mes" name="mes" class="form-control" [value]="mesSeleccionado()"
-                (change)="cambiarMes($any($event.target).value)">
+              <select id="mes" name="mes" class="form-control" [value]="mesGeneracion()"
+                (change)="cambiarMesGeneracion($any($event.target).value)">
                 @for (mes of meses; track mes.valor) {
                   <option [value]="mes.valor"
-                    [selected]="mes.valor === mesSeleccionado()"
-                    [disabled]="!periodoPermitido(mes.valor, anioSeleccionado())">
+                    [selected]="mes.valor === mesGeneracion()"
+                    [disabled]="!periodoPermitido(mes.valor, anioGeneracion())">
                     {{ mes.nombre }}
                   </option>
                 }
@@ -46,8 +46,8 @@
 
             <div class="form-group">
               <label for="ano">AÑO</label>
-              <input type="number" id="ano" name="ano" class="form-control" [value]="anioSeleccionado()"
-                (change)="cambiarAnio($any($event.target).value)" />
+              <input type="number" id="ano" name="ano" class="form-control" [value]="anioGeneracion()"
+                (change)="cambiarAnioGeneracion($any($event.target).value)" />
             </div>
 
             <button type="submit" class="btn-submit" [disabled]="generando() || !puedeGenerar()">
@@ -69,14 +69,14 @@
           <div class="list-header">
             <h2 class="card-title">CUOTAS DEL MES</h2>
             <div class="filters">
-              <select class="filter-select" [value]="mesSeleccionado()"
-                (change)="cambiarMes($any($event.target).value)">
+              <select class="filter-select" [value]="mesFiltro()"
+                (change)="cambiarMesFiltro($any($event.target).value)">
                 @for (mes of meses; track mes.valor) {
-                  <option [value]="mes.valor" [selected]="mes.valor === mesSeleccionado()">{{ mes.nombre }}</option>
+                  <option [value]="mes.valor" [selected]="mes.valor === mesFiltro()">{{ mes.nombre }}</option>
                 }
               </select>
-              <input type="number" class="filter-input-year" [value]="anioSeleccionado()"
-                (change)="cambiarAnio($any($event.target).value)" />
+              <input type="number" class="filter-input-year" [value]="anioFiltro()"
+                (change)="cambiarAnioFiltro($any($event.target).value)" />
             </div>
           </div>
 

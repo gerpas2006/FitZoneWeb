@@ -22,8 +22,10 @@ export class CuotasAdminPage implements OnInit {
     { valor: 11, nombre: 'Noviembre' }, { valor: 12, nombre: 'Diciembre' },
   ];
   readonly cuotas = signal<CuotaResponseDto[]>([]);
-  readonly mesSeleccionado = signal(new Date().getMonth() + 1);
-  readonly anioSeleccionado = signal(new Date().getFullYear());
+  readonly mesFiltro = signal(new Date().getMonth() + 1);
+  readonly anioFiltro = signal(new Date().getFullYear());
+  readonly mesGeneracion = signal(new Date().getMonth() + 1);
+  readonly anioGeneracion = signal(new Date().getFullYear());
   readonly busqueda = signal('');
   readonly cargando = signal(false);
   readonly generando = signal(false);
@@ -33,13 +35,13 @@ export class CuotasAdminPage implements OnInit {
 
   // Solo se puede generar el mes actual o el siguiente
   readonly puedeGenerar = computed(() =>
-    this.periodoPermitido(this.mesSeleccionado(), this.anioSeleccionado())
+    this.periodoPermitido(this.mesGeneracion(), this.anioGeneracion())
   );
 
   readonly cuotasFiltradas = computed(() => {
     const termino = this.busqueda().trim().toLocaleLowerCase();
     return this.cuotas().filter(cuota => {
-      const coincidePeriodo = cuota.mes === this.mesSeleccionado() && cuota.anio === this.anioSeleccionado();
+      const coincidePeriodo = cuota.mes === this.mesFiltro() && cuota.anio === this.anioFiltro();
       const nombre = `${cuota.nombreSocio} ${cuota.apellidoSocio}`.toLocaleLowerCase();
       return coincidePeriodo && (!termino || nombre.includes(termino) || cuota.dniSocio.toLocaleLowerCase().includes(termino));
     });
@@ -114,7 +116,7 @@ export class CuotasAdminPage implements OnInit {
     this.generando.set(true);
     this.mensajeGeneracion.set(null);
     this.errorGeneracion.set('');
-    this.cuotaService.generarCuotas(this.mesSeleccionado(), this.anioSeleccionado()).subscribe({
+    this.cuotaService.generarCuotas(this.mesGeneracion(), this.anioGeneracion()).subscribe({
       next: respuesta => {
         this.mensajeGeneracion.set(respuesta);
         this.generando.set(false);
@@ -135,11 +137,19 @@ export class CuotasAdminPage implements OnInit {
     });
   }
 
-  cambiarMes(mes: string): void {
-    this.mesSeleccionado.set(Number(mes));
+  cambiarMesFiltro(mes: string): void {
+    this.mesFiltro.set(Number(mes));
   }
 
-  cambiarAnio(anio: string): void {
-    this.anioSeleccionado.set(Number(anio));
+  cambiarAnioFiltro(anio: string): void {
+    this.anioFiltro.set(Number(anio));
+  }
+
+  cambiarMesGeneracion(mes: string): void {
+    this.mesGeneracion.set(Number(mes));
+  }
+
+  cambiarAnioGeneracion(anio: string): void {
+    this.anioGeneracion.set(Number(anio));
   }
 }
