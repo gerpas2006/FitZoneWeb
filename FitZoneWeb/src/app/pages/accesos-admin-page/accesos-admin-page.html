@@ -4,119 +4,83 @@
   <div class="page-container">
     <app-admin-header></app-admin-header>
 
-  <main class="main-content">
-    <!-- Encabezado de la página -->
-    <div class="page-header">
-      <h1 class="page-title"><span class="accent-bar">|</span> ACCESOS</h1>
-      <span class="subtitle">Registro del torno</span>
-    </div>
-
-    <!-- Tarjetas KPI / Métricas -->
-    <div class="kpi-grid">
-      <div class="kpi-card">
-        <span class="kpi-value text-amber">3</span>
-        <span class="kpi-label">DENTRO AHORA</span>
-      </div>
-      <div class="kpi-card">
-        <span class="kpi-value text-gray">150</span>
-        <span class="kpi-label">AFORO MÁX.</span>
-      </div>
-      <div class="kpi-card">
-        <span class="kpi-value text-green">4</span>
-        <span class="kpi-label">ENTRADAS HOY</span>
-      </div>
-      <div class="kpi-card">
-        <span class="kpi-value text-red">2</span>
-        <span class="kpi-label">DENEGADOS HOY</span>
-      </div>
-    </div>
-
-    <!-- Tabla de Actividad de hoy -->
-    <div class="table-card">
-      <div class="table-header">
-        <h2 class="table-title">Actividad de hoy</h2>
+    <main class="main-content">
+      <!-- Encabezado de la página -->
+      <div class="page-header">
+        <h1 class="page-title"><span class="accent-bar">|</span> ACCESOS</h1>
+        <span class="subtitle">Registro del torno</span>
       </div>
 
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>HORA</th>
-            <th>SOCIO</th>
-            <th>DNI</th>
-            <th>TIPO</th>
-            <th>RESULTADO</th>
-            <th>MOTIVO</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td class="text-secondary font-mono">11:30:00</td>
-            <td class="font-bold">Luis Fernández Torres</td>
-            <td class="text-secondary font-mono">11223344B</td>
-            <td><span class="badge badge-salida">SALIDA</span></td>
-            <td><span class="badge badge-permitido">PERMITIDO</span></td>
-            <td class="text-secondary">—</td>
-          </tr>
+      <!-- Tarjetas KPI / Métricas -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-value text-amber">{{ personasDentro() }}</span>
+          <span class="kpi-label">DENTRO AHORA</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-value text-gray">{{ aforoMaximo() }}</span>
+          <span class="kpi-label">AFORO MÁX.</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-value text-green">{{ entradasHoy() }}</span>
+          <span class="kpi-label">ENTRADAS HOY</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-value text-red">{{ denegadosHoy() }}</span>
+          <span class="kpi-label">DENEGADOS HOY</span>
+        </div>
+      </div>
 
-          <tr>
-            <td class="text-secondary font-mono">10:45:00</td>
-            <td class="font-bold">María García Ruiz</td>
-            <td class="text-secondary font-mono">87654321X</td>
-            <td><span class="badge badge-entrada">ENTRADA</span></td>
-            <td><span class="badge badge-denegado">DENEGADO</span></td>
-            <td class="text-warning font-mono">CUOTA_PENDIENTE</td>
-          </tr>
+      <!-- Tabla de Actividad de hoy -->
+      <div class="table-card">
+        <div class="table-header">
+          <h2 class="table-title">Actividad de hoy</h2>
+        </div>
 
-          <tr>
-            <td class="text-secondary font-mono">10:20:00</td>
-            <td class="font-bold">Javier Díaz Castro</td>
-            <td class="text-secondary font-mono">33445566F</td>
-            <td><span class="badge badge-entrada">ENTRADA</span></td>
-            <td><span class="badge badge-permitido">PERMITIDO</span></td>
-            <td class="text-secondary">—</td>
-          </tr>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>HORA</th>
+              <th>SOCIO</th>
+              <th>TIPO</th>
+              <th>RESULTADO</th>
+              <th>MOTIVO</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (cargando()) {
+              <tr><td class="table-message" colspan="5">Cargando accesos...</td></tr>
+            } @else if (accesosHoy().length === 0) {
+              <tr><td class="table-message" colspan="5">No hay accesos hoy.</td></tr>
+            } @else {
+              @for (acceso of accesosHoy(); track acceso.id) {
+                <tr>
+                  <td class="text-secondary font-mono">
+                    {{ fechaAcceso(acceso) ? (fechaAcceso(acceso) | date:'HH:mm:ss') : '-' }}
+                  </td>
+                  <td class="font-bold">{{ acceso.socioNombre }}</td>
+                  <td>
+                    <span class="badge" [class.badge-salida]="acceso.fechaHoraSalida" [class.badge-entrada]="!acceso.fechaHoraSalida">
+                      {{ tipoAcceso(acceso) }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="badge" [class.badge-permitido]="acceso.resultado" [class.badge-denegado]="!acceso.resultado">
+                      {{ acceso.resultado ? 'PERMITIDO' : 'DENEGADO' }}
+                    </span>
+                  </td>
+                  <td [class.text-warning]="!acceso.resultado" [class.font-mono]="!acceso.resultado">
+                    {{ acceso.motivoRechazo ?? '—' }}
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    </main>
 
-          <tr>
-            <td class="text-secondary font-mono">10:00:00</td>
-            <td class="font-bold">Ana López Sánchez</td>
-            <td class="text-secondary font-mono">44332211C</td>
-            <td><span class="badge badge-entrada">ENTRADA</span></td>
-            <td><span class="badge badge-denegado">DENEGADO</span></td>
-            <td class="text-warning font-mono">INACTIVO</td>
-          </tr>
-
-          <tr>
-            <td class="text-secondary font-mono">09:45:00</td>
-            <td class="font-bold">Laura González Navarro</td>
-            <td class="text-secondary font-mono">99887766E</td>
-            <td><span class="badge badge-entrada">ENTRADA</span></td>
-            <td><span class="badge badge-permitido">PERMITIDO</span></td>
-            <td class="text-secondary">—</td>
-          </tr>
-
-          <tr>
-            <td class="text-secondary font-mono">09:15:00</td>
-            <td class="font-bold">Luis Fernández Torres</td>
-            <td class="text-secondary font-mono">11223344B</td>
-            <td><span class="badge badge-entrada">ENTRADA</span></td>
-            <td><span class="badge badge-permitido">PERMITIDO</span></td>
-            <td class="text-secondary">—</td>
-          </tr>
-
-          <tr>
-            <td class="text-secondary font-mono">08:30:00</td>
-            <td class="font-bold">Carlos Martínez López</td>
-            <td class="text-secondary font-mono">12345678Z</td>
-            <td><span class="badge badge-entrada">ENTRADA</span></td>
-            <td><span class="badge badge-permitido">PERMITIDO</span></td>
-            <td class="text-secondary">—</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </main>
-
-  <!-- Botón flotante (?) -->
-  <button class="floating-help-btn" type="button" aria-label="Ayuda">?</button>
+    <!-- Botón flotante (?) -->
+    <button class="floating-help-btn" type="button" aria-label="Ayuda">?</button>
   </div>
 </div>

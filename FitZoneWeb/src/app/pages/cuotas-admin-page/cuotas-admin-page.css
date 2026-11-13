@@ -196,6 +196,13 @@
   background-color: #ae3814;
 }
 
+.error-message {
+  color: #c83737;
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin: 16px 0 0;
+}
+
 /* Lista de Cuotas */
 .list-header {
   display: flex;
