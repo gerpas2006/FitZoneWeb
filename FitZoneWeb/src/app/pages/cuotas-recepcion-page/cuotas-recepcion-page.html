@@ -8,7 +8,7 @@
       <!-- Encabezado de la página -->
       <div class="page-header">
         <h1 class="page-title"><span class="accent-bar">|</span> COBRO DE CUOTAS</h1>
-        <span class="subtitle">{{ cuotas().length }} cuotas</span>
+        <span class="subtitle">{{ cuotasFiltradas().length }} cuotas</span>
       </div>
 
       <!-- Buscador -->
@@ -19,6 +19,30 @@
           placeholder="Buscar socio..."
           (keyup.enter)="buscarCuota($any($event.target).value)"
         />
+      </div>
+
+      <div class="filters-container">
+        <label>
+          <span>Mes</span>
+          <select [value]="mesSeleccionado() ?? ''" (change)="mesSeleccionado.set($any($event.target).value ? +$any($event.target).value : null)">
+            <option value="">Todos los meses</option>
+            @for (mes of meses; track mes.valor) {
+              <option [value]="mes.valor">{{ mes.nombre }}</option>
+            }
+          </select>
+        </label>
+
+        <label>
+          <span>Año</span>
+          <select [value]="anioSeleccionado() ?? ''" (change)="anioSeleccionado.set($any($event.target).value ? +$any($event.target).value : null)">
+            <option value="">Todos los años</option>
+            @for (anio of aniosDisponibles(); track anio) {
+              <option [value]="anio">{{ anio }}</option>
+            }
+          </select>
+        </label>
+
+        <button type="button" class="btn-limpiar" (click)="limpiarFiltros()">Limpiar filtros</button>
       </div>
 
       <!-- Tabla de Cuotas -->
@@ -37,7 +61,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (cuota of cuotas(); track cuota.id) {
+            @for (cuota of cuotasFiltradas(); track cuota.id) {
               <tr>
                 <td class="text-secondary font-mono">{{ cuota.nombreSocio }} {{ cuota.apellidoSocio }}</td>
                 <td class="text-secondary font-mono">{{ cuota.dniSocio }}</td>

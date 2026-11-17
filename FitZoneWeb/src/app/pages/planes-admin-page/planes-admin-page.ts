@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, computed, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { MenuAdmin } from '../../layouts/menu-admin/menu-admin';
 import { AdminHeader } from '../../layouts/admin-header/admin-header';
@@ -13,6 +13,13 @@ import { PlanResponseDto } from '../../dto/planResponse.dto';
 })
 export class PlanesAdminPage implements OnInit {
   planes = signal<PlanResponseDto[]>([]);
+  tipoPlanSeleccionado = signal('');
+  tiposPlan = computed(() => [...new Set(this.planes().map(plan => plan.tipoPlan))]);
+  planesFiltrados = computed(() => {
+    const tipoSeleccionado = this.tipoPlanSeleccionado();
+
+    return this.planes().filter(plan => !tipoSeleccionado || plan.tipoPlan === tipoSeleccionado);
+  });
 
   constructor(private planService: PlanService) {}
 
@@ -24,5 +31,9 @@ export class PlanesAdminPage implements OnInit {
     this.planService.listarPlanes().subscribe(planes => {
       this.planes.set(planes);
     });
+  }
+
+  cambiarTipoPlan(event: Event): void {
+    this.tipoPlanSeleccionado.set((event.target as HTMLSelectElement).value);
   }
 }

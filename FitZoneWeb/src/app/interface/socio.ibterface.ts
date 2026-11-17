@@ -1,6 +1,8 @@
 export interface Socio {
 	id: string;
 	dni: string;
+	nombre: string;
+	apellidos: string;
 	email: string;
 	telefono: string;
 	fechaAlta: string;
@@ -10,5 +12,4 @@ export interface Socio {
 	cuotas: unknown[];
 	accesos: unknown[];
 	reservas: unknown[];
-	usuario: unknown;
 }

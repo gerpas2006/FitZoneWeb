@@ -13,13 +13,18 @@ import { FichaSocioPage } from './pages/ficha-socio-page/ficha-socio-page';
 import { CuotasSocioPage } from './pages/cuotas-socio-page/cuotas-socio-page';
 import { ActividadesSocioPage } from './pages/actividades-socio-page/actividades-socio-page';
 import { ReservasSocioPage } from './pages/reservas-socio-page/reservas-socio-page';
+import { PaginaPublicaPage } from './pages/pagina-publica-page/pagina-publica-page';
 
 
 export const routes: Routes = [
     {
         path: '',
         pathMatch: 'full',
-        redirectTo: '/login',
+        redirectTo: '/inicio',
+    },
+    {
+        path: 'inicio',
+        component: PaginaPublicaPage,
     },
     {
         path: 'login',

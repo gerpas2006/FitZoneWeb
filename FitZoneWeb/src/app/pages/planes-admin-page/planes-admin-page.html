@@ -11,9 +11,19 @@
       <span class="subtitle">Precios vigentes</span>
     </div>
 
+    <div class="plans-filter">
+      <label for="tipo-plan">FILTRAR POR TIPO</label>
+      <select id="tipo-plan" [value]="tipoPlanSeleccionado()" (change)="cambiarTipoPlan($event)">
+        <option value="">TODOS LOS PLANES</option>
+        @for (tipo of tiposPlan(); track tipo) {
+          <option [value]="tipo">{{ tipo }}</option>
+        }
+      </select>
+    </div>
+
     <!-- Rejilla de tarjetas de planes -->
     <div class="plans-grid">
-      @for (plan of planes(); track plan.id) {
+      @for (plan of planesFiltrados(); track plan.id) {
         <div class="plan-card" [class.plan-premium]="plan.tipoPlan === 'PREMIUM'">
           <div class="plan-card-header">
             <span

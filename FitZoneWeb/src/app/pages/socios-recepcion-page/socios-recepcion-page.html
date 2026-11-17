@@ -84,7 +84,14 @@
                 <td class="text-secondary">{{ socio.email }}</td>
                 <td class="text-secondary">{{ socio.telefono }}</td>
                 <td><span class="badge badge-plan-basic">{{ socio.planNombre }}</span></td>
-                <td><span class="badge badge-status-active">{{ socio.estado }}</span></td>
+                <td>
+                  <span
+                    class="badge"
+                    [class.badge-status-active]="socio.estado === 'ACTIVO'"
+                    [class.badge-status-inactive]="socio.estado !== 'ACTIVO'">
+                    {{ socio.estado }}
+                  </span>
+                </td>
                 <td class="text-secondary">{{ socio.fechaAlta }}</td>
               </tr>
             } @empty {

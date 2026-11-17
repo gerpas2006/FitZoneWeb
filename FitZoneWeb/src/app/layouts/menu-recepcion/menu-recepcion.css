@@ -2,14 +2,15 @@
 
 :host {
   display: block;
-  height: 100vh;
+  min-height: 100vh;
   font-family: 'Roboto', sans-serif;
 }
 
 .sidebar {
   width: 260px;
   min-width: 260px;
-  height: 100vh;
+  min-height: 100vh;
+  height: 100%;
   box-sizing: border-box;
   overflow: hidden;
   position: relative;

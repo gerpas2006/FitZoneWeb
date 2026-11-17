@@ -1,0 +1,318 @@
+  <!-- ==================== HERO & NAVEGACIÓN ==================== -->
+  <header class="hero-wrapper dark-grid-bg">
+    <nav class="navbar">
+      <a href="#" class="brand">
+        <div class="brand-circle"><span>FZ</span></div>
+        <div class="brand-text">
+          <span class="brand-name">FITZONE</span>
+          <span class="brand-sub">CLUB DEPORTIVO</span>
+        </div>
+      </a>
+
+      <div class="nav-links">
+        <a href="#planes" class="nav-item">PLANES</a>
+        <a href="#actividades" class="nav-item">ACTIVIDADES</a>
+        <a routerLink="/login" class="btn-nav">ACCESO SOCIOS</a>
+      </div>
+    </nav>
+
+    <div class="hero-left">
+      <div class="eyebrow">
+        <span>01</span>
+        <span class="sep">|</span>
+        <span>TU CLUB. TU RITMO.</span>
+      </div>
+
+      <h1 class="hero-title">
+        ENTRENA CON<br>
+        PROPÓSITO.
+        <span class="highlight">SUPERA TUS<br>LÍMITES.</span>
+      </h1>
+
+      <p class="hero-desc">
+        Un gimnasio de barrio con todo lo que necesitas para hacerte más fuerte, sentirte mejor y disfrutar del camino.
+      </p>
+
+      <div class="hero-actions">
+        <a href="#planes" class="btn-primary">
+          VER PLANES
+          <span>↓</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div class="stats-badge">
+        <div class="stats-number">+150</div>
+        <div class="stats-label">SOCIOS ACTIVOS</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== SECCIÓN 02: PLANES ==================== -->
+  <section id="planes" class="plans-section">
+    <div class="section-container">
+      <div class="section-header">
+        <div>
+          <div class="eyebrow">
+            <span>02</span>
+            <span class="sep">|</span>
+            <span>PLANES SENCILLOS</span>
+          </div>
+          <h2 class="section-title">ELIGE CÓMO QUIERES<br>ENTRENAR</h2>
+        </div>
+        <p class="section-subtitle">
+          Sin letra pequeña. Sin permanencia. Todo lo que necesitas para empezar hoy.
+        </p>
+      </div>
+
+      <div class="plans-filter">
+        <label for="tipo-plan">FILTRAR POR TIPO</label>
+        <select id="tipo-plan" [value]="tipoPlanSeleccionado()" (change)="cambiarTipoPlan($event)">
+          <option value="">TODOS LOS PLANES</option>
+          @for (tipo of tiposPlan(); track tipo) {
+            <option [value]="tipo">{{ tipo }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="plans-grid">
+        @for (plan of planesFiltrados(); track plan.id; let indice = $index) {
+          <article class="plan-card" [class.dark]="plan.tipoPlan === 'PREMIUM'" [class.light]="plan.tipoPlan !== 'PREMIUM'">
+            @if (plan.tipoPlan === 'PREMIUM') {
+              <span class="plan-badge">MÁS COMPLETO</span>
+            }
+            <div class="plan-number">{{ (indice + 1).toString().padStart(2, '0') }} / PLAN</div>
+            <h3 class="plan-name">{{ plan.nombre }}</h3>
+            <p class="plan-tagline">
+              {{ plan.inluyeClases ? 'Acceso completo + clases dirigidas' : 'Acceso a la sala de musculación' }}
+            </p>
+
+            <div class="plan-price">
+              <span class="amount">{{ plan.precioMensual | number:'1.2-2' }}€</span>
+              <span class="period">/ mes</span>
+            </div>
+
+            <hr class="plan-divider">
+
+            <ul class="plan-features">
+              <li>Sala de musculación</li>
+              @if (plan.inluyeClases) {
+                <li>Clases dirigidas</li>
+              }
+              <li>Vestuarios</li>
+              <li>Taquillas</li>
+            </ul>
+          </article>
+        } @empty {
+          <p class="empty-plans">No hay planes disponibles.</p>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECCIÓN 03: ACTIVIDADES ==================== -->
+  <section id="actividades" class="activities-section">
+    <div class="section-container">
+      <div class="section-header">
+        <div>
+          <div class="eyebrow">
+            <span>03</span>
+            <span class="sep">|</span>
+            <span>EN MOVIMIENTO</span>
+          </div>
+          <h2 class="section-title">ACTIVIDADES DISPONIBLES</h2>
+        </div>
+        <p class="section-subtitle">
+          Sesiones guiadas por nuestro equipo para que cada entrenamiento cuente.
+        </p>
+      </div>
+
+      <div class="activities-grid">
+        <!-- 01 Spinning -->
+        <article class="activity-card">
+          <div class="activity-top">
+            <div class="activity-badge">SP</div>
+            <span class="activity-num">01</span>
+          </div>
+          <h3 class="activity-title">SPINNING</h3>
+          <p class="activity-desc">Cardio intenso sobre la bici al ritmo de la música.</p>
+          <hr class="activity-divider">
+          <div class="activity-meta">
+            <div class="meta-row">
+              <span class="meta-label">CUÁNDO</span>
+              <span class="meta-value">Hoy, 09:00</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">DURACIÓN</span>
+              <span class="meta-value">45 min</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">SALA</span>
+              <span class="meta-value">Sala A</span>
+            </div>
+          </div>
+          <div class="activity-instructor">Con Diego Torres · 20 plazas</div>
+        </article>
+
+        <!-- 02 Yoga -->
+        <article class="activity-card">
+          <div class="activity-top">
+            <div class="activity-badge">YG</div>
+            <span class="activity-num">02</span>
+          </div>
+          <h3 class="activity-title">YOGA</h3>
+          <p class="activity-desc">Respiración, movilidad y equilibrio para cuerpo y mente.</p>
+          <hr class="activity-divider">
+          <div class="activity-meta">
+            <div class="meta-row">
+              <span class="meta-label">CUÁNDO</span>
+              <span class="meta-value">Hoy, 10:30</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">DURACIÓN</span>
+              <span class="meta-value">60 min</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">SALA</span>
+              <span class="meta-value">Sala B</span>
+            </div>
+          </div>
+          <div class="activity-instructor">Con Elena Vidal · 15 plazas</div>
+        </article>
+
+        <!-- 03 Body Pump -->
+        <article class="activity-card">
+          <div class="activity-top">
+            <div class="activity-badge">BP</div>
+            <span class="activity-num">03</span>
+          </div>
+          <h3 class="activity-title">BODY PUMP</h3>
+          <p class="activity-desc">Fuerza y resistencia con barra en una sesión completa.</p>
+          <hr class="activity-divider">
+          <div class="activity-meta">
+            <div class="meta-row">
+              <span class="meta-label">CUÁNDO</span>
+              <span class="meta-value">Hoy, 18:00</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">DURACIÓN</span>
+              <span class="meta-value">50 min</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">SALA</span>
+              <span class="meta-value">Sala A</span>
+            </div>
+          </div>
+          <div class="activity-instructor">Con Marcos Gil · 25 plazas</div>
+        </article>
+
+        <!-- 04 Pilates -->
+        <article class="activity-card">
+          <div class="activity-top">
+            <div class="activity-badge">PL</div>
+            <span class="activity-num">04</span>
+          </div>
+          <h3 class="activity-title">PILATES</h3>
+          <p class="activity-desc">Control postural, fuerza del core y flexibilidad guiada.</p>
+          <hr class="activity-divider">
+          <div class="activity-meta">
+            <div class="meta-row">
+              <span class="meta-label">CUÁNDO</span>
+              <span class="meta-value">Mañana, 09:30</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">DURACIÓN</span>
+              <span class="meta-value">55 min</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">SALA</span>
+              <span class="meta-value">Sala B</span>
+            </div>
+          </div>
+          <div class="activity-instructor">Con Elena Vidal · 15 plazas</div>
+        </article>
+
+        <!-- 05 Zumba -->
+        <article class="activity-card">
+          <div class="activity-top">
+            <div class="activity-badge">ZM</div>
+            <span class="activity-num">05</span>
+          </div>
+          <h3 class="activity-title">ZUMBA</h3>
+          <p class="activity-desc">Ritmo, energía y cardio divertido para desconectar.</p>
+          <hr class="activity-divider">
+          <div class="activity-meta">
+            <div class="meta-row">
+              <span class="meta-label">CUÁNDO</span>
+              <span class="meta-value">Mañana, 11:00</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">DURACIÓN</span>
+              <span class="meta-value">45 min</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">SALA</span>
+              <span class="meta-value">Sala A</span>
+            </div>
+          </div>
+          <div class="activity-instructor">Con Laura Ruiz · 25 plazas</div>
+        </article>
+
+        <!-- 06 CrossFit -->
+        <article class="activity-card">
+          <div class="activity-top">
+            <div class="activity-badge">CF</div>
+            <span class="activity-num">06</span>
+          </div>
+          <h3 class="activity-title">CROSSFIT</h3>
+          <p class="activity-desc">Entrenamiento funcional de alta intensidad en grupo.</p>
+          <hr class="activity-divider">
+          <div class="activity-meta">
+            <div class="meta-row">
+              <span class="meta-label">CUÁNDO</span>
+              <span class="meta-value">Mañana, 19:00</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">DURACIÓN</span>
+              <span class="meta-value">60 min</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">SALA</span>
+              <span class="meta-value">Box Principal</span>
+            </div>
+          </div>
+          <div class="activity-instructor">Con Marcos Gil · 18 plazas</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECCIÓN 04: CTA & FOOTER ==================== -->
+  <section id="acceso" class="cta-section dark-grid-bg">
+    <div class="cta-inner">
+      <div class="eyebrow">
+        <span>04</span>
+        <span class="sep">|</span>
+        <span>EMPIEZA HOY</span>
+      </div>
+      <h2 class="cta-title">TU PRÓXIMA VERSIÓN<br>SE ENTRENA AQUÍ.</h2>
+      <p class="cta-desc">
+        Accede a tu área personal para gestionar tu plan y reservar tus próximas clases.
+      </p>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <a href="#" class="brand">
+      <div class="brand-circle"><span>FZ</span></div>
+      <div class="brand-text">
+        <span class="brand-name">FITZONE</span>
+        <span class="brand-sub">CLUB DEPORTIVO</span>
+      </div>
+    </a>
+
+    <div class="footer-motto">FUERZA · CONSTANCIA · COMUNIDAD</div>
+
+    <div class="footer-copy">© 2026 FitZone / SafaReyes</div>
+  </footer>
