@@ -1,4 +1,4 @@
-:root {
+:host {
   --bg-dark: #231f1c;
   --bg-darker: #1b1715;
   --bg-cream: #f7f4ef;
@@ -26,7 +26,7 @@ html {
   scroll-behavior: smooth;
 }
 
-body {
+:host {
   font-family: var(--font-body);
   color: var(--text-dark);
   background-color: var(--bg-dark);

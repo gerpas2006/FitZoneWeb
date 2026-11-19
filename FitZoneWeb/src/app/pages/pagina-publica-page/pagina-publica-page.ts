@@ -7,7 +7,7 @@ import { PlanService } from '../../service/plan.service';
 @Component({
   imports: [RouterLink, DecimalPipe],
   selector: 'app-pagina-publica-page',
-  styleUrl: './pagina-publica-page.css',
+  styleUrls: ['./pagina-publica-page.css'],
   templateUrl: './pagina-publica-page.html',
 })
 export class PaginaPublicaPage implements OnInit {
