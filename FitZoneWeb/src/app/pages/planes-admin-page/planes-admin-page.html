@@ -11,57 +11,47 @@
       <span class="subtitle">Precios vigentes</span>
     </div>
 
+    <div class="plans-filter">
+      <label for="tipo-plan">FILTRAR POR TIPO</label>
+      <select id="tipo-plan" [value]="tipoPlanSeleccionado()" (change)="cambiarTipoPlan($event)">
+        <option value="">TODOS LOS PLANES</option>
+        @for (tipo of tiposPlan(); track tipo) {
+          <option [value]="tipo">{{ tipo }}</option>
+        }
+      </select>
+    </div>
+
     <!-- Rejilla de tarjetas de planes -->
     <div class="plans-grid">
-      <!-- Plan Básico -->
-      <div class="plan-card">
-        <div class="plan-card-header">
-          <span class="plan-badge badge-basic">BASICO</span>
-          <div class="members-count">
-            <span class="count-number">3</span>
-            <span class="count-label">socios activos</span>
+      @for (plan of planesFiltrados(); track plan.id) {
+        <div class="plan-card" [class.plan-premium]="plan.tipoPlan === 'PREMIUM'">
+          <div class="plan-card-header">
+            <span
+              class="plan-badge"
+              [class.badge-premium]="plan.tipoPlan === 'PREMIUM'"
+              [class.badge-basic]="plan.tipoPlan !== 'PREMIUM'">
+              {{ plan.nombre }}
+            </span>
+            <span class="plan-type">{{ plan.tipoPlan }}</span>
           </div>
-        </div>
 
-        <div class="price-container">
-          <span class="price-amount">29.99€</span>
-          <span class="price-period">/mes</span>
-        </div>
-
-        <p class="plan-summary">Acceso a la sala de musculación</p>
-
-        <ul class="features-list">
-          <li><span class="bullet">—</span> Sala de musculación</li>
-          <li><span class="bullet">—</span> Vestuarios</li>
-          <li><span class="bullet">—</span> Taquillas</li>
-        </ul>
-      </div>
-
-      <!-- Plan Premium (Destacado) -->
-      <div class="plan-card plan-premium">
-        <div class="plan-card-header">
-          <span class="plan-badge badge-premium">PREMIUM</span>
-          <div class="members-count">
-            <span class="count-number">4</span>
-            <span class="count-label">socios activos</span>
+          <div class="price-container" [class.price-premium]="plan.tipoPlan === 'PREMIUM'">
+            <span class="price-amount">{{ plan.precioMensual | number:'1.2-2' }}€</span>
+            <span class="price-period">/mes</span>
           </div>
+
+          <p class="plan-summary">
+            {{ plan.inluyeClases ? 'Incluye clases dirigidas' : 'Plan de acceso al gimnasio' }}
+          </p>
+
+          <ul class="features-list">
+            <li><span [class.bullet-accent]="plan.tipoPlan === 'PREMIUM'" [class.bullet]="plan.tipoPlan !== 'PREMIUM'">—</span> Acceso al gimnasio</li>
+            <li><span [class.bullet-accent]="plan.tipoPlan === 'PREMIUM'" [class.bullet]="plan.tipoPlan !== 'PREMIUM'">—</span> {{ plan.inluyeClases ? 'Clases dirigidas' : 'Sala de musculación' }}</li>
+          </ul>
         </div>
-
-        <div class="price-container price-premium">
-          <span class="price-amount">49.99€</span>
-          <span class="price-period">/mes</span>
-        </div>
-
-        <p class="plan-summary">Acceso completo + clases dirigidas</p>
-
-        <ul class="features-list">
-          <li><span class="bullet-accent">—</span> Sala de musculación</li>
-          <li><span class="bullet-accent">—</span> Clases dirigidas</li>
-          <li><span class="bullet-accent">—</span> Piscina</li>
-          <li><span class="bullet-accent">—</span> Vestuarios</li>
-          <li><span class="bullet-accent">—</span> Taquillas</li>
-        </ul>
-      </div>
+      } @empty {
+        <p class="empty-plans">No hay planes disponibles.</p>
+      }
     </div>
   </main>
 

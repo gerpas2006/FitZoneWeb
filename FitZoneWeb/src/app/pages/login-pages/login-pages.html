@@ -28,7 +28,17 @@
 
         <div class="form-group">
           <label for="password">CONTRASEÑA</label>
-          <input type="password" id="password" name="password" [(ngModel)]="credentials.password" autocomplete="current-password" required />
+          <div class="password-input-container">
+            <input [type]="showPassword ? 'text' : 'password'" id="password" name="password" [(ngModel)]="credentials.password" autocomplete="current-password" required />
+            <button
+              type="button"
+              class="password-toggle"
+              [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+              [attr.title]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+              (click)="showPassword = !showPassword">
+              {{ showPassword ? 'OCULTAR' : 'MOSTRAR' }}
+            </button>
+          </div>
         </div>
 
         @if (errorMessage) {
@@ -39,6 +49,8 @@
           {{ loading ? 'ENTRANDO...' : 'ENTRAR' }}
         </button>
       </form>
+
+      <a routerLink="/inicio" class="back-link">← VOLVER AL INICIO</a>
     </div>
   </div>
 </div>

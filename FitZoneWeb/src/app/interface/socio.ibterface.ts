@@ -10,5 +10,6 @@ export interface Socio {
 	cuotas: unknown[];
 	accesos: unknown[];
 	reservas: unknown[];
-	usuario: unknown;
+	usuario: unknown[];
+
 }

@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { SocioFiltradoDto } from '../dto/socioFiltrado.dto';
+import { SocioEditarDto } from '../dto/socioEditar.dto';
 import { SocioResponseDto } from '../dto/socioResponse.dto';
 
 export interface PageResponseDto<T> {
@@ -23,6 +24,18 @@ export class SocioService {
 
 	getSocios(): Observable<SocioResponseDto[]> {
 		return this.http.get<SocioResponseDto[]>(`${this.URL_BASE}/listar`);
+	}
+
+	cambiarEstado(id: string): Observable<SocioResponseDto> {
+		return this.http.patch<SocioResponseDto>(`${this.URL_BASE}/estado/${id}`, {});
+	}
+
+	buscarFichaSocio(id: string): Observable<SocioResponseDto> {
+		return this.http.get<SocioResponseDto>(`${this.URL_BASE}/buscar/id/${id}`);
+	}
+
+	editarSocio(id: string, socio: SocioEditarDto): Observable<SocioResponseDto> {
+		return this.http.put<SocioResponseDto>(`${this.URL_BASE}/editar/${id}`, socio);
 	}
 
 	filtrar(

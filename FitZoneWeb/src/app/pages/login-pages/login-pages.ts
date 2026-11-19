@@ -1,12 +1,12 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { UsuarioLoginDto } from '../../dto/usuarioLogin.dto';
 import { LoginInterface } from '../../interface/login.interface';
 import { UsuarioService } from '../../service/usuario.service';
 
 @Component({
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   selector: 'app-login-pages',
   styleUrl: './login-pages.css',
   templateUrl: './login-pages.html',
@@ -21,6 +21,7 @@ export class LoginPages {
   };
   protected loading = false;
   protected errorMessage = '';
+  protected showPassword = false;
 
   protected onSubmit(): void {
     if (!this.credentials.username.trim() || !this.credentials.password) {
