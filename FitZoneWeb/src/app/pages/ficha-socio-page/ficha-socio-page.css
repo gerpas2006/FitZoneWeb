@@ -65,6 +65,33 @@
   align-items: center;
   gap: 25px;
   margin-bottom: 25px;
+  background-color: #ffffff;
+  border: 1px solid #e0dad0;
+  border-radius: 8px;
+  padding: 25px 30px;
+}
+
+.notice {
+  margin: 0 0 20px;
+  padding: 16px 18px;
+  background: #ffffff;
+  border-left: 4px solid #c8441b;
+  color: #333333;
+}
+
+.error-notice p {
+  margin: 0 0 12px;
+}
+
+.retry-button {
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 4px;
+  background: #c8441b;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .avatar-circle {
@@ -144,7 +171,7 @@
 .info-card {
   background-color: #faf7f2;
   border: 1px solid #ece6db;
-  border-radius: 12px;
+  border-radius: 8px;
   padding: 16px 20px;
   display: flex;
   flex-direction: column;
@@ -172,6 +199,11 @@
 .plan-card {
   display: flex;
   flex-direction: column;
+  gap: 8px;
+  background-color: #ffffff;
+  border: 1px solid #e0dad0;
+  border-radius: 8px;
+  padding: 22px 30px;
 }
 
 .plan-header {
@@ -187,6 +219,39 @@
   color: #1a1a1a;
   margin: 0;
   letter-spacing: 0.5px;
+}
+
+.plan-name {
+  margin: 0;
+  color: #c8441b;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.plan-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px 24px;
+  margin-top: 8px;
+}
+
+.plan-details p {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+}
+
+.plan-details span {
+  color: #777064;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.plan-details strong {
+  color: #222222;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
 }
 
 .price-container {

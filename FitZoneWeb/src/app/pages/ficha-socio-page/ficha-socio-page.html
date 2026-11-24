@@ -5,65 +5,61 @@
     <app-admin-header></app-admin-header>
 
   <main class="main-content">
-    <!-- Encabezado de la página -->
     <div class="page-header">
-      <h1 class="page-title"><span class="accent-bar">|</span> MI FICHA</h1>
+      <div>
+        <h1 class="page-title"><span class="accent-bar" aria-hidden="true"></span>Mi ficha</h1>
+      </div>
     </div>
 
-    <!-- Tarjeta Principal de Perfil del Socio -->
-    <div class="card profile-card">
-      <div class="avatar-circle">CM</div>
-      <div class="profile-info">
-        <h2 class="user-name">Carlos Martínez López</h2>
-        <span class="member-since">Socio desde 2024-01-15</span>
-        
-        <div class="badges-container">
-          <span class="badge badge-active">ACTIVO</span>
-          <span class="badge badge-premium">PREMIUM</span>
-          <span class="badge badge-status-ok">AL CORRIENTE</span>
+    @if (cargando()) {
+      <p class="notice" role="status">Cargando tu ficha...</p>
+    } @else if (error()) {
+      <div class="notice error-notice" role="alert">
+        <p>{{ error() }}</p>
+        <button type="button" class="retry-button" (click)="cargarPerfil()">Reintentar</button>
+      </div>
+    } @else if (perfil(); as datos) {
+      <section class="profile-card" aria-labelledby="profile-title">
+        <div class="avatar-circle" aria-hidden="true"></div>
+        <div class="profile-info">
+          <h2 id="profile-title" class="user-name">{{ datos.nombre }} {{ datos.apellidos }}</h2>
+          <span class="member-since">Datos asociados a tu cuenta</span>
         </div>
-      </div>
-    </div>
+        <span class="profile-mark" aria-hidden="true"></span>
+      </section>
 
-    <!-- Rejilla de Datos Personales -->
-    <div class="details-grid">
-      <div class="info-card">
-        <span class="info-label">DNI</span>
-        <span class="info-value font-mono">12345678Z</span>
-      </div>
+      <section class="details-grid" aria-label="Datos personales">
+        <div class="info-card">
+          <span class="info-label">DNI</span>
+          <span class="info-value font-mono">{{ datos.dni }}</span>
+        </div>
+        <div class="info-card">
+          <span class="info-label">EMAIL</span>
+          <span class="info-value">{{ datos.email }}</span>
+        </div>
+        <div class="info-card">
+          <span class="info-label">TELÉFONO</span>
+          <span class="info-value">{{ datos.telefono }}</span>
+        </div>
+        <div class="info-card">
+          <span class="info-label">MATRÍCULA</span>
+          <span class="info-value font-mono">{{ datos.matricula ?  datos.matricula : 'Este plan no incluye matrícula' }}</span>
+        </div>
+      </section>
 
-      <div class="info-card">
-        <span class="info-label">EMAIL</span>
-        <span class="info-value">carlos@example.com</span>
-      </div>
-
-      <div class="info-card">
-        <span class="info-label">TELÉFONO</span>
-        <span class="info-value">612345678</span>
-      </div>
-
-      <div class="info-card">
-        <span class="info-label">MATRÍCULA</span>
-        <span class="info-value">1234ABC</span>
-      </div>
-    </div>
-
-    <!-- Tarjeta del Plan Actual -->
-    <div class="card plan-card">
-      <div class="plan-header">
-        <h2 class="plan-title">TU PLAN</h2>
-        <span class="badge badge-premium">PREMIUM</span>
-      </div>
-
-      <div class="price-container">
-        <span class="price-amount">49.99€</span>
-        <span class="price-period">/mes</span>
-      </div>
-
-      <ul class="features-list">
-        <li><span class="bullet">—</span> Sala de musculación</li>
-      </ul>
-    </div>
+      <section class="plan-card" aria-labelledby="plan-title">
+        <div class="plan-heading">
+          <div>
+            <h2 id="plan-title" class="plan-name">{{ datos.plan.nombre }}</h2>
+          </div>
+        </div>
+        <div class="plan-details">
+          <p><span>Tipo</span><strong>{{ datos.plan.tipoPlan }}</strong></p>
+          <p><span>Precio mensual</span><strong>{{ datos.plan.precioMensual }} €/mes</strong></p>
+          <p><span>Clases incluidas</span><strong>{{ datos.plan.inluyeClases ? 'Sí' : 'No' }}</strong></p>
+        </div>
+      </section>
+    }
   </main>
   </div>
 </div>

@@ -4,6 +4,7 @@ import { HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { SocioFiltradoDto } from '../dto/socioFiltrado.dto';
 import { SocioEditarDto } from '../dto/socioEditar.dto';
+import { SocioPerfilResponseDto } from '../dto/socioPerfilResponse.dto';
 import { SocioResponseDto } from '../dto/socioResponse.dto';
 
 export interface PageResponseDto<T> {
@@ -24,6 +25,10 @@ export class SocioService {
 
 	getSocios(): Observable<SocioResponseDto[]> {
 		return this.http.get<SocioResponseDto[]>(`${this.URL_BASE}/listar`);
+	}
+
+	getMiPerfil(): Observable<SocioPerfilResponseDto> {
+		return this.http.get<SocioPerfilResponseDto>(`${this.URL_BASE}/mi-perfil`);
 	}
 
 	cambiarEstado(id: string): Observable<SocioResponseDto> {
