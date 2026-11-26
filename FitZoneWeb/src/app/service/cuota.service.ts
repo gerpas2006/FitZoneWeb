@@ -24,6 +24,10 @@ export class CuotaService {
 		return this.http.get<CuotaResponseDto[]>(`${this.URL_BASE}/todas-las-cuotas`);
 	}
 
+	listarMisCuotas(): Observable<CuotaResponseDto[]> {
+		return this.http.get<CuotaResponseDto[]>(`${this.URL_BASE}/mis-cuotas`);
+	}
+
 	buscarCuotaSocio(nombre: string): Observable<CuotaResponseDto[]> {
 		return this.http.get<CuotaResponseDto[]>(
 			`${this.URL_BASE}/buscar/${encodeURIComponent(nombre)}`

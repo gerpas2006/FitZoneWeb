@@ -5,119 +5,113 @@
     <app-admin-header></app-admin-header>
 
   <main class="main-content">
-    <!-- Encabezado de la página con selector de fecha -->
     <div class="page-header">
       <h1 class="page-title"><span class="accent-bar">|</span> ACTIVIDADES</h1>
       <div class="date-picker-container">
-        <input type="date" class="date-input" value="2026-11-03" />
+        <input
+          type="date"
+          class="date-input"
+          [value]="fechaSeleccionada()"
+          (change)="cambiarFecha($any($event.target).value)"
+          aria-label="Seleccionar fecha de actividades"
+        />
       </div>
     </div>
 
-    <!-- Rejilla de tarjetas de actividades -->
-    <div class="activities-grid">
-      <!-- Tarjeta 1: Spinning (Reservado) -->
-      <div class="activity-card border-reserved">
-        <div class="card-top-row">
-          <h2 class="activity-title">SPINNING</h2>
-          <span class="badge badge-reserved">RESERVADO</span>
-        </div>
-        
-        <span class="instructor-room">Diego Torres · Sala A</span>
+    @if (cargando()) {
+      <p class="list-message" role="status">Cargando actividades...</p>
+    } @else if (errorCarga()) {
+      <p class="list-message">No se han podido cargar las actividades.</p>
+    } @else if (actividades().length === 0) {
+      <p class="list-message">No hay actividades disponibles para esta fecha.</p>
+    } @else {
+      <div class="activities-grid">
+        @for (actividad of actividades(); track actividad.id) {
+          <article class="activity-card" [class.border-reserved]="reservadas().has(actividad.id)">
+            <div class="card-top-row">
+              <h2 class="activity-title">{{ actividad.nombre }}</h2>
+              @if (reservadas().has(actividad.id)) {
+                <span class="badge badge-reserved">RESERVADA</span>
+              }
+            </div>
 
-        <div class="time-slots-info">
-          <span class="time-duration">09:00 · 45 min</span>
-          <span class="available-places">19 plazas</span>
-        </div>
+            <span class="instructor-room">{{ actividad.sala }}</span>
 
-        <!-- Barra de progreso / aforo de la clase -->
-        <div class="progress-container">
-          <div class="progress-bar-bg">
-            <div class="progress-bar-fill" style="width: 5%;"></div>
-          </div>
-          <div class="progress-labels">
-            <span>1 reservas</span>
-            <span>máx 20</span>
-          </div>
-        </div>
+            <div class="time-slots-info">
+              <span class="time-duration">
+                {{ hora(actividad.fechaHora) }} · {{ actividad.duracionMinutos }} min
+              </span>
+              <span class="available-places">
+                {{ actividad.plazasDisponibles }} {{ actividad.plazasDisponibles === 1 ? 'plaza' : 'plazas' }}
+              </span>
+            </div>
+
+            <div class="progress-container">
+              <div
+                class="progress-bar-bg"
+                role="progressbar"
+                [attr.aria-valuenow]="actividad.reservasActuales"
+                [attr.aria-valuemin]="0"
+                [attr.aria-valuemax]="actividad.aforoMaximo"
+                [attr.aria-label]="'Aforo de ' + actividad.nombre"
+              >
+                <div class="progress-bar-fill" [style.width.%]="porcentajeAforo(actividad)"></div>
+              </div>
+              <div class="progress-labels">
+                <span>{{ actividad.reservasActuales }} {{ actividad.reservasActuales === 1 ? 'reserva' : 'reservas' }}</span>
+                <span>máx. {{ actividad.aforoMaximo }}</span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              class="btn-reserve"
+              [disabled]="!esFutura(actividad) || actividad.plazasDisponibles <= 0 || reservadas().has(actividad.id) || reservando().has(actividad.id)"
+              (click)="reservar(actividad)"
+            >
+              @if (reservadas().has(actividad.id)) {
+                Reservada
+              } @else if (reservando().has(actividad.id)) {
+                Reservando...
+              } @else if (actividad.plazasDisponibles <= 0) {
+                Sin plazas
+              } @else if (!esFutura(actividad)) {
+                Actividad finalizada
+              } @else {
+                Reservar plaza
+              }
+            </button>
+          </article>
+        }
       </div>
-
-      <!-- Tarjeta 2: Yoga (Disponible para reservar) -->
-      <div class="activity-card">
-        <div class="card-top-row">
-          <h2 class="activity-title">YOGA</h2>
-        </div>
-
-        <span class="instructor-room">Elena Vidal · Sala B</span>
-
-        <div class="time-slots-info">
-          <span class="time-duration">10:30 · 60 min</span>
-          <span class="available-places">14 plazas</span>
-        </div>
-
-        <div class="progress-container">
-          <div class="progress-bar-bg">
-            <div class="progress-bar-fill" style="width: 6.6%;"></div>
-          </div>
-          <div class="progress-labels">
-            <span>1 reservas</span>
-            <span>máx 15</span>
-          </div>
-        </div>
-
-        <button type="button" class="btn-reserve">Reservar plaza</button>
-      </div>
-
-      <!-- Tarjeta 3: Body Pump (Disponible para reservar) -->
-      <div class="activity-card">
-        <div class="card-top-row">
-          <h2 class="activity-title">BODY PUMP</h2>
-        </div>
-
-        <span class="instructor-room">Marcos Gil · Sala A</span>
-
-        <div class="time-slots-info">
-          <span class="time-duration">18:00 · 50 min</span>
-          <span class="available-places">24 plazas</span>
-        </div>
-
-        <div class="progress-container">
-          <div class="progress-bar-bg">
-            <div class="progress-bar-fill" style="width: 4%;"></div>
-          </div>
-          <div class="progress-labels">
-            <span>1 reservas</span>
-            <span>máx 25</span>
-          </div>
-        </div>
-
-        <button type="button" class="btn-reserve">Reservar plaza</button>
-      </div>
-
-      <!-- Tarjeta 4: Pilates (Reservado) -->
-      <div class="activity-card">
-        <div class="card-top-row">
-          <h2 class="activity-title">PILATES</h2>
-          <span class="badge badge-reserved">RESERVADO</span>
-        </div>
-
-        <span class="instructor-room">Elena Vidal · Sala B</span>
-
-        <div class="time-slots-info">
-          <span class="time-duration">19:30 · 55 min</span>
-          <span class="available-places">11 plazas</span>
-        </div>
-
-        <div class="progress-container">
-          <div class="progress-bar-bg">
-            <div class="progress-bar-fill" style="width: 8.3%;"></div>
-          </div>
-          <div class="progress-labels">
-            <span>1 reservas</span>
-            <span>máx 12</span>
-          </div>
-        </div>
-      </div>
-    </div>
+    }
   </main>
+
+  @if (modalError()) {
+    <div class="modal-backdrop" (click)="cerrarModalError()">
+      <section
+        class="error-modal"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="error-modal-title"
+        aria-describedby="error-modal-message"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="modal-heading">
+          <span class="modal-mark" aria-hidden="true">!</span>
+          <h2 id="error-modal-title">No se pudo completar</h2>
+        </div>
+        <p id="error-modal-message">{{ modalError() }}</p>
+        <div class="modal-actions">
+          @if (errorCarga()) {
+            <button type="button" class="modal-button modal-button-primary" (click)="reintentarCarga()">
+              Reintentar
+            </button>
+          }
+          <button type="button" class="modal-button" (click)="cerrarModalError()">Cerrar</button>
+        </div>
+      </section>
+    </div>
+  }
   </div>
 </div>

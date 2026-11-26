@@ -5,52 +5,86 @@
     <app-admin-header></app-admin-header>
 
   <main class="main-content">
-    <!-- Encabezado de la página -->
     <div class="page-header">
       <h1 class="page-title">MIS CUOTAS</h1>
     </div>
 
-    <!-- Rejilla de tarjetas KPI -->
     <div class="kpi-grid">
       <div class="kpi-card">
-        <span class="kpi-value text-dark">2</span>
+        <span class="kpi-value text-dark">{{ cuotas().length }}</span>
         <span class="kpi-label">TOTAL</span>
       </div>
 
       <div class="kpi-card kpi-success">
-        <span class="kpi-value text-green">2</span>
+        <span class="kpi-value text-green">{{ pagadas() }}</span>
         <span class="kpi-label">PAGADAS</span>
       </div>
 
       <div class="kpi-card">
-        <span class="kpi-value text-dark">0</span>
+        <span class="kpi-value text-dark">{{ pendientes() }}</span>
         <span class="kpi-label">PENDIENTES</span>
       </div>
     </div>
 
-    <!-- Lista de Cuotas -->
-    <div class="cuotas-list">
-      <div class="cuota-card">
-        <div class="cuota-info">
-          <span class="period-title">Noviembre 2026</span>
-          <span class="payment-date">Pagado el 2025-09-01</span>
-        </div>
-        <div class="cuota-status">
-          <span class="price-amount">49.99€</span>
-          <span class="badge badge-pagada">PAGADA</span>
-        </div>
+    <div class="filter-row">
+      <span class="filter-label">Filtrar cuotas</span>
+      <div class="status-filter" role="group" aria-label="Filtrar cuotas por estado">
+        <button type="button" class="filter-option" [class.active]="filtroEstado() === 'todas'"
+          [attr.aria-pressed]="filtroEstado() === 'todas'" (click)="filtroEstado.set('todas')">
+          <span>Todas</span><span class="filter-count">{{ cuotas().length }}</span>
+        </button>
+        <button type="button" class="filter-option" [class.active]="filtroEstado() === 'pagada'"
+          [attr.aria-pressed]="filtroEstado() === 'pagada'" (click)="filtroEstado.set('pagada')">
+          <span>Pagadas</span><span class="filter-count">{{ pagadas() }}</span>
+        </button>
+        <button type="button" class="filter-option" [class.active]="filtroEstado() === 'pendiente'"
+          [attr.aria-pressed]="filtroEstado() === 'pendiente'" (click)="filtroEstado.set('pendiente')">
+          <span>Pendientes</span><span class="filter-count">{{ pendientes() }}</span>
+        </button>
       </div>
+    </div>
 
-      <div class="cuota-card">
-        <div class="cuota-info">
-          <span class="period-title">Octubre 2026</span>
-          <span class="payment-date">Pagado el 2025-08-01</span>
+    <div class="cuotas-list">
+      @if (cargando()) {
+        <p class="list-message">Cargando tus cuotas...</p>
+      } @else if (error()) {
+        <div class="list-message error-message" role="alert">
+          No se han podido cargar tus cuotas.
+          <button class="retry-button" type="button" (click)="cargarCuotas()">Reintentar</button>
         </div>
-        <div class="cuota-status">
-          <span class="price-amount">49.99€</span>
-          <span class="badge badge-pagada">PAGADA</span>
-        </div>
-      </div>
+      } @else {
+        @for (cuota of cuotasOrdenadas(); track cuota.id) {
+          <article class="cuota-card">
+            <div class="cuota-info">
+              <span class="period-title">{{ formatearPeriodo(cuota.mes, cuota.anio) }}</span>
+              <span class="payment-date">
+                {{ cuota.nombrePlan }}
+                @if (cuota.fechaPago) {
+                  · Pagada el {{ cuota.fechaPago | date:'dd/MM/yyyy' }}
+                } @else {
+                  · Sin fecha de pago
+                }
+              </span>
+            </div>
+            <div class="cuota-status">
+              <span class="price-amount">{{ cuota.importe | number:'1.2-2' }}€</span>
+              <span class="badge"
+                [class.badge-pagada]="cuota.estadoCuota.toLowerCase() === 'pagada'"
+                [class.badge-pendiente]="cuota.estadoCuota.toLowerCase() !== 'pagada'">
+                {{ cuota.estadoCuota }}
+              </span>
+            </div>
+          </article>
+        } @empty {
+          <p class="list-message">
+            @if (cuotas().length === 0) {
+              Todavía no tienes cuotas registradas.
+            } @else {
+              No hay cuotas con estado {{ filtroEstado() }}.
+            }
+          </p>
+        }
+      }
     </div>
   </main>
   </div>

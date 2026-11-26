@@ -134,6 +134,80 @@
   gap: 15px;
 }
 
+.filter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+  padding: 12px 16px;
+  background-color: #ffffff;
+  border: 1px solid #e0dad0;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+}
+
+.filter-label {
+  color: #777777;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.status-filter {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background-color: #f7f4ee;
+  border: 1px solid #e7e2d7;
+  border-radius: 8px;
+}
+
+.filter-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #555555;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+.filter-option:hover:not(.active) {
+  background-color: #ffffff;
+  color: #111111;
+}
+
+.filter-option.active {
+  border-color: #e0dad0;
+  background-color: #ffffff;
+  color: #111111;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.filter-count {
+  min-width: 20px;
+  padding: 2px 5px;
+  border-radius: 10px;
+  background-color: #e7e2d7;
+  color: #555555;
+  font-size: 0.7rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.filter-option.active .filter-count {
+  background-color: #d8f3e1;
+  color: #278848;
+}
+
 .price-amount {
   font-size: 1.2rem;
   font-weight: 900;
@@ -152,4 +226,63 @@
 .badge-pagada {
   background-color: #d8f3e1;
   color: #278848;
+}
+
+.badge-pendiente {
+  background-color: #fff0cf;
+  color: #8a5a00;
+}
+
+.list-message {
+  margin: 0;
+  padding: 22px;
+  color: #777777;
+  text-align: center;
+}
+
+.error-message {
+  color: #a52b2b;
+}
+
+.retry-button {
+  display: block;
+  margin: 12px auto 0;
+  padding: 8px 14px;
+  border: 1px solid #a52b2b;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #a52b2b;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .filter-row {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px;
+  }
+
+  .status-filter {
+    width: 100%;
+  }
+
+  .filter-option {
+    flex: 1;
+    padding-inline: 8px;
+  }
+
+  .cuota-card {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px;
+  }
+
+  .cuota-status {
+    width: 100%;
+    justify-content: space-between;
+  }
 }
