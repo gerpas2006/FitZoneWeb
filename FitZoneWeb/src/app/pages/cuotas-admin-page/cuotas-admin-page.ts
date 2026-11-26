@@ -32,6 +32,10 @@ export class CuotasAdminPage implements OnInit {
   readonly error = signal(false);
   readonly errorGeneracion = signal('');
   readonly mensajeGeneracion = signal<GenerarCuotasResponse | null>(null);
+// Signals de pago
+  readonly pagandoId = signal<string | null>(null);
+  readonly errorPago = signal('');
+  readonly cuotaAConfirmar = signal<CuotaResponseDto | null>(null);
 
   // Solo se puede generar el mes actual o el siguiente
   readonly puedeGenerar = computed(() =>
@@ -151,5 +155,49 @@ export class CuotasAdminPage implements OnInit {
 
   cambiarAnioGeneracion(anio: string): void {
     this.anioGeneracion.set(Number(anio));
+  }
+
+  solicitarConfirmacionPago(cuota: CuotaResponseDto): void {
+    this.errorPago.set('');
+    this.cuotaAConfirmar.set(cuota);
+  }
+
+  cancelarConfirmacionPago(): void {
+    if (!this.pagandoId()) {
+      this.cuotaAConfirmar.set(null);
+    }
+  }
+
+  confirmarPago(): void {
+    const cuota = this.cuotaAConfirmar();
+    if (!cuota || this.pagandoId()) {
+      return;
+    }
+
+    this.pagandoId.set(cuota.id);
+    this.errorPago.set('');
+
+    this.cuotaService.pagarCuota(cuota.id).subscribe({
+      next: cuotaActualizada => {
+        this.cuotas.update(lista =>
+          lista.map(c => (c.id === cuota.id ? cuotaActualizada : c))
+        );
+        this.pagandoId.set(null);
+        this.cuotaAConfirmar.set(null);
+      },
+      error: response => {
+        const mensaje = response.error?.mensaje
+          ?? response.error?.message
+          ?? (typeof response.error === 'string' ? response.error : null);
+
+        this.pagandoId.set(null);
+        this.cuotaAConfirmar.set(null);
+        this.errorPago.set(mensaje ?? 'No se ha podido registrar el pago de la cuota.');
+      },
+    });
+  }
+
+  cerrarModalError(): void {
+    this.errorPago.set('');
   }
 }

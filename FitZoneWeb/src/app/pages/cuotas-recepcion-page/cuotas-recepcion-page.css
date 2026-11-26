@@ -128,7 +128,7 @@
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
   border: 1px solid #e0dad0;
-  overflow: hidden;
+  overflow-x: auto;
 }
 
 .data-table {
@@ -138,7 +138,7 @@
 }
 
 .data-table th {
-  padding: 16px 24px;
+  padding: 16px 20px;
   font-size: 0.75rem;
   font-weight: 700;
   color: #888277;
@@ -148,7 +148,7 @@
 }
 
 .data-table td {
-  padding: 18px 24px;
+  padding: 18px 20px;
   border-bottom: 1px solid #f2ede4;
   font-size: 0.95rem;
   vertical-align: middle;
@@ -173,25 +173,219 @@
   color: #555555;
 }
 
+.text-green {
+  color: #2e8b46;
+}
+
 .font-mono {
   font-family: monospace, monospace;
+}
+
+/* Badges */
+.badge {
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  display: inline-block;
+}
+
+.badge-pagada {
+  background-color: #d8f3e1;
+  color: #278848;
+}
+
+.badge-pendiente {
+  background-color: #fdf1d8;
+  color: #c9821a;
 }
 
 /* Botón Cobrar */
 .btn-cobrar {
   background-color: #e2f6e9;
   color: #278848;
-  border: none;
+  border: 1px solid #bce6cb;
   border-radius: 6px;
   padding: 8px 16px;
   font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  transition: background-color 0.2s ease, opacity 0.2s ease;
 }
 
-.btn-cobrar:hover {
+.btn-cobrar:hover:not(:disabled) {
   background-color: #c7edd3;
+}
+
+.btn-cobrar:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Modales (Confirmación y Error) */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(17, 17, 17, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+}
+
+.modal-box {
+  background-color: #ffffff;
+  color: #333333;
+  border: 1px solid #e0dad0;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 440px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+}
+
+.modal-confirm {
+  border-left: 5px solid #2e8b46;
+}
+
+.modal-error {
+  border-left: 5px solid #c8441b;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 22px;
+  border-bottom: 1px solid #f0ebe1;
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+}
+
+.modal-title-confirm {
+  color: #1a1a1a;
+}
+
+.modal-title-error {
+  color: #c83737;
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  color: #888888;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+}
+
+.modal-close:hover:not(:disabled) {
+  color: #111111;
+}
+
+.modal-body {
+  padding: 20px 22px;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #333333;
+}
+
+.modal-body p {
+  margin: 0;
+}
+
+.confirm-summary {
+  margin-top: 14px;
+  padding: 12px 14px;
+  background-color: #f7f4ee;
+  border: 1px solid #e0dad0;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.88rem;
+}
+
+.confirm-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.confirm-row span {
+  color: #777777;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 22px;
+  background-color: #f7f4ee;
+  border-top: 1px solid #e0dad0;
+}
+
+.btn-modal-cancel {
+  padding: 9px 16px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #555555;
+  background-color: #ede9e0;
+  border: 1px solid #ddd7ca;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-modal-cancel:hover:not(:disabled) {
+  background-color: #e2ddd2;
+}
+
+.btn-modal-confirm {
+  padding: 9px 18px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #ffffff;
+  background-color: #2e8b46;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-modal-confirm:hover:not(:disabled) {
+  background-color: #247238;
+}
+
+.btn-modal-error {
+  padding: 9px 18px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #ffffff;
+  background-color: #c8441b;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-modal-error:hover {
+  background-color: #ae3814;
+}
+
+.btn-modal-cancel:disabled,
+.btn-modal-confirm:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 @media (max-width: 700px) {

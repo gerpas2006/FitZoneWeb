@@ -99,6 +99,16 @@
                     <span class="cuota-price">{{ cuota.importe | number:'1.2-2' }}€</span>
                     <span class="badge" [class.badge-pagada]="cuota.estadoCuota.toLowerCase() === 'pagada'"
                       [class.badge-pendiente]="cuota.estadoCuota.toLowerCase() !== 'pagada'">{{ cuota.estadoCuota }}</span>
+
+                    @if (cuota.estadoCuota.toLowerCase() !== 'pagada') {
+                      <button
+                        type="button"
+                        class="btn-cobrar"
+                        (click)="solicitarConfirmacionPago(cuota)"
+                        [disabled]="pagandoId() === cuota.id">
+                        {{ pagandoId() === cuota.id ? 'Pagando...' : 'Pagar' }}
+                      </button>
+                    }
                   </div>
                 </div>
               } @empty {
@@ -113,4 +123,54 @@
     <!-- Botón flotante (?) -->
     <button class="floating-help-btn" type="button" aria-label="Ayuda">?</button>
   </div>
+
+  <!-- Modal de confirmación de pago -->
+  @if (cuotaAConfirmar(); as cuota) {
+    <div class="modal-backdrop" (click)="cancelarConfirmacionPago()">
+      <div class="modal-box modal-confirm" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3 class="modal-title modal-title-confirm">CONFIRMAR PAGO DE CUOTA</h3>
+          <button type="button" class="modal-close" (click)="cancelarConfirmacionPago()"
+            [disabled]="pagandoId() === cuota.id" aria-label="Cerrar">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p>¿Seguro que quieres marcar como pagada esta cuota?</p>
+          <div class="confirm-summary">
+            <div class="confirm-row">
+              <span>Socio: </span>
+              <strong>{{ cuota.nombreSocio }} {{ cuota.apellidoSocio }}</strong>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-modal-cancel" (click)="cancelarConfirmacionPago()"
+            [disabled]="pagandoId() === cuota.id">
+            Cancelar
+          </button>
+          <button type="button" class="btn-modal-confirm" (click)="confirmarPago()"
+            [disabled]="pagandoId() === cuota.id">
+            {{ pagandoId() === cuota.id ? 'Registrando pago...' : 'Sí, confirmar pago' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Modal de error al pagar -->
+  @if (errorPago(); as mensajeError) {
+    <div class="modal-backdrop" (click)="cerrarModalError()">
+      <div class="modal-box modal-error" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3 class="modal-title modal-title-error">ERROR AL REGISTRAR EL PAGO</h3>
+          <button type="button" class="modal-close" (click)="cerrarModalError()" aria-label="Cerrar">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p>{{ mensajeError }}</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-modal-error" (click)="cerrarModalError()">Entendido</button>
+        </div>
+      </div>
+    </div>
+  }
 </div>

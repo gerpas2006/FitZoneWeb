@@ -39,4 +39,11 @@ export class CuotaService {
 			`${this.URL_BASE}/informes/ingresos?anio=${anio}`
 		);
 	}
+
+	pagarCuota(id: string): Observable<CuotaResponseDto> {
+		return this.http.post<CuotaResponseDto>(
+			`${this.URL_BASE}/pagar/${encodeURIComponent(id)}`,
+			{}
+		);
+	}
 }
