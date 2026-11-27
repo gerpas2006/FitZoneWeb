@@ -1,4 +1,4 @@
-  <!-- ==================== HERO & NAVEGACIÓN ==================== -->
+<!-- ==================== HERO & NAVEGACIÓN ==================== -->
   <header class="hero-wrapper dark-grid-bg">
     <nav class="navbar">
       <a href="#" class="brand">
@@ -128,162 +128,46 @@
         </p>
       </div>
 
+      <div class="plans-filter">
+        <label for="fecha-actividad">FILTRAR POR FECHA</label>
+        <input
+          id="fecha-actividad"
+          type="date"
+          [value]="fechaSeleccionada()"
+          (change)="cambiarFecha($any($event.target).value)"
+        />
+      </div>
+
       <div class="activities-grid">
-        <!-- 01 Spinning -->
-        <article class="activity-card">
-          <div class="activity-top">
-            <div class="activity-badge">SP</div>
-            <span class="activity-num">01</span>
-          </div>
-          <h3 class="activity-title">SPINNING</h3>
-          <p class="activity-desc">Cardio intenso sobre la bici al ritmo de la música.</p>
-          <hr class="activity-divider">
-          <div class="activity-meta">
-            <div class="meta-row">
-              <span class="meta-label">CUÁNDO</span>
-              <span class="meta-value">Hoy, 09:00</span>
+        @for (actividad of actividades(); track actividad.id; let indice = $index) {
+          <article class="activity-card">
+            <div class="activity-top">
+              <div class="activity-badge">{{ actividad.nombre.slice(0, 2).toUpperCase() }}</div>
+              <span class="activity-num">{{ (indice + 1).toString().padStart(2, '0') }}</span>
             </div>
-            <div class="meta-row">
-              <span class="meta-label">DURACIÓN</span>
-              <span class="meta-value">45 min</span>
-            </div>
-            <div class="meta-row">
-              <span class="meta-label">SALA</span>
-              <span class="meta-value">Sala A</span>
-            </div>
-          </div>
-          <div class="activity-instructor">Con Diego Torres · 20 plazas</div>
-        </article>
 
-        <!-- 02 Yoga -->
-        <article class="activity-card">
-          <div class="activity-top">
-            <div class="activity-badge">YG</div>
-            <span class="activity-num">02</span>
-          </div>
-          <h3 class="activity-title">YOGA</h3>
-          <p class="activity-desc">Respiración, movilidad y equilibrio para cuerpo y mente.</p>
-          <hr class="activity-divider">
-          <div class="activity-meta">
-            <div class="meta-row">
-              <span class="meta-label">CUÁNDO</span>
-              <span class="meta-value">Hoy, 10:30</span>
-            </div>
-            <div class="meta-row">
-              <span class="meta-label">DURACIÓN</span>
-              <span class="meta-value">60 min</span>
-            </div>
-            <div class="meta-row">
-              <span class="meta-label">SALA</span>
-              <span class="meta-value">Sala B</span>
-            </div>
-          </div>
-          <div class="activity-instructor">Con Elena Vidal · 15 plazas</div>
-        </article>
+            <h3 class="activity-title">{{ actividad.nombre }}</h3>
 
-        <!-- 03 Body Pump -->
-        <article class="activity-card">
-          <div class="activity-top">
-            <div class="activity-badge">BP</div>
-            <span class="activity-num">03</span>
-          </div>
-          <h3 class="activity-title">BODY PUMP</h3>
-          <p class="activity-desc">Fuerza y resistencia con barra en una sesión completa.</p>
-          <hr class="activity-divider">
-          <div class="activity-meta">
-            <div class="meta-row">
-              <span class="meta-label">CUÁNDO</span>
-              <span class="meta-value">Hoy, 18:00</span>
+            <hr class="activity-divider">
+ 
+            <div class="activity-meta">
+              <div class="meta-row">
+                <span class="meta-label">HORA</span>
+                <span class="meta-value">{{ hora(actividad.fechaHora) }}</span>
+              </div>
+              <div class="meta-row">
+                <span class="meta-label">DURACIÓN</span>
+                <span class="meta-value">{{ actividad.duracionMinutos }} min</span>
+              </div>
+              <div class="meta-row">
+                <span class="meta-label">SALA</span>
+                <span class="meta-value">{{ actividad.sala }}</span>
+              </div>
             </div>
-            <div class="meta-row">
-              <span class="meta-label">DURACIÓN</span>
-              <span class="meta-value">50 min</span>
-            </div>
-            <div class="meta-row">
-              <span class="meta-label">SALA</span>
-              <span class="meta-value">Sala A</span>
-            </div>
-          </div>
-          <div class="activity-instructor">Con Marcos Gil · 25 plazas</div>
-        </article>
-
-        <!-- 04 Pilates -->
-        <article class="activity-card">
-          <div class="activity-top">
-            <div class="activity-badge">PL</div>
-            <span class="activity-num">04</span>
-          </div>
-          <h3 class="activity-title">PILATES</h3>
-          <p class="activity-desc">Control postural, fuerza del core y flexibilidad guiada.</p>
-          <hr class="activity-divider">
-          <div class="activity-meta">
-            <div class="meta-row">
-              <span class="meta-label">CUÁNDO</span>
-              <span class="meta-value">Mañana, 09:30</span>
-            </div>
-            <div class="meta-row">
-              <span class="meta-label">DURACIÓN</span>
-              <span class="meta-value">55 min</span>
-            </div>
-            <div class="meta-row">
-              <span class="meta-label">SALA</span>
-              <span class="meta-value">Sala B</span>
-            </div>
-          </div>
-          <div class="activity-instructor">Con Elena Vidal · 15 plazas</div>
-        </article>
-
-        <!-- 05 Zumba -->
-        <article class="activity-card">
-          <div class="activity-top">
-            <div class="activity-badge">ZM</div>
-            <span class="activity-num">05</span>
-          </div>
-          <h3 class="activity-title">ZUMBA</h3>
-          <p class="activity-desc">Ritmo, energía y cardio divertido para desconectar.</p>
-          <hr class="activity-divider">
-          <div class="activity-meta">
-            <div class="meta-row">
-              <span class="meta-label">CUÁNDO</span>
-              <span class="meta-value">Mañana, 11:00</span>
-            </div>
-            <div class="meta-row">
-              <span class="meta-label">DURACIÓN</span>
-              <span class="meta-value">45 min</span>
-            </div>
-            <div class="meta-row">
-              <span class="meta-label">SALA</span>
-              <span class="meta-value">Sala A</span>
-            </div>
-          </div>
-          <div class="activity-instructor">Con Laura Ruiz · 25 plazas</div>
-        </article>
-
-        <!-- 06 CrossFit -->
-        <article class="activity-card">
-          <div class="activity-top">
-            <div class="activity-badge">CF</div>
-            <span class="activity-num">06</span>
-          </div>
-          <h3 class="activity-title">CROSSFIT</h3>
-          <p class="activity-desc">Entrenamiento funcional de alta intensidad en grupo.</p>
-          <hr class="activity-divider">
-          <div class="activity-meta">
-            <div class="meta-row">
-              <span class="meta-label">CUÁNDO</span>
-              <span class="meta-value">Mañana, 19:00</span>
-            </div>
-            <div class="meta-row">
-              <span class="meta-label">DURACIÓN</span>
-              <span class="meta-value">60 min</span>
-            </div>
-            <div class="meta-row">
-              <span class="meta-label">SALA</span>
-              <span class="meta-value">Box Principal</span>
-            </div>
-          </div>
-          <div class="activity-instructor">Con Marcos Gil · 18 plazas</div>
-        </article>
+          </article>
+        } @empty {
+          <p class="empty-plans">No hay actividades disponibles para esta fecha.</p>
+        }
       </div>
     </div>
   </section>
