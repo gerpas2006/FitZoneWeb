@@ -5,6 +5,7 @@ import { ActividadResponseDto } from '../../dto/actividadResponse.dto';
 import { AdminHeader } from '../../layouts/admin-header/admin-header';
 import { MenuSocio } from '../../layouts/menu-socio/menu-socio';
 import { ActividadService } from '../../service/actividad.service';
+import { MonitorService } from '../../service/monitor.service';
 
 @Component({
   imports: [CommonModule, MenuSocio, AdminHeader],
@@ -21,11 +22,31 @@ export class ActividadesSocioPage implements OnInit {
   readonly modalError = signal('');
   readonly reservando = signal<Set<string>>(new Set());
   readonly reservadas = signal<Set<string>>(new Set());
+  readonly monitores = signal<Map<string, string>>(new Map());
 
-  constructor(private actividadService: ActividadService) {}
+  constructor(
+    private actividadService: ActividadService,
+    private monitorService: MonitorService,
+  ) {}
 
   ngOnInit(): void {
     this.cargarActividades();
+    this.cargarMonitores();
+  }
+
+  cargarMonitores(): void {
+    this.monitorService.listarMonitores().subscribe({
+      next: monitores => {
+        this.monitores.set(new Map(
+          monitores.map(m => [m.id, `${m.nombre} ${m.apellido ?? ''}`.trim()])
+        ));
+      },
+      error: () => this.monitores.set(new Map()),
+    });
+  }
+
+  nombreMonitor(actividad: ActividadResponseDto): string | null {
+    return actividad.monitorId ? this.monitores().get(actividad.monitorId) ?? null : null;
   }
 
   cargarActividades(mostrarCarga = true): void {

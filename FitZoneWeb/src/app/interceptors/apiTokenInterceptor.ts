@@ -1,20 +1,33 @@
-import { HttpInterceptorFn } from '@angular/common/http';
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { catchError, throwError } from 'rxjs';
 import { UsuarioService } from '../service/usuario.service';
 
 export const apiTokenInterceptor: HttpInterceptorFn = (request, next) => {
-	const token = inject(UsuarioService).getToken();
+	const usuarioService = inject(UsuarioService);
+	const router = inject(Router);
+	const token = usuarioService.getToken();
+	const isLogin = request.url.endsWith('/auth/login');
 	const isPublicPlanList = request.method === 'GET' && request.url.endsWith('/api/v1/plan/lista/planes');
+	const isPublicActivitySearch = request.method === 'GET' && request.url.endsWith('/api/v1/actividad/disponibles');
 
-	if (!token || request.url.endsWith('/auth/login') || isPublicPlanList) {
-		return next(request);
-	}
-
-	return next(
-		request.clone({
+	const peticion = !token || isLogin || isPublicPlanList || isPublicActivitySearch
+		? request
+		: request.clone({
 			setHeaders: {
 				Authorization: `Bearer ${token}`,
 			},
+		});
+
+	return next(peticion).pipe(
+		catchError((error: unknown) => {
+			// Token caducado o no válido: se cierra la sesión y se vuelve al login
+			if (error instanceof HttpErrorResponse && error.status === 401 && token && !isLogin) {
+				usuarioService.logout();
+				void router.navigate(['/login']);
+			}
+			return throwError(() => error);
 		}),
 	);
 };

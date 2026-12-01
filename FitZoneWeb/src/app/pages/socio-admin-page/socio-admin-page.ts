@@ -8,9 +8,11 @@ import { SocioFiltradoDto } from '../../dto/socioFiltrado.dto';
 import { SocioEditarDto } from '../../dto/socioEditar.dto';
 import { SocioResponseDto } from '../../dto/socioResponse.dto';
 import { PlanResponseDto } from '../../dto/planResponse.dto';
+import { CuotaResponseDto } from '../../dto/cuotaResponse.dto';
+import { RegistroPage } from '../registro-page/registro-page';
 
 @Component({
-  imports: [MenuAdmin, AdminHeader, FormsModule],
+  imports: [MenuAdmin, AdminHeader, FormsModule, RegistroPage],
   selector: 'app-socio-admin-page',
   styleUrl: './socio-admin-page.css',
   templateUrl: './socio-admin-page.html',
@@ -21,7 +23,12 @@ export class SocioAdminPage implements OnInit {
   filtrosAbiertos = signal(false);
   fichaAbierta = signal(false);
   edicionAbierta = signal(false);
+  registroAbierto = signal<'socio' | 'usuario' | null>(null);
   socioSeleccionado = signal<SocioResponseDto | null>(null);
+  cuotasSocio = signal<CuotaResponseDto[]>([]);
+  paginaCuotas = signal(0);
+  totalPaginasCuotas = signal(0);
+  cargandoCuotas = signal(false);
   datosEdicion: SocioEditarDto = {
     email: '',
     telefono: '',
@@ -33,6 +40,23 @@ export class SocioAdminPage implements OnInit {
     private socioService: SocioService,
     private planService: PlanService,
   ) {}
+
+  crearSocio(): void {
+    this.registroAbierto.set('socio');
+  }
+
+  crearUsuario(): void {
+    this.registroAbierto.set('usuario');
+  }
+
+  cerrarRegistro(): void {
+    this.registroAbierto.set(null);
+  }
+
+  registroCompletado(): void {
+    this.listarSocios();
+    this.listarPlanes();
+  }
 
   ngOnInit(): void {
     this.listarSocios();
@@ -60,6 +84,7 @@ export class SocioAdminPage implements OnInit {
       this.socioService.buscarFichaSocio(socio.id).subscribe(ficha => {
         this.socioSeleccionado.set(ficha);
         this.fichaAbierta.set(true);
+        this.cargarCuotasSocio(ficha.id, 0);
       });
     }
 
@@ -77,10 +102,37 @@ export class SocioAdminPage implements OnInit {
     }
   }
 
+  cargarCuotasSocio(id: string, pagina: number): void {
+    this.cargandoCuotas.set(true);
+    this.socioService.listarCuotasSocio(id, pagina).subscribe({
+      next: resp => {
+        this.cuotasSocio.set(resp.content);
+        this.paginaCuotas.set(resp.number);
+        this.totalPaginasCuotas.set(resp.totalPages);
+        this.cargandoCuotas.set(false);
+      },
+      error: () => {
+        this.cuotasSocio.set([]);
+        this.totalPaginasCuotas.set(0);
+        this.cargandoCuotas.set(false);
+      },
+    });
+  }
+
+  cambiarPaginaCuotas(desplazamiento: number): void {
+    const socio = this.socioSeleccionado();
+    const nuevaPagina = this.paginaCuotas() + desplazamiento;
+    if (!socio || nuevaPagina < 0 || nuevaPagina >= this.totalPaginasCuotas()) {
+      return;
+    }
+    this.cargarCuotasSocio(socio.id, nuevaPagina);
+  }
+
   cerrarPaneles(): void {
     this.fichaAbierta.set(false);
     this.edicionAbierta.set(false);
     this.socioSeleccionado.set(null);
+    this.cuotasSocio.set([]);
   }
 
   guardarEdicion(): void {

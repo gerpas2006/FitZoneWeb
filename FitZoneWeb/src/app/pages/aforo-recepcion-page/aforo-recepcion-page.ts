@@ -1,5 +1,7 @@
 import { DecimalPipe, isPlatformBrowser } from '@angular/common';
 import { Component, OnInit, PLATFORM_ID, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { interval } from 'rxjs';
 import { SocioDentroGymDto } from '../../dto/socioDentroGym.dto';
 import { AdminHeader } from '../../layouts/admin-header/admin-header';
 import { MenuRecepcion } from '../../layouts/menu-recepcion/menu-recepcion';
@@ -23,6 +25,9 @@ export class AforoRecepcionPage implements OnInit {
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
       this.cargarSociosDentro();
+      interval(30_000)
+        .pipe(takeUntilDestroyed())
+        .subscribe(() => this.cargarSociosDentro());
     }
   }
 

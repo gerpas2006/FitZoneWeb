@@ -47,10 +47,14 @@ export class PaginaPublicaPage implements OnInit {
   }
 
   cargarActividades(): void {
-    this.actividadService.buscarDisponibles(this.fechaSeleccionada()).subscribe(actividades => {
-      this.actividades.set([...actividades].sort(
-        (a, b) => new Date(a.fechaHora).getTime() - new Date(b.fechaHora).getTime()
-      ));
+    this.actividades.set([]);
+    this.actividadService.buscarDisponibles(this.fechaSeleccionada()).subscribe({
+      next: actividades => {
+        this.actividades.set([...actividades].sort(
+          (a, b) => new Date(a.fechaHora).getTime() - new Date(b.fechaHora).getTime()
+        ));
+      },
+      error: () => this.actividades.set([]),
     });
   }
 

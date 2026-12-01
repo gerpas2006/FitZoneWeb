@@ -8,25 +8,35 @@
     <!-- Encabezado de la página -->
     <div class="page-header">
       <h1 class="page-title"><span class="accent-bar">|</span> MIS RESERVAS</h1>
-      <span class="subtitle">1/3 reservas futuras activas</span>
+      <span class="subtitle">{{ proximas().length }} reservas futuras activas</span>
     </div>
+
+    @if (cargando()) {
+      <p class="empty-state" role="status">Cargando reservas...</p>
+    } @else if (errorCarga()) {
+      <div class="empty-state" role="alert">
+        <p>No se han podido cargar tus reservas.</p>
+        <button type="button" class="btn-cancel" (click)="cargarReservas()">Reintentar</button>
+      </div>
+    } @else {
 
     <!-- Sección PRÓXIMAS -->
     <section class="reservation-section">
       <h2 class="section-label">PRÓXIMAS</h2>
-      
       <div class="reservations-list">
-        <!-- Tarjeta de reserva próxima -->
-        <div class="reservation-card upcoming-card">
-          <div class="card-left">
-            <div class="time-badge">19:30</div>
-            <div class="activity-details">
-              <h3 class="activity-name">Pilates</h3>
-              <span class="activity-meta">2026-11-03 · Elena Vidal · Sala B</span>
+        @for (reserva of proximas(); track reserva.id) {
+          <div class="reservation-card upcoming-card">
+            <div class="card-left">
+              <div class="time-badge">{{ hora(reserva.fechaActividad) }}</div>
+              <div class="activity-details">
+                <h3 class="activity-name">{{ reserva.nombreActividad }}</h3>
+                <span class="activity-meta">{{ fecha(reserva.fechaActividad) }}</span>
+              </div>
             </div>
           </div>
-          <button type="button" class="btn-cancel">Cancelar</button>
-        </div>
+        } @empty {
+          <p class="empty-state">No tienes reservas próximas.</p>
+        }
       </div>
     </section>
 
@@ -35,16 +45,20 @@
       <h2 class="section-label">HISTORIAL</h2>
 
       <div class="reservations-list">
-        <!-- Tarjeta de historial -->
-        <div class="reservation-card history-card">
-          <div class="activity-details-inline">
-            <h3 class="activity-name-history">Spinning</h3>
-            <span class="history-date">2026-11-03 · 09:00</span>
+        @for (reserva of historial(); track reserva.id) {
+          <div class="reservation-card history-card">
+            <div class="activity-details-inline">
+              <h3 class="activity-name-history">{{ reserva.nombreActividad }}</h3>
+              <span class="history-date">{{ fecha(reserva.fechaActividad) }} · {{ hora(reserva.fechaActividad) }}</span>
+            </div>
+            <span class="status-completed">Reservada el {{ fecha(reserva.fechaReserva) }}</span>
           </div>
-          <span class="status-completed">Completada</span>
-        </div>
+        } @empty {
+          <p class="empty-state">Todavía no tienes reservas en el historial.</p>
+        }
       </div>
     </section>
+    }
   </main>
   </div>
 </div>

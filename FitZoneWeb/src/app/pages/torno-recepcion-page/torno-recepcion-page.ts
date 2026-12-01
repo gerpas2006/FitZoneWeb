@@ -3,17 +3,20 @@ import { Component, OnInit, PLATFORM_ID, inject, signal } from '@angular/core';
 import { AdminHeader } from '../../layouts/admin-header/admin-header';
 import { MenuRecepcion } from '../../layouts/menu-recepcion/menu-recepcion';
 import { AccesoService } from '../../service/acceso.service';
+import { Router } from '@angular/router';
 
 import { AccesoResponseDto } from '../../dto/accesoResponse.dto';
+import { RegistroPage } from '../registro-page/registro-page';
 
 @Component({
-  imports: [MenuRecepcion, AdminHeader, DecimalPipe, DatePipe],
+  imports: [MenuRecepcion, AdminHeader, DecimalPipe, DatePipe, RegistroPage],
   selector: 'app-torno-recepcion-page',
   styleUrl: './torno-recepcion-page.css',
   templateUrl: './torno-recepcion-page.html',
 })
 export class TornoRecepcionPage implements OnInit {
   private readonly accesoService = inject(AccesoService);
+  private readonly router = inject(Router);
   private readonly platformId = inject(PLATFORM_ID);
 
   personasDentro = signal(0);
@@ -23,6 +26,15 @@ export class TornoRecepcionPage implements OnInit {
   procesando = signal(false);
   actividades = signal<AccesoResponseDto[]>([]);
   cargandoActividades = signal(false);
+  registroAbierto = signal(false);
+
+  crearSocio(): void {
+    this.registroAbierto.set(true);
+  }
+
+  cerrarRegistro(): void {
+    this.registroAbierto.set(false);
+  }
 
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {

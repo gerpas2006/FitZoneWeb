@@ -14,6 +14,8 @@ import { CuotasSocioPage } from './pages/cuotas-socio-page/cuotas-socio-page';
 import { ActividadesSocioPage } from './pages/actividades-socio-page/actividades-socio-page';
 import { ReservasSocioPage } from './pages/reservas-socio-page/reservas-socio-page';
 import { PaginaPublicaPage } from './pages/pagina-publica-page/pagina-publica-page';
+import { roleGuard } from './guards/role.guard';
+import { UsuariosAdminPage } from './pages/usuarios-admin-page/usuarios-admin-page';
 
 
 export const routes: Routes = [
@@ -33,53 +35,89 @@ export const routes: Routes = [
     {
         path: 'sociosAdmin',
         component: SocioAdminPage,
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN'] },
+    },
+    {
+        path: 'usuariosAdmin',
+        component: UsuariosAdminPage,
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN'] },
     },
     {
         path: 'planesAdmin',
         component: PlanesAdminPage,
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN'] },
     },
     {
         path: 'cuotasAdmin',
         component: CuotasAdminPage,
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN'] },
     },
     {
         path: 'accesosAdmin',
         component: AccesosAdminPage,
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN'] },
     },
     {
         path: 'informesAdmin',
         component: InformesAdminPage,
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN'] },
     },
     {
         path: 'tornoRecepcion',
         component: TornoRecepcionPage,
+        canActivate: [roleGuard],
+        data: { roles: ['RECEPCION', 'ADMIN'] },
     },    
     {
         path: 'aforoRecepcion',
         component: AforoRecepcionPage,
+        canActivate: [roleGuard],
+        data: { roles: ['RECEPCION', 'ADMIN'] },
     },    
     {
         path: 'cuotasRecepcion',
         component: CuotasRecepcionPage,
+        canActivate: [roleGuard],
+        data: { roles: ['RECEPCION', 'ADMIN'] },
     },    
     {
         path: 'sociosRecepcion',
         component: SociosRecepcionPage,
+        canActivate: [roleGuard],
+        data: { roles: ['RECEPCION', 'ADMIN'] },
     },  
     {
         path: 'fichaSocio',
         component: FichaSocioPage,
+        canActivate: [roleGuard],
+        data: { roles: ['SOCIO'] },
     },  
     {
         path: 'cuotasSocio',
         component: CuotasSocioPage,
+        canActivate: [roleGuard],
+        data: { roles: ['SOCIO'] },
     },  
     {
         path: 'actividadesSocio',
         component: ActividadesSocioPage,
+        canActivate: [roleGuard],
+        data: { roles: ['SOCIO'] },
     },    
     {
         path: 'reservasSocio',
         component: ReservasSocioPage,
+        canActivate: [roleGuard],
+        data: { roles: ['SOCIO'] },
+    },
+    {
+        path: '**',
+        redirectTo: '/inicio',
     },
 ];

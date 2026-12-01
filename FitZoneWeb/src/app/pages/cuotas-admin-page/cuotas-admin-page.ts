@@ -5,6 +5,8 @@ import { AdminHeader } from '../../layouts/admin-header/admin-header';
 import { CuotaResponseDto } from '../../dto/cuotaResponse.dto';
 import { CuotaService } from '../../service/cuota.service';
 import { GenerarCuotasResponse } from '../../dto/generarCuotasResponse.dto';
+import { SocioService } from '../../service/socio.service';
+import { SocioMorosoResponseDto } from '../../dto/socioMoroso.dto';
 
 @Component({
   imports: [CommonModule, MenuAdmin, AdminHeader],
@@ -36,6 +38,10 @@ export class CuotasAdminPage implements OnInit {
   readonly pagandoId = signal<string | null>(null);
   readonly errorPago = signal('');
   readonly cuotaAConfirmar = signal<CuotaResponseDto | null>(null);
+  // Signals de socios morosos
+  readonly morosos = signal<SocioMorosoResponseDto[]>([]);
+  readonly cargandoMorosos = signal(false);
+  readonly errorMorosos = signal(false);
 
   // Solo se puede generar el mes actual o el siguiente
   readonly puedeGenerar = computed(() =>
@@ -54,10 +60,35 @@ export class CuotasAdminPage implements OnInit {
   readonly pagadas = computed(() => this.cuotasFiltradas().filter(cuota => cuota.estadoCuota.toLocaleLowerCase() === 'pagada').length);
   readonly pendientes = computed(() => this.cuotasFiltradas().length - this.pagadas());
 
-  constructor(private cuotaService: CuotaService) {}
+  constructor(
+    private cuotaService: CuotaService,
+    private socioService: SocioService,
+  ) {}
 
   ngOnInit(): void {
     this.cargarCuotas();
+    this.cargarMorosos();
+  }
+
+  cargarMorosos(): void {
+    this.cargandoMorosos.set(true);
+    this.errorMorosos.set(false);
+    this.socioService.listarMorosos(this.mesFiltro(), this.anioFiltro()).subscribe({
+      next: morosos => {
+        this.morosos.set(morosos);
+        this.cargandoMorosos.set(false);
+      },
+      error: response => {
+        // El backend devuelve 404 cuando no hay morosos en el periodo
+        this.morosos.set([]);
+        this.errorMorosos.set(response.status !== 404);
+        this.cargandoMorosos.set(false);
+      },
+    });
+  }
+
+  nombreMes(mes: number): string {
+    return this.meses.find(m => m.valor === mes)?.nombre ?? String(mes);
   }
 
   // Diferencia en meses entre el periodo elegido y el mes actual
@@ -125,6 +156,7 @@ export class CuotasAdminPage implements OnInit {
         this.mensajeGeneracion.set(respuesta);
         this.generando.set(false);
         this.cargarCuotas();
+        this.cargarMorosos();
       },
       error: response => {
         const mensaje = response.error?.mensaje
@@ -143,10 +175,12 @@ export class CuotasAdminPage implements OnInit {
 
   cambiarMesFiltro(mes: string): void {
     this.mesFiltro.set(Number(mes));
+    this.cargarMorosos();
   }
 
   cambiarAnioFiltro(anio: string): void {
     this.anioFiltro.set(Number(anio));
+    this.cargarMorosos();
   }
 
   cambiarMesGeneracion(mes: string): void {
@@ -184,6 +218,7 @@ export class CuotasAdminPage implements OnInit {
         );
         this.pagandoId.set(null);
         this.cuotaAConfirmar.set(null);
+        this.cargarMorosos();
       },
       error: response => {
         const mensaje = response.error?.mensaje

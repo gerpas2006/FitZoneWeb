@@ -2,6 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ActividadResponseDto } from '../dto/actividadResponse.dto';
+import { ReservaResponseDto } from '../dto/reservaResponse.dto';
 
 @Injectable({ providedIn: 'root' })
 export class ActividadService {
@@ -17,5 +18,9 @@ export class ActividadService {
 
 	reservar(actividadId: string): Observable<unknown> {
 		return this.http.post(`${this.URL_RESERVA}/reservar`, { actividadId });
+	}
+
+	listarMisReservas(): Observable<ReservaResponseDto[]> {
+		return this.http.get<ReservaResponseDto[]>(`${this.URL_RESERVA}/mis-reservas`);
 	}
 }

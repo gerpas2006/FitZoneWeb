@@ -6,6 +6,8 @@ import { SocioFiltradoDto } from '../dto/socioFiltrado.dto';
 import { SocioEditarDto } from '../dto/socioEditar.dto';
 import { SocioPerfilResponseDto } from '../dto/socioPerfilResponse.dto';
 import { SocioResponseDto } from '../dto/socioResponse.dto';
+import { CuotaResponseDto } from '../dto/cuotaResponse.dto';
+import { SocioMorosoResponseDto } from '../dto/socioMoroso.dto';
 
 export interface PageResponseDto<T> {
 	content: T[];
@@ -63,5 +65,23 @@ export class SocioService {
 		return this.http.get<PageResponseDto<SocioResponseDto>>(`${this.URL_BASE}/filtrar`, {
 			params,
 		});
+	}
+
+	buscarPorDni(dni: string): Observable<SocioResponseDto> {
+		return this.http.get<SocioResponseDto>(`${this.URL_BASE}/buscar/dni/${encodeURIComponent(dni)}`);
+	}
+
+	buscarPorNombre(nombre: string): Observable<SocioResponseDto[]> {
+		return this.http.get<SocioResponseDto[]>(`${this.URL_BASE}/buscar/nombre/${encodeURIComponent(nombre)}`);
+	}
+
+	listarCuotasSocio(id: string, page = 0, size = 10): Observable<PageResponseDto<CuotaResponseDto>> {
+		const params = new HttpParams().set('page', page).set('size', size);
+		return this.http.get<PageResponseDto<CuotaResponseDto>>(`${this.URL_BASE}/cuotas/${id}`, { params });
+	}
+
+	listarMorosos(mes: number, anio: number): Observable<SocioMorosoResponseDto[]> {
+		const params = new HttpParams().set('mes', mes).set('anio', anio);
+		return this.http.get<SocioMorosoResponseDto[]>(`${this.URL_BASE}/cuotas/pendientes`, { params });
 	}
 }

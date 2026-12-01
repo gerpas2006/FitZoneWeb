@@ -7,8 +7,11 @@
   <main class="main-content">
     <!-- Encabezado de la página -->
     <div class="page-header">
-      <h1 class="page-title"><span class="accent-bar">|</span> CONTROL DE TORNO</h1>
-      <span class="subtitle">Introducir DNI del socio para registrar entrada o salida</span>
+      <div>
+        <h1 class="page-title"><span class="accent-bar">|</span> CONTROL DE TORNO</h1>
+        <span class="subtitle">Introducir DNI del socio para registrar entrada o salida</span>
+      </div>
+      <button type="button" class="btn-register-socio" (click)="crearSocio()">+ Nuevo socio</button>
     </div>
 
     <!-- Layout en 2 columnas: Formulario y Aforo -->
@@ -137,5 +140,8 @@
       }
     </div>
   </main>
+  @if (registroAbierto()) {
+    <app-registro-page [esRegistroSocio]="true" (cerrar)="cerrarRegistro()" />
+  }
 </div>
 </div>

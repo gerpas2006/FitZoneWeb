@@ -1,0 +1,66 @@
+<div class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="registration-title" (click)="onBackdropClick($event)">
+  <section class="registration-panel" aria-labelledby="registration-title">
+    <header class="panel-header">
+      <div>
+        <p class="eyebrow">{{ esRegistroSocio ? 'GESTIÓN DE SOCIOS' : 'GESTIÓN DE ACCESOS' }}</p>
+        <h1 id="registration-title">{{ esRegistroSocio ? 'Registrar socio' : 'Crear usuario' }}</h1>
+      </div>
+      <button type="button" class="close-button" aria-label="Cerrar formulario" (click)="cerrarConEscape()">×</button>
+    </header>
+    <p class="intro">
+      {{ esRegistroSocio ? 'Añade una persona al gimnasio y asígnale su plan.' : 'Crea una cuenta para el equipo de recepción.' }}
+    </p>
+
+    <form (ngSubmit)="onSubmit()" #registrationForm="ngForm">
+      <div class="field-grid">
+        <label>Nombre
+          <input name="nombre" [(ngModel)]="datos.nombre" required autocomplete="given-name" />
+        </label>
+        <label>Apellidos
+          <input name="apellidos" [(ngModel)]="datos.apellidos" required autocomplete="family-name" />
+        </label>
+        <label>Nombre de usuario
+          <input name="username" [(ngModel)]="datos.username" required minlength="4" maxlength="30" autocomplete="username" />
+        </label>
+        @if (esRegistroSocio) {
+          <label>DNI
+            <input name="dni" [(ngModel)]="datos.dni" required autocomplete="off" />
+          </label>
+          <label>Email
+            <input type="email" name="email" [(ngModel)]="datos.email" required autocomplete="email" />
+          </label>
+          <label>Teléfono
+            <input type="tel" name="telefono" [(ngModel)]="datos.telefono" required pattern="[0-9]{9}" autocomplete="tel" />
+          </label>
+          <label>Matrícula <span class="optional">Opcional</span>
+            <input name="matricula" [(ngModel)]="datos.matricula" autocomplete="off" />
+          </label>
+          <label>Plan
+            <select name="planId" [(ngModel)]="datos.planId" required>
+              <option value="" disabled>Selecciona un plan</option>
+              @for (plan of planes; track plan.id) {
+                <option [value]="plan.id">{{ plan.nombre }} · {{ plan.precioMensual }} €/mes</option>
+              }
+            </select>
+          </label>
+        }
+        <label>Contraseña
+          <input type="password" name="password" [(ngModel)]="datos.password" required minlength="8" autocomplete="new-password" />
+        </label>
+        <label>Confirmar contraseña
+          <input type="password" name="verifyPassword" [(ngModel)]="datos.verifyPassword" required minlength="8" autocomplete="new-password" />
+        </label>
+      </div>
+
+      @if (error) { <p class="feedback error" role="alert">{{ error }}</p> }
+      @if (exito) { <p class="feedback success" role="status">{{ exito }}</p> }
+
+      <div class="form-actions">
+        <button type="button" class="cancel-button" (click)="cerrarConEscape()">Cancelar</button>
+        <button type="submit" [disabled]="registrationForm.invalid || cargando || (esRegistroSocio && planes.length === 0)">
+          {{ cargando ? 'Guardando…' : (esRegistroSocio ? 'Registrar socio' : 'Crear usuario') }}
+        </button>
+      </div>
+    </form>
+  </section>
+</div>

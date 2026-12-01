@@ -13,6 +13,7 @@
         <span class="total-count">{{ listaSocios().length }} registrados</span>
       </div>
       <div class="header-actions">
+        <button type="button" class="btn-primary" (click)="crearUsuario()">Crear usuario</button>
         <button
           type="button"
           class="btn-filter-toggle"
@@ -21,7 +22,7 @@
           <span class="filter-icon">&#9776;</span>
           {{ filtrosAbiertos() ? 'Ocultar filtros' : 'Mostrar filtros' }}
         </button>
-        <button type="button" class="btn-primary">+ Nuevo socio</button>
+        <button type="button" class="btn-primary" (click)="crearSocio()">+ Nuevo socio</button>
       </div>
     </div>
 
@@ -141,6 +142,30 @@
             <p><strong>Estado:</strong> {{ socio.estado }}</p>
             <p><strong>Fecha de alta:</strong> {{ socio.fechaAlta }}</p>
           </div>
+          <h3 class="historial-title">Historial de cuotas</h3>
+          @if (cargandoCuotas()) {
+            <p class="text-secondary">Cargando cuotas...</p>
+          } @else {
+            <ul class="historial-cuotas">
+              @for (cuota of cuotasSocio(); track cuota.id) {
+                <li>
+                  <span>{{ cuota.mes }}/{{ cuota.anio }}</span>
+                  <span>{{ cuota.importe }} €</span>
+                  <span [class.estado-activo]="cuota.estadoCuota === 'PAGADA'"
+                        [class.estado-inactivo]="cuota.estadoCuota !== 'PAGADA'">{{ cuota.estadoCuota }}</span>
+                </li>
+              } @empty {
+                <li class="text-secondary">Este socio no tiene cuotas.</li>
+              }
+            </ul>
+            @if (totalPaginasCuotas() > 1) {
+              <div class="historial-paginacion">
+                <button type="button" class="panel-close" (click)="cambiarPaginaCuotas(-1)" [disabled]="paginaCuotas() === 0">Anterior</button>
+                <span>{{ paginaCuotas() + 1 }} / {{ totalPaginasCuotas() }}</span>
+                <button type="button" class="panel-close" (click)="cambiarPaginaCuotas(1)" [disabled]="paginaCuotas() + 1 >= totalPaginasCuotas()">Siguiente</button>
+              </div>
+            }
+          }
         </div>
       </div>
     }
@@ -172,6 +197,13 @@
           <button type="button" class="btn-primary" (click)="guardarEdicion()">Guardar cambios</button>
         </div>
       </div>
+    }
+
+    @if (registroAbierto(); as tipoRegistro) {
+      <app-registro-page
+        [esRegistroSocio]="tipoRegistro === 'socio'"
+        (cerrar)="cerrarRegistro()"
+        (registrado)="registroCompletado()" />
     }
 
   </main>

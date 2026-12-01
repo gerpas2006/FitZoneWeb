@@ -6,9 +6,10 @@ import { PlanService } from '../../service/plan.service';
 import { SocioFiltradoDto } from '../../dto/socioFiltrado.dto';
 import { SocioResponseDto } from '../../dto/socioResponse.dto';
 import { PlanResponseDto } from '../../dto/planResponse.dto';
+import { RegistroPage } from '../registro-page/registro-page';
 
 @Component({
-  imports: [MenuRecepcion, AdminHeader],
+  imports: [MenuRecepcion, AdminHeader, RegistroPage],
   selector: 'app-socios-recepcion-page',
   styleUrl: './socios-recepcion-page.css',
   templateUrl: './socios-recepcion-page.html',
@@ -18,11 +19,24 @@ export class SociosRecepcionPage implements OnInit{
   listaSocios = signal<SocioResponseDto[]>([]);
   planes = signal<PlanResponseDto[]>([]);
   filtrosAbiertos = signal(false);
+  registroAbierto = signal(false);
   
   constructor(
     private socioService: SocioService,
     private planService: PlanService,
   ) {}
+
+  crearSocio(): void {
+    this.registroAbierto.set(true);
+  }
+
+  cerrarRegistro(): void {
+    this.registroAbierto.set(false);
+  }
+
+  registroCompletado(): void {
+    this.getSocios();
+  }
   
   ngOnInit(): void {
     this.getSocios();
@@ -44,6 +58,28 @@ export class SociosRecepcionPage implements OnInit{
 
   alternarFiltros(): void {
     this.filtrosAbiertos.update(abiertos => !abiertos);
+  }
+
+  // Búsqueda rápida: si parece un DNI busca por DNI, si no por nombre
+  buscarRapido(termino: string): void {
+    const valor = termino.trim();
+    if (!valor) {
+      this.getSocios();
+      return;
+    }
+
+    if (/^\d{8}[A-Za-z]$/.test(valor)) {
+      this.socioService.buscarPorDni(valor.toUpperCase()).subscribe({
+        next: socio => this.listaSocios.set([socio]),
+        error: () => this.listaSocios.set([]),
+      });
+      return;
+    }
+
+    this.socioService.buscarPorNombre(valor).subscribe({
+      next: socios => this.listaSocios.set(socios),
+      error: () => this.listaSocios.set([]),
+    });
   }
 
   filtrarSocios(

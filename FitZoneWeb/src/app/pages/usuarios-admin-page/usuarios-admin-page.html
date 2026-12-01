@@ -1,0 +1,81 @@
+<div class="admin-layout">
+  <app-menu-admin></app-menu-admin>
+
+  <div class="page-container">
+  <app-admin-header></app-admin-header>
+
+  <!-- Contenido principal -->
+  <main class="main-content">
+    <!-- Encabezado de la página -->
+    <div class="page-header">
+      <div class="title-container">
+        <h1 class="page-title"><span class="accent-bar">|</span> USUARIOS</h1>
+        <span class="total-count">
+          {{ usuarios().length }} registrados ·
+          {{ contarPorRol('ADMIN') }} admin ·
+          {{ contarPorRol('RECEPCION') }} recepción ·
+          {{ contarPorRol('SOCIO') }} socios
+        </span>
+      </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="filters-container">
+      <input
+        type="search"
+        class="search-input"
+        placeholder="Buscar por nombre o usuario..."
+        [value]="busqueda()"
+        (input)="busqueda.set($any($event.target).value)"
+      />
+      <select class="filter-select" [value]="rolFiltro()" (change)="rolFiltro.set($any($event.target).value)">
+        <option value="">Todos los roles</option>
+        @for (rol of roles; track rol) {
+          <option [value]="rol">{{ rol }}</option>
+        }
+      </select>
+    </div>
+
+    <!-- Tabla de usuarios -->
+    <div class="table-card">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>USUARIO</th>
+            <th>NOMBRE</th>
+            <th>ROL</th>
+            <th>SOCIO ASOCIADO</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (cargando()) {
+            <tr>
+              <td colspan="4" class="text-secondary empty-state">Cargando usuarios...</td>
+            </tr>
+          } @else if (error()) {
+            <tr>
+              <td colspan="4" class="text-secondary empty-state">No se han podido cargar los usuarios.</td>
+            </tr>
+          } @else {
+            @for (usuario of usuariosFiltrados(); track usuario.id) {
+              <tr>
+                <td class="text-secondary">{{ usuario.username }}</td>
+                <td class="font-bold">{{ usuario.nombre }} {{ usuario.apellidos }}</td>
+                <td><span class="badge badge-plan-basic">{{ usuario.rol }}</span></td>
+                <td class="text-secondary">{{ usuario.socioId ? 'Sí' : '—' }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4" class="text-secondary empty-state">No hay usuarios para mostrar.</td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- Botón flotante de ayuda -->
+  <button class="floating-help-btn" type="button" aria-label="Ayuda">?</button>
+  </div>
+</div>
