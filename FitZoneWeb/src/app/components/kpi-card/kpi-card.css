@@ -1,0 +1,31 @@
+/* El propio componente (:host) es la tarjeta */
+:host {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  border: 1px solid #e0dad0;
+  border-radius: 12px;
+  background-color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+}
+
+.kpi-value {
+  margin-bottom: 10px;
+  font-size: 2.2rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.kpi-label {
+  color: #888888;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.color-oscuro { color: #111111; }
+.color-gris { color: #555555; }
+.color-verde { color: #2e8b46; }
+.color-rojo { color: #c83737; }
+.color-ambar { color: #d68019; }
+.color-acento { color: #c8441b; }

@@ -12,9 +12,13 @@
           type="date"
           class="date-input"
           [value]="fechaSeleccionada()"
+          [min]="hoy"
           (change)="cambiarFecha($any($event.target).value)"
           aria-label="Seleccionar fecha de actividades"
         />
+        @if (fechaSeleccionada()) {
+          <button type="button" class="date-input" (click)="quitarFiltroFecha()">Ver próximas</button>
+        }
       </div>
     </div>
 
@@ -23,7 +27,9 @@
     } @else if (errorCarga()) {
       <p class="list-message">No se han podido cargar las actividades.</p>
     } @else if (actividades().length === 0) {
-      <p class="list-message">No hay actividades disponibles para esta fecha.</p>
+      <p class="list-message">
+        {{ fechaSeleccionada() ? 'No hay actividades disponibles para esta fecha.' : 'No hay próximas actividades programadas.' }}
+      </p>
     } @else {
       <div class="activities-grid">
         @for (actividad of actividades(); track actividad.id) {
@@ -44,6 +50,7 @@
 
             <div class="time-slots-info">
               <span class="time-duration">
+                @if (!fechaSeleccionada()) {{{ dia(actividad.fechaHora) }} · }
                 {{ hora(actividad.fechaHora) }} · {{ actividad.duracionMinutos }} min
               </span>
               <span class="available-places">

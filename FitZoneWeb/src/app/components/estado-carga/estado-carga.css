@@ -1,0 +1,23 @@
+:host {
+  display: block;
+}
+
+.estado {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 30px 0;
+  color: #555555;
+}
+
+.text-carga {
+  color: #d6532c;
+}
+
+.estado-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}

@@ -10,20 +10,10 @@
     </div>
 
     <div class="kpi-grid">
-      <div class="kpi-card">
-        <span class="kpi-value text-dark">{{ cuotas().length }}</span>
-        <span class="kpi-label">TOTAL</span>
-      </div>
-
-      <div class="kpi-card kpi-success">
-        <span class="kpi-value text-green">{{ pagadas() }}</span>
-        <span class="kpi-label">PAGADAS</span>
-      </div>
-
-      <div class="kpi-card">
-        <span class="kpi-value text-dark">{{ pendientes() }}</span>
-        <span class="kpi-label">PENDIENTES</span>
-      </div>
+      <!-- Componente reutilizable KpiCard (input: valor, etiqueta y color) -->
+      <app-kpi-card [valor]="cuotas().length" etiqueta="TOTAL" />
+      <app-kpi-card [valor]="pagadas()" etiqueta="PAGADAS" color="verde" />
+      <app-kpi-card [valor]="pendientes()" etiqueta="PENDIENTES" />
     </div>
 
     <div class="filter-row">
@@ -45,13 +35,13 @@
     </div>
 
     <div class="cuotas-list">
-      @if (cargando()) {
-        <p class="list-message">Cargando tus cuotas...</p>
-      } @else if (error()) {
-        <div class="list-message error-message" role="alert">
-          No se han podido cargar tus cuotas.
-          <button class="retry-button" type="button" (click)="cargarCuotas()">Reintentar</button>
-        </div>
+      @if (cargando() || error()) {
+        <!-- Componente reutilizable: spinner mientras carga o error con botón de reintentar -->
+        <app-estado-carga
+          [cargando]="cargando()"
+          [error]="error() ? 'No se han podido cargar tus cuotas.' : ''"
+          mensajeCarga="Cargando tus cuotas..."
+          (reintentar)="cargarCuotas()" />
       } @else {
         @for (cuota of cuotasOrdenadas(); track cuota.id) {
           <article class="cuota-card">

@@ -11,14 +11,22 @@
       <span class="subtitle">{{ proximas().length }} reservas futuras activas</span>
     </div>
 
-    @if (cargando()) {
-      <p class="empty-state" role="status">Cargando reservas...</p>
-    } @else if (errorCarga()) {
-      <div class="empty-state" role="alert">
-        <p>No se han podido cargar tus reservas.</p>
-        <button type="button" class="btn-cancel" (click)="cargarReservas()">Reintentar</button>
-      </div>
+    @if (cargando() || errorCarga()) {
+      <!-- Componente reutilizable: spinner mientras carga o error con botón de reintentar -->
+      <app-estado-carga
+        [cargando]="cargando()"
+        [error]="errorCarga() ? 'No se han podido cargar tus reservas.' : ''"
+        mensajeCarga="Cargando reservas..."
+        (reintentar)="cargarReservas()" />
     } @else {
+
+    <!-- Resultado de cancelar una reserva (alertas de Bootstrap) -->
+    @if (mensajeExito()) {
+      <div class="alert alert-success" role="status">{{ mensajeExito() }}</div>
+    }
+    @if (mensajeError()) {
+      <div class="alert alert-danger" role="alert">{{ mensajeError() }}</div>
+    }
 
     <!-- Sección PRÓXIMAS -->
     <section class="reservation-section">
@@ -33,6 +41,12 @@
                 <span class="activity-meta">{{ fecha(reserva.fechaActividad) }}</span>
               </div>
             </div>
+            <!-- Quitarse de la actividad: DELETE /api/v1/reserva/{id} -->
+            <button type="button" class="btn-cancel"
+              [disabled]="cancelandoId() === reserva.id"
+              (click)="cancelarReserva(reserva)">
+              {{ cancelandoId() === reserva.id ? 'Cancelando…' : 'Cancelar reserva' }}
+            </button>
           </div>
         } @empty {
           <p class="empty-state">No tienes reservas próximas.</p>

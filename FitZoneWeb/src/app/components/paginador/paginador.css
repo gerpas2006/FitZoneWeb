@@ -1,0 +1,12 @@
+.paginador {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.paginador-texto {
+  color: #555555;
+  font-size: 0.85rem;
+}

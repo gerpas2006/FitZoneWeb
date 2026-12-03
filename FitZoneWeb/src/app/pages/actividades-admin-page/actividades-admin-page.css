@@ -1,0 +1,18 @@
+/* Estilos propios (el resto viene de cuotas-admin-page.css) */
+.plazas {
+  color: #555555;
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* El formulario necesita más ancho que el de generar cuotas */
+.content-grid {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+}
+
+@media (max-width: 1000px) {
+  .content-grid {
+    grid-template-columns: 1fr;
+  }
+}

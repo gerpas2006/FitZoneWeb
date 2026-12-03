@@ -9,15 +9,22 @@
       <div>
         <h1 class="page-title"><span class="accent-bar" aria-hidden="true"></span>Mi ficha</h1>
       </div>
+      @if (perfil() && !editando()) {
+        <button type="button" class="btn-editar" (click)="empezarEdicion()">Editar perfil</button>
+      }
     </div>
 
-    @if (cargando()) {
-      <p class="notice" role="status">Cargando tu ficha...</p>
-    } @else if (error()) {
-      <div class="notice error-notice" role="alert">
-        <p>{{ error() }}</p>
-        <button type="button" class="retry-button" (click)="cargarPerfil()">Reintentar</button>
-      </div>
+    @if (mensajeExito()) {
+      <div class="alert alert-success" role="status">{{ mensajeExito() }}</div>
+    }
+
+    @if (cargando() || error()) {
+      <!-- Componente reutilizable: spinner mientras carga o error con botón de reintentar -->
+      <app-estado-carga
+        [cargando]="cargando()"
+        [error]="error()"
+        mensajeCarga="Cargando tu ficha..."
+        (reintentar)="cargarPerfil()" />
     } @else if (perfil(); as datos) {
       <section class="profile-card" aria-labelledby="profile-title">
         <div class="avatar-circle" aria-hidden="true"></div>
@@ -28,6 +35,73 @@
         <span class="profile-mark" aria-hidden="true"></span>
       </section>
 
+      @if (editando()) {
+      <!-- Formulario de edición del perfil propio -->
+      <form class="edit-card" (ngSubmit)="guardar()" novalidate aria-labelledby="edit-title">
+        <h2 id="edit-title" class="edit-title">Editar mis datos</h2>
+        <p class="edit-subtitle">El DNI y el plan solo los puede cambiar recepción.</p>
+
+        <div class="edit-grid">
+          <div>
+            <label class="form-label" for="perfil-nombre">Nombre</label>
+            <input id="perfil-nombre" class="form-control" name="nombre" [(ngModel)]="formulario.nombre"
+              [class.is-invalid]="errorDe('nombre')" autocomplete="given-name" />
+            <div class="invalid-feedback">{{ errorDe('nombre') }}</div>
+          </div>
+
+          <div>
+            <label class="form-label" for="perfil-apellidos">Apellidos</label>
+            <input id="perfil-apellidos" class="form-control" name="apellidos" [(ngModel)]="formulario.apellidos"
+              [class.is-invalid]="errorDe('apellidos')" autocomplete="family-name" />
+            <div class="invalid-feedback">{{ errorDe('apellidos') }}</div>
+          </div>
+
+          <div>
+            <label class="form-label" for="perfil-email">Email</label>
+            <input id="perfil-email" type="email" class="form-control" name="email" [(ngModel)]="formulario.email"
+              [class.is-invalid]="errorDe('email')" autocomplete="email" />
+            <div class="invalid-feedback">{{ errorDe('email') }}</div>
+          </div>
+
+          <div>
+            <label class="form-label" for="perfil-telefono">Teléfono</label>
+            <input id="perfil-telefono" type="tel" class="form-control" name="telefono" [(ngModel)]="formulario.telefono"
+              [class.is-invalid]="errorDe('telefono')" autocomplete="tel" />
+            <div class="invalid-feedback">{{ errorDe('telefono') }}</div>
+          </div>
+
+          <div>
+            <label class="form-label" for="perfil-dni">DNI</label>
+            <input id="perfil-dni" class="form-control font-mono" [value]="datos.dni" disabled />
+          </div>
+
+          <div>
+            <label class="form-label" for="perfil-matricula">Matrícula</label>
+            <input id="perfil-matricula" class="form-control" name="matricula" [(ngModel)]="formulario.matricula"
+              [class.is-invalid]="errorDe('matricula')"
+              [disabled]="esPlanBasico()"
+              [placeholder]="esPlanBasico() ? 'Tu plan no incluye matrícula' : '1234BCD (opcional)'" />
+            <div class="invalid-feedback">{{ errorDe('matricula') }}</div>
+          </div>
+        </div>
+
+        @if (errorGuardado()) {
+          <div class="alert alert-danger" role="alert">{{ errorGuardado() }}</div>
+        }
+
+        <div class="edit-actions">
+          <button type="button" class="btn btn-outline-secondary" (click)="cancelarEdicion()" [disabled]="guardando()">Cancelar</button>
+          <button type="submit" class="btn-editar" [disabled]="guardando()">
+            @if (guardando()) {
+              <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+              Guardando…
+            } @else {
+              Guardar cambios
+            }
+          </button>
+        </div>
+      </form>
+      } @else {
       <section class="details-grid" aria-label="Datos personales">
         <div class="info-card">
           <span class="info-label">DNI</span>
@@ -46,6 +120,7 @@
           <span class="info-value font-mono">{{ datos.matricula ?  datos.matricula : 'Este plan no incluye matrícula' }}</span>
         </div>
       </section>
+      }
 
       <section class="plan-card" aria-labelledby="plan-title">
         <div class="plan-heading">

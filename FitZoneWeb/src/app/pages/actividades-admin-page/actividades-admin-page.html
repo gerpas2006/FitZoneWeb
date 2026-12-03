@@ -1,0 +1,73 @@
+<div class="admin-layout">
+  <app-menu-admin></app-menu-admin>
+
+  <div class="page-container">
+    <app-admin-header></app-admin-header>
+
+    <main class="main-content">
+      <div class="page-header">
+        <h1 class="page-title"><span class="accent-bar">|</span> ACTIVIDADES</h1>
+        <span class="subtitle">Programación de clases dirigidas</span>
+      </div>
+
+      <div class="content-grid">
+        <!-- Crear actividad -->
+        <div class="card form-card">
+          <h2 class="card-title">NUEVA ACTIVIDAD</h2>
+
+          @if (mensajeExito()) {
+            <div class="alert alert-success" role="status">{{ mensajeExito() }}</div>
+          }
+
+          <!-- Componente reutilizable: recibe monitores y estado por input(), emite (crear) -->
+          <app-actividad-form
+            [monitores]="monitores()"
+            [guardando]="guardando()"
+            [errorServidor]="errorCreacion()"
+            (crear)="crearActividad($event)" />
+        </div>
+
+        <!-- Próximas actividades (o las de un día si se filtra) -->
+        <div class="card list-card">
+          <div class="list-header">
+            <h2 class="card-title">ACTIVIDADES · {{ fecha() ? formatearFecha(fecha()) : 'PRÓXIMAS' }}</h2>
+            <div class="filters">
+              <input type="date" class="filter-select" aria-label="Día" [value]="fecha()"
+                (change)="cambiarFecha($any($event.target).value)" />
+              @if (fecha()) {
+                <button type="button" class="filter-select" (click)="quitarFiltroFecha()">Ver próximas</button>
+              }
+            </div>
+          </div>
+
+          @if (cargando() || errorListado()) {
+            <app-estado-carga
+              [cargando]="cargando()"
+              [error]="errorListado()"
+              mensajeCarga="Cargando actividades..."
+              (reintentar)="cargarActividades()" />
+          } @else {
+            <div class="cuotas-list">
+              @for (actividad of actividades(); track actividad.id) {
+                <div class="cuota-item">
+                  <div class="user-info">
+                    <span class="user-name">{{ hora(actividad.fechaHora) }} · {{ actividad.nombre }}</span>
+                    <span class="user-dni">
+                      {{ actividad.sala }} · {{ actividad.duracionMinutos }} min ·
+                      {{ actividad.monitorId ? (nombresMonitores().get(actividad.monitorId) ?? 'Monitor') : 'Sin monitor' }}
+                    </span>
+                  </div>
+                  <span class="plazas">{{ actividad.reservasActuales }}/{{ actividad.aforoMaximo }} plazas</span>
+                </div>
+              } @empty {
+                <p class="report-message">
+                  {{ fecha() ? 'No hay actividades con plazas libres este día.' : 'No hay próximas actividades programadas.' }}
+                </p>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </main>
+  </div>
+</div>

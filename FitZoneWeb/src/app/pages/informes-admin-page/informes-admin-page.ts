@@ -4,9 +4,10 @@ import { MenuAdmin } from '../../layouts/menu-admin/menu-admin';
 import { AdminHeader } from '../../layouts/admin-header/admin-header';
 import { CuotaService } from '../../service/cuota.service';
 import { IngresosPorMesPlanDto } from '../../dto/ingresosPorMesPlan.dto';
+import { KpiCard } from '../../components/kpi-card/kpi-card';
 
 @Component({
-  imports: [MenuAdmin, AdminHeader, DecimalPipe, UpperCasePipe],
+  imports: [MenuAdmin, AdminHeader, DecimalPipe, UpperCasePipe, KpiCard],
   selector: 'app-informes-admin-page',
   styleUrl: './informes-admin-page.css',
   templateUrl: './informes-admin-page.html',

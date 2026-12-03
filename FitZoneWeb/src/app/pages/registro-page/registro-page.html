@@ -1,64 +1,121 @@
+<!-- Ventana modal de registro. Un clic en el fondo oscuro la cierra. -->
 <div class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="registration-title" (click)="onBackdropClick($event)">
   <section class="registration-panel" aria-labelledby="registration-title">
     <header class="panel-header">
       <div>
-        <p class="eyebrow">{{ esRegistroSocio ? 'GESTIÓN DE SOCIOS' : 'GESTIÓN DE ACCESOS' }}</p>
-        <h1 id="registration-title">{{ esRegistroSocio ? 'Registrar socio' : 'Crear usuario' }}</h1>
+        <p class="eyebrow">{{ esRegistroSocio() ? 'GESTIÓN DE SOCIOS' : 'GESTIÓN DE ACCESOS' }}</p>
+        <h1 id="registration-title">{{ esRegistroSocio() ? 'Registrar socio' : 'Crear usuario' }}</h1>
       </div>
-      <button type="button" class="close-button" aria-label="Cerrar formulario" (click)="cerrarConEscape()">×</button>
+      <!-- btn-close: botón de cerrar de Bootstrap -->
+      <button type="button" class="btn-close" aria-label="Cerrar formulario" (click)="cerrarFormulario()"></button>
     </header>
     <p class="intro">
-      {{ esRegistroSocio ? 'Añade una persona al gimnasio y asígnale su plan.' : 'Crea una cuenta para el equipo de recepción.' }}
+      {{ esRegistroSocio() ? 'Añade una persona al gimnasio y asígnale su plan.' : 'Crea una cuenta para el equipo de recepción.' }}
     </p>
 
-    <form (ngSubmit)="onSubmit()" #registrationForm="ngForm">
+    <!-- novalidate: la validación la hacemos nosotros (utils/validaciones.ts) con mensajes propios -->
+    <form (ngSubmit)="onSubmit()" novalidate>
       <div class="field-grid">
-        <label>Nombre
-          <input name="nombre" [(ngModel)]="datos.nombre" required autocomplete="given-name" />
-        </label>
-        <label>Apellidos
-          <input name="apellidos" [(ngModel)]="datos.apellidos" required autocomplete="family-name" />
-        </label>
-        <label>Nombre de usuario
-          <input name="username" [(ngModel)]="datos.username" required minlength="4" maxlength="30" autocomplete="username" />
-        </label>
-        @if (esRegistroSocio) {
-          <label>DNI
-            <input name="dni" [(ngModel)]="datos.dni" required autocomplete="off" />
-          </label>
-          <label>Email
-            <input type="email" name="email" [(ngModel)]="datos.email" required autocomplete="email" />
-          </label>
-          <label>Teléfono
-            <input type="tel" name="telefono" [(ngModel)]="datos.telefono" required pattern="[0-9]{9}" autocomplete="tel" />
-          </label>
-          <label>Matrícula <span class="optional">Opcional</span>
-            <input name="matricula" [(ngModel)]="datos.matricula" autocomplete="off" />
-          </label>
-          <label>Plan
-            <select name="planId" [(ngModel)]="datos.planId" required>
+        <div>
+          <label class="form-label" for="reg-nombre">Nombre</label>
+          <input id="reg-nombre" class="form-control" name="nombre" [(ngModel)]="datos.nombre"
+            [class.is-invalid]="errorDe('nombre')" autocomplete="given-name" />
+          <div class="invalid-feedback">{{ errorDe('nombre') }}</div>
+        </div>
+
+        <div>
+          <label class="form-label" for="reg-apellidos">Apellidos</label>
+          <input id="reg-apellidos" class="form-control" name="apellidos" [(ngModel)]="datos.apellidos"
+            [class.is-invalid]="errorDe('apellidos')" autocomplete="family-name" />
+          <div class="invalid-feedback">{{ errorDe('apellidos') }}</div>
+        </div>
+
+        <div>
+          <label class="form-label" for="reg-username">Nombre de usuario</label>
+          <input id="reg-username" class="form-control" name="username" [(ngModel)]="datos.username"
+            [class.is-invalid]="errorDe('username')" maxlength="30" autocomplete="username" />
+          <div class="invalid-feedback">{{ errorDe('username') }}</div>
+        </div>
+
+        <!-- Campos que solo aparecen al registrar un socio -->
+        @if (esRegistroSocio()) {
+          <div>
+            <label class="form-label" for="reg-dni">DNI / NIE</label>
+            <input id="reg-dni" class="form-control" name="dni" [(ngModel)]="datos.dni"
+              [class.is-invalid]="errorDe('dni')" placeholder="12345678Z" autocomplete="off" />
+            <div class="invalid-feedback">{{ errorDe('dni') }}</div>
+          </div>
+
+          <div>
+            <label class="form-label" for="reg-email">Email</label>
+            <input id="reg-email" type="email" class="form-control" name="email" [(ngModel)]="datos.email"
+              [class.is-invalid]="errorDe('email')" autocomplete="email" />
+            <div class="invalid-feedback">{{ errorDe('email') }}</div>
+          </div>
+
+          <div>
+            <label class="form-label" for="reg-telefono">Teléfono</label>
+            <input id="reg-telefono" type="tel" class="form-control" name="telefono" [(ngModel)]="datos.telefono"
+              [class.is-invalid]="errorDe('telefono')" placeholder="612345678" autocomplete="tel" />
+            <div class="invalid-feedback">{{ errorDe('telefono') }}</div>
+          </div>
+
+          <div>
+            <label class="form-label" for="reg-matricula">Matrícula <span class="optional">Opcional</span></label>
+            <input id="reg-matricula" class="form-control" name="matricula" [(ngModel)]="datos.matricula"
+              [class.is-invalid]="errorDe('matricula')" placeholder="1234BCD" autocomplete="off" />
+            <div class="invalid-feedback">{{ errorDe('matricula') }}</div>
+          </div>
+
+          <div>
+            <label class="form-label" for="reg-plan">Plan</label>
+            <select id="reg-plan" class="form-select" name="planId" [(ngModel)]="datos.planId"
+              [class.is-invalid]="errorDe('planId')">
               <option value="" disabled>Selecciona un plan</option>
               @for (plan of planes; track plan.id) {
                 <option [value]="plan.id">{{ plan.nombre }} · {{ plan.precioMensual }} €/mes</option>
               }
             </select>
-          </label>
+            <div class="invalid-feedback">{{ errorDe('planId') }}</div>
+          </div>
         }
-        <label>Contraseña
-          <input type="password" name="password" [(ngModel)]="datos.password" required minlength="8" autocomplete="new-password" />
-        </label>
-        <label>Confirmar contraseña
-          <input type="password" name="verifyPassword" [(ngModel)]="datos.verifyPassword" required minlength="8" autocomplete="new-password" />
-        </label>
+
+        <!-- Contraseña: solo para usuarios de recepción. Al socio se la genera el servidor. -->
+        @if (!esRegistroSocio()) {
+          <div>
+            <label class="form-label" for="reg-password">Contraseña</label>
+            <input id="reg-password" type="password" class="form-control" name="password" [(ngModel)]="datos.password"
+              [class.is-invalid]="errorDe('password')" autocomplete="new-password" />
+            <div class="form-text">Mínimo {{ longitudMinimaPassword }} caracteres.</div>
+            <div class="invalid-feedback">{{ errorDe('password') }}</div>
+          </div>
+
+          <div>
+            <label class="form-label" for="reg-verify">Confirmar contraseña</label>
+            <input id="reg-verify" type="password" class="form-control" name="verifyPassword" [(ngModel)]="datos.verifyPassword"
+              [class.is-invalid]="errorDe('verifyPassword')" autocomplete="new-password" />
+            <div class="invalid-feedback">{{ errorDe('verifyPassword') }}</div>
+          </div>
+        } @else {
+          <div class="alert alert-info full-row" role="note">
+            No hace falta escribir contraseña: se generará una aleatoria y se enviará al email del socio.
+          </div>
+        }
       </div>
 
-      @if (error) { <p class="feedback error" role="alert">{{ error }}</p> }
-      @if (exito) { <p class="feedback success" role="status">{{ exito }}</p> }
+      <!-- Mensajes de resultado con las alertas de Bootstrap -->
+      @if (error) { <div class="alert alert-danger mt-feedback" role="alert">{{ error }}</div> }
+      @if (exito) { <div class="alert alert-success mt-feedback" role="status">{{ exito }}</div> }
 
       <div class="form-actions">
-        <button type="button" class="cancel-button" (click)="cerrarConEscape()">Cancelar</button>
-        <button type="submit" [disabled]="registrationForm.invalid || cargando || (esRegistroSocio && planes.length === 0)">
-          {{ cargando ? 'Guardando…' : (esRegistroSocio ? 'Registrar socio' : 'Crear usuario') }}
+        <button type="button" class="btn btn-outline-secondary" (click)="cerrarFormulario()">Cancelar</button>
+        <button type="submit" class="btn btn-primary" [disabled]="cargando || (esRegistroSocio() && planes.length === 0)">
+          @if (cargando) {
+            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+            Guardando…
+          } @else {
+            {{ esRegistroSocio() ? 'Registrar socio' : 'Crear usuario' }}
+          }
         </button>
       </div>
     </form>

@@ -1,0 +1,65 @@
+<!-- Formulario de nueva actividad con estilos de Bootstrap -->
+<form class="actividad-form" (ngSubmit)="onSubmit()" novalidate>
+  <div class="full-width">
+    <label class="form-label" for="act-nombre">Nombre</label>
+    <input id="act-nombre" class="form-control" name="nombre" [(ngModel)]="datos.nombre"
+      [class.is-invalid]="errorDe('nombre')" placeholder="Spinning avanzado" maxlength="100" />
+    <div class="invalid-feedback">{{ errorDe('nombre') }}</div>
+  </div>
+
+  <div>
+    <label class="form-label" for="act-fecha">Fecha y hora</label>
+    <input id="act-fecha" type="datetime-local" class="form-control" name="fechaHora" [(ngModel)]="datos.fechaHora"
+      [class.is-invalid]="errorDe('fechaHora')" [min]="ahora" />
+    <div class="invalid-feedback">{{ errorDe('fechaHora') }}</div>
+  </div>
+
+  <div>
+    <label class="form-label" for="act-duracion">Duración (minutos)</label>
+    <input id="act-duracion" type="number" class="form-control" name="duracionMinutos" [(ngModel)]="datos.duracionMinutos"
+      [class.is-invalid]="errorDe('duracionMinutos')" [min]="duracionMinima" [max]="duracionMaxima" step="5" />
+    <div class="invalid-feedback">{{ errorDe('duracionMinutos') }}</div>
+  </div>
+
+  <div>
+    <label class="form-label" for="act-sala">Sala</label>
+    <input id="act-sala" class="form-control" name="sala" [(ngModel)]="datos.sala"
+      [class.is-invalid]="errorDe('sala')" placeholder="Sala 1" />
+    <div class="invalid-feedback">{{ errorDe('sala') }}</div>
+  </div>
+
+  <div>
+    <label class="form-label" for="act-aforo">Aforo máximo</label>
+    <input id="act-aforo" type="number" class="form-control" name="aforoMaximo" [(ngModel)]="datos.aforoMaximo"
+      [class.is-invalid]="errorDe('aforoMaximo')" min="1" [max]="aforoMaximoPermitido" />
+    <div class="invalid-feedback">{{ errorDe('aforoMaximo') }}</div>
+  </div>
+
+  <div class="full-width">
+    <label class="form-label" for="act-monitor">Monitor</label>
+    <select id="act-monitor" class="form-select" name="monitorId" [(ngModel)]="datos.monitorId"
+      [class.is-invalid]="errorDe('monitorId')">
+      <option value="" disabled>Selecciona un monitor</option>
+      @for (monitor of monitores(); track monitor.id) {
+        <option [value]="monitor.id">{{ nombreMonitor(monitor) }}</option>
+      }
+    </select>
+    <div class="invalid-feedback">{{ errorDe('monitorId') }}</div>
+  </div>
+
+  <!-- Error que devuelve el servidor (nombre repetido, monitor no encontrado…) -->
+  @if (errorServidor()) {
+    <div class="alert alert-danger full-width" role="alert">{{ errorServidor() }}</div>
+  }
+
+  <div class="full-width form-actions">
+    <button type="submit" class="btn btn-primary" [disabled]="guardando() || monitores().length === 0">
+      @if (guardando()) {
+        <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+        Creando…
+      } @else {
+        Crear actividad
+      }
+    </button>
+  </div>
+</form>

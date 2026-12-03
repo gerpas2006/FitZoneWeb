@@ -1,0 +1,41 @@
+/*
+ * Bootstrap personalizado para FitZone.
+ *
+ * No se importa Bootstrap completo porque varias de sus clases (badge, card, modal-*,
+ * text-secondary, navbar…) tienen el mismo nombre que clases propias de la aplicación
+ * y cambiarían el diseño de las páginas que ya existen.
+ * Por eso solo se cargan los módulos que se usan: formularios, botones, alertas,
+ * spinners de carga y el botón de cerrar.
+ */
+
+// 1. Colores de la marca FitZone (se definen antes de importar las variables de Bootstrap)
+$primary: #d6532c;
+$secondary: #48534c;
+$danger: #ad3026;
+$success: #17613e;
+$font-family-sans-serif: 'Roboto', sans-serif;
+
+// 2. Configuración base de Bootstrap (funciones, variables y mixins: no generan CSS)
+@import 'bootstrap/scss/functions';
+@import 'bootstrap/scss/variables';
+@import 'bootstrap/scss/variables-dark';
+@import 'bootstrap/scss/maps';
+@import 'bootstrap/scss/mixins';
+@import 'bootstrap/scss/utilities';
+
+// 3. Variables CSS (--bs-*) y solo los componentes que usa la aplicación
+@import 'bootstrap/scss/root';
+@import 'bootstrap/scss/transitions';
+@import 'bootstrap/scss/forms';
+@import 'bootstrap/scss/buttons';
+@import 'bootstrap/scss/alert';
+@import 'bootstrap/scss/spinners';
+@import 'bootstrap/scss/close';
+
+// 4. Sin el "reboot" de Bootstrap los elementos no usan border-box, así que se añade aquí
+.form-control,
+.form-select,
+.form-check-input,
+.btn {
+	box-sizing: border-box;
+}

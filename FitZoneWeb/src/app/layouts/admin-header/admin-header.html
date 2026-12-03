@@ -3,12 +3,13 @@
     <span class="brand-title">FITZONE</span>
     <span class="brand-subtitle">CLUB DEPORTIVO</span>
     <span class="divider-vertical">|</span>
-    <span class="section-name">Administración</span>
+    <span class="section-name">{{ seccion }}</span>
   </div>
 
   <div class="header-user">
-    <span class="username">admin</span>
-    <button routerLink="/login" type="button" class="btn-logout">CERRAR SESIÓN</button>
+    <span class="username">{{ username }}</span>
+    <!-- Cierra la sesión de verdad: borra el token de localStorage antes de ir al login -->
+    <button type="button" class="btn-logout" (click)="cerrarSesion()">CERRAR SESIÓN</button>
   </div>
 </header>
 <div class="header-line"></div>

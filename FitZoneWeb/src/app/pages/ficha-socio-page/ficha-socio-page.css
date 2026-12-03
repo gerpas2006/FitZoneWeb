@@ -286,3 +286,87 @@
 .bullet {
   color: #c8441b;
 }
+/* Botón "Editar perfil" / "Guardar cambios" */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.btn-editar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 18px;
+  border: 0;
+  border-radius: 6px;
+  background: #c8441b;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-editar:hover:not(:disabled) {
+  background: #a93915;
+}
+
+.btn-editar:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Formulario de edición del perfil */
+.edit-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 25px;
+  background-color: #ffffff;
+  border: 1px solid #e0dad0;
+  border-top: 4px solid #c8441b;
+  border-radius: 8px;
+  padding: 25px 30px;
+}
+
+.edit-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: #1a1a1a;
+}
+
+.edit-subtitle {
+  margin: -10px 0 0;
+  font-size: 0.85rem;
+  color: #777064;
+}
+
+.edit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+}
+
+.edit-card .form-label {
+  color: #777064;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.edit-card .alert {
+  margin: 0;
+}
+
+.edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+@media (max-width: 600px) {
+  .edit-grid {
+    grid-template-columns: 1fr;
+  }
+}

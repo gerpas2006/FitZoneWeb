@@ -63,34 +63,9 @@
   margin-bottom: 30px;
 }
 
-.kpi-card {
-  background-color: #ffffff;
-  border-radius: 12px;
-  padding: 20px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
-  border: 1px solid #e0dad0;
-  display: flex;
-  flex-direction: column;
-}
 
-.kpi-value {
-  font-size: 2.2rem;
-  font-weight: 900;
-  line-height: 1;
-  margin-bottom: 10px;
-}
 
-.text-amber { color: #d68019; }
-.text-green { color: #2e8b46; }
-.text-accent { color: #c8441b; }
-.text-red { color: #c83737; }
 
-.kpi-label {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: #888888;
-  letter-spacing: 0.5px;
-}
 
 /* Layout principal en 2 columnas */
 .content-grid {
@@ -437,7 +412,4 @@
 
 .btn-modal-accept:hover {
   background-color: #ae3814;
-}
-.morosos-card {
-  margin-top: 1.5rem;
 }

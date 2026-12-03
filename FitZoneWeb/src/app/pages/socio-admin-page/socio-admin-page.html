@@ -10,7 +10,7 @@
     <div class="page-header">
       <div class="title-container">
         <h1 class="page-title"><span class="accent-bar">|</span> SOCIOS</h1>
-        <span class="total-count">{{ listaSocios().length }} registrados</span>
+        <span class="total-count">{{ totalSocios() }} registrados</span>
       </div>
       <div class="header-actions">
         <button type="button" class="btn-primary" (click)="crearUsuario()">Crear usuario</button>
@@ -104,7 +104,7 @@
                 </select>
               </td>
               <td class="text-secondary">{{ socio.telefono || '—' }}</td>
-              <td class="text-secondary">{{ socio.fechaAlta }}</td>
+              <td class="text-secondary">{{ formatearFecha(socio.fechaAlta) }}</td>
               <td class="actions-cell">
                 <select
                   class="action-select"
@@ -118,12 +118,21 @@
             </tr>
           } @empty {
             <tr>
-              <td colspan="8" class="text-secondary empty-state">No hay socios para mostrar.</td>
+              <td colspan="8" class="text-secondary empty-state">
+                {{ cargandoSocios() ? 'Cargando socios...' : (errorSocios() || 'No hay socios para mostrar.') }}
+              </td>
             </tr>
           }
         </tbody>
       </table>
     </div>
+
+    <!-- Paginación del listado (componente reutilizable) -->
+    <app-paginador
+      [pagina]="paginaSocios()"
+      [totalPaginas]="totalPaginasSocios()"
+      [deshabilitado]="cargandoSocios()"
+      (cambiarPagina)="cargarPaginaSocios($event)" />
 
     @if (fichaAbierta() && socioSeleccionado(); as socio) {
       <div class="modal-overlay" (click)="cerrarPaneles()">
@@ -140,7 +149,7 @@
             <p><strong>Matrícula:</strong> {{ socio.matricula || '—' }}</p>
             <p><strong>Plan:</strong> {{ socio.planNombre }}</p>
             <p><strong>Estado:</strong> {{ socio.estado }}</p>
-            <p><strong>Fecha de alta:</strong> {{ socio.fechaAlta }}</p>
+            <p><strong>Fecha de alta:</strong> {{ formatearFecha(socio.fechaAlta) }}</p>
           </div>
           <h3 class="historial-title">Historial de cuotas</h3>
           @if (cargandoCuotas()) {
@@ -158,13 +167,12 @@
                 <li class="text-secondary">Este socio no tiene cuotas.</li>
               }
             </ul>
-            @if (totalPaginasCuotas() > 1) {
-              <div class="historial-paginacion">
-                <button type="button" class="panel-close" (click)="cambiarPaginaCuotas(-1)" [disabled]="paginaCuotas() === 0">Anterior</button>
-                <span>{{ paginaCuotas() + 1 }} / {{ totalPaginasCuotas() }}</span>
-                <button type="button" class="panel-close" (click)="cambiarPaginaCuotas(1)" [disabled]="paginaCuotas() + 1 >= totalPaginasCuotas()">Siguiente</button>
-              </div>
-            }
+            <!-- Componente reutilizable Paginador: recibe página y total, emite la nueva página -->
+            <app-paginador
+              [pagina]="paginaCuotas()"
+              [totalPaginas]="totalPaginasCuotas()"
+              [deshabilitado]="cargandoCuotas()"
+              (cambiarPagina)="irAPaginaCuotas($event)" />
           }
         </div>
       </div>
@@ -177,24 +185,14 @@
             <h2>Editar socio</h2>
             <button type="button" class="panel-close" (click)="cerrarPaneles()">Cerrar</button>
           </div>
-          <p class="panel-subtitle">{{ socio.nombre }} {{ socio.apellidos }}</p>
-          <label>Email<input type="email" [(ngModel)]="datosEdicion.email" /></label>
-          <label>Teléfono<input type="text" [(ngModel)]="datosEdicion.telefono" /></label>
-          <label>Matrícula
-            <input
-              type="text"
-              [(ngModel)]="datosEdicion.matricula"
-              [disabled]="socio.planNombre.toLowerCase().includes('básico')"
-              [placeholder]="socio.planNombre.toLowerCase().includes('básico') ? 'No disponible para planes Básicos' : 'Introduce la matrícula'" />
-          </label>
-          <label>Plan
-            <select [(ngModel)]="datosEdicion.planId">
-              @for (plan of planes(); track plan.id) {
-                <option [value]="plan.id">{{ plan.nombre }}</option>
-              }
-            </select>
-          </label>
-          <button type="button" class="btn-primary" (click)="guardarEdicion()">Guardar cambios</button>
+          <!-- Componente reutilizable: recibe datos con input() y devuelve eventos con output() -->
+          <app-socio-editar-form
+            [socio]="socio"
+            [planes]="planes()"
+            [guardando]="guardandoEdicion()"
+            [errorServidor]="errorEdicion()"
+            (guardar)="guardarEdicion($event)"
+            (cancelar)="cerrarPaneles()" />
         </div>
       </div>
     }

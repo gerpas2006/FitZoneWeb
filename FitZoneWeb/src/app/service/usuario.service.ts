@@ -3,7 +3,10 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { UsuarioLoginDto } from '../dto/usuarioLogin.dto';
 import { LoginInterface } from '../interface/login.interface';
+import type { Usuario } from '../models/usuario';
+import { environment } from '../../environments/environment';
 
+/** Datos que se envían para registrar un usuario de recepción. */
 export interface RegisterUsuarioRequest {
 	nombre: string;
 	apellidos: string;
@@ -12,7 +15,11 @@ export interface RegisterUsuarioRequest {
 	verifyPassword: string;
 }
 
-export interface RegisterSocioRequest extends RegisterUsuarioRequest {
+/**
+ * Datos que se envían para registrar un socio: los del usuario SIN contraseña
+ * (el backend la genera y se la envía por correo) más los del socio.
+ */
+export interface RegisterSocioRequest extends Omit<RegisterUsuarioRequest, 'password' | 'verifyPassword'> {
 	dni: string;
 	email: string;
 	telefono: string;
@@ -20,6 +27,7 @@ export interface RegisterSocioRequest extends RegisterUsuarioRequest {
 	planId: string;
 }
 
+/** Usuario tal y como lo devuelve la API. */
 export interface UsuarioResponse {
 	id: string;
 	nombre: string;
@@ -29,49 +37,85 @@ export interface UsuarioResponse {
 	socioId: string | null;
 }
 
+/**
+ * Servicio de autenticación y gestión de usuarios.
+ *
+ * Guarda la sesión (token JWT, roles y nombre de usuario) en localStorage para que
+ * se mantenga al recargar la página. El interceptor lee el token de aquí y lo añade
+ * a cada petición, y el guard lee los roles para proteger las rutas.
+ *
+ * Todas las comprobaciones `typeof localStorage` existen porque la aplicación usa SSR:
+ * en el servidor no hay localStorage.
+ */
 @Injectable({ providedIn: 'root' })
 export class UsuarioService {
 	private readonly http = inject(HttpClient);
-	private readonly loginUrl = 'http://localhost:8080/api/v1/auth/login';
+	private readonly loginUrl = `${environment.apiUrl}/auth/login`;
+
+	// Claves con las que se guarda la sesión en localStorage
 	private readonly tokenKey = 'fitzone_token';
 	private readonly rolesKey = 'fitzone_roles';
+	private readonly usernameKey = 'fitzone_username';
 
+	/**
+	 * Inicia sesión contra la API y guarda la sesión si las credenciales son correctas.
+	 * @param credentials Usuario y contraseña.
+	 * @returns Observable con la respuesta del login (token y roles).
+	 */
 	login(credentials: UsuarioLoginDto): Observable<LoginInterface> {
 		return this.http.post<LoginInterface>(this.loginUrl, credentials).pipe(
+			// tap permite guardar la sesión sin modificar la respuesta que recibe el componente
 			tap((response) => {
 				if (typeof localStorage !== 'undefined') {
 					localStorage.setItem(this.tokenKey, response.token);
+					// La API puede devolver un rol suelto o una lista: siempre se guarda como array
 					const roles = Array.isArray(response.roles) ? response.roles : [response.roles];
 					localStorage.setItem(this.rolesKey, JSON.stringify(roles));
+					localStorage.setItem(this.usernameKey, response.username ?? credentials.username);
 				}
 			}),
 		);
 	}
 
-	registerUsuario(request: RegisterUsuarioRequest): Observable<UsuarioResponse> {
+	/**
+	 * Registra un usuario de recepción o un socio (POST).
+	 *
+	 * Polimorfismo: recibe un `Usuario`, que puede ser un objeto Usuario o un Socio
+	 * (Socio hereda de Usuario). El servicio no pregunta qué tipo es: cada objeto
+	 * sabe a qué endpoint ir (endpointRegistro) y qué JSON enviar (toRequest).
+	 * - new Usuario(...) → POST /auth/register/usuario
+	 * - new Socio(...)   → POST /auth/register/socio
+	 */
+	registrar(usuario: Usuario): Observable<UsuarioResponse> {
 		return this.http.post<UsuarioResponse>(
-			'http://localhost:8080/api/v1/auth/register/usuario',
-			request,
+			`${environment.apiUrl}/auth/${usuario.endpointRegistro()}`,
+			usuario.toRequest(),
 		);
 	}
 
-	registerSocio(request: RegisterSocioRequest): Observable<UsuarioResponse> {
-		return this.http.post<UsuarioResponse>(
-			'http://localhost:8080/api/v1/auth/register/socio',
-			request,
-		);
-	}
-
+	/** Lista todos los usuarios de la aplicación (solo ADMIN). */
 	listarUsuarios(): Observable<UsuarioResponse[]> {
-		return this.http.get<UsuarioResponse[]>('http://localhost:8080/api/v1/usuario/listar');
+		return this.http.get<UsuarioResponse[]>(`${environment.apiUrl}/usuario/listar`);
 	}
 
+	/** Devuelve el token JWT guardado o null si no hay sesión. */
 	getToken(): string | null {
 		return typeof localStorage !== 'undefined'
 			? localStorage.getItem(this.tokenKey)
 			: null;
 	}
 
+	/** Devuelve el nombre del usuario que ha iniciado sesión o null si no hay sesión. */
+	getUsername(): string | null {
+		return typeof localStorage !== 'undefined'
+			? localStorage.getItem(this.usernameKey)
+			: null;
+	}
+
+	/**
+	 * Devuelve los roles guardados en la sesión.
+	 * Si el valor guardado está corrupto o no es un array, devuelve un array vacío.
+	 */
 	getRoles(): string[] {
 		if (typeof localStorage === 'undefined') {
 			return [];
@@ -87,10 +131,17 @@ export class UsuarioService {
 		}
 	}
 
+	/** true si hay un token guardado. */
+	estaLogueado(): boolean {
+		return this.getToken() !== null;
+	}
+
+	/** Cierra la sesión borrando todos los datos guardados en localStorage. */
 	logout(): void {
 		if (typeof localStorage !== 'undefined') {
 			localStorage.removeItem(this.tokenKey);
 			localStorage.removeItem(this.rolesKey);
+			localStorage.removeItem(this.usernameKey);
 		}
 	}
 }

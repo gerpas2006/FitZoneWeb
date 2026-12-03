@@ -36,32 +36,19 @@
 
         <!-- Tarjetas de resumen -->
         <div class="kpi-grid">
-          <div class="kpi-card">
-            <span class="kpi-value text-accent">{{ total() | number:'1.2-2' }}€</span>
-            <span class="kpi-label">
-              TOTAL {{ anio() }} · {{ planSeleccionado() ? (planSeleccionado() | uppercase) : 'TODOS LOS PLANES' }}
-            </span>
-          </div>
-
-          <div class="kpi-card">
-            @if (mejorMes(); as mes) {
-              <span class="kpi-value text-gray">{{ mes.nombre }}</span>
-              <span class="kpi-label">MEJOR MES · {{ mes.total | number:'1.2-2' }}€</span>
-            } @else {
-              <span class="kpi-value text-gray">—</span>
-              <span class="kpi-label">MEJOR MES</span>
-            }
-          </div>
-
-          <div class="kpi-card">
-            @if (planTop(); as top) {
-              <span class="kpi-value text-gray">{{ top.total | number:'1.2-2' }}€</span>
-              <span class="kpi-label">PLAN QUE MÁS GANA · {{ top.plan | uppercase }}</span>
-            } @else {
-              <span class="kpi-value text-gray">—</span>
-              <span class="kpi-label">PLAN QUE MÁS GANA</span>
-            }
-          </div>
+          <!-- Componente reutilizable KpiCard: el texto se calcula aquí y se pasa por input() -->
+          <app-kpi-card
+            [valor]="(total() | number:'1.2-2') + '€'"
+            [etiqueta]="'TOTAL ' + anio() + ' · ' + (planSeleccionado() ? (planSeleccionado() | uppercase) : 'TODOS LOS PLANES')"
+            color="acento" />
+          <app-kpi-card
+            [valor]="mejorMes()?.nombre ?? '—'"
+            [etiqueta]="mejorMes() ? 'MEJOR MES · ' + (mejorMes()!.total | number:'1.2-2') + '€' : 'MEJOR MES'"
+            color="gris" />
+          <app-kpi-card
+            [valor]="planTop() ? (planTop()!.total | number:'1.2-2') + '€' : '—'"
+            [etiqueta]="planTop() ? 'PLAN QUE MÁS GANA · ' + (planTop()!.plan | uppercase) : 'PLAN QUE MÁS GANA'"
+            color="gris" />
         </div>
 
         <!-- Tabla por mes -->

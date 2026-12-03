@@ -4,9 +4,10 @@ import { MenuAdmin } from '../../layouts/menu-admin/menu-admin';
 import { AdminHeader } from '../../layouts/admin-header/admin-header';
 import { AccesoResponseDto } from '../../dto/accesoResponse.dto';
 import { AccesoService } from '../../service/acceso.service';
+import { KpiCard } from '../../components/kpi-card/kpi-card';
 
 @Component({
-  imports: [MenuAdmin, AdminHeader, DatePipe],
+  imports: [MenuAdmin, AdminHeader, DatePipe, KpiCard],
   selector: 'app-accesos-admin-page',
   styleUrl: './accesos-admin-page.css',
   templateUrl: './accesos-admin-page.html',

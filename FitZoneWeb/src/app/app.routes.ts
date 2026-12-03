@@ -16,6 +16,8 @@ import { ReservasSocioPage } from './pages/reservas-socio-page/reservas-socio-pa
 import { PaginaPublicaPage } from './pages/pagina-publica-page/pagina-publica-page';
 import { roleGuard } from './guards/role.guard';
 import { UsuariosAdminPage } from './pages/usuarios-admin-page/usuarios-admin-page';
+import { MorososAdminPage } from './pages/morosos-admin-page/morosos-admin-page';
+import { ActividadesAdminPage } from './pages/actividades-admin-page/actividades-admin-page';
 
 
 export const routes: Routes = [
@@ -51,8 +53,20 @@ export const routes: Routes = [
         data: { roles: ['ADMIN'] },
     },
     {
+        path: 'actividadesAdmin',
+        component: ActividadesAdminPage,
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN'] },
+    },
+    {
         path: 'cuotasAdmin',
         component: CuotasAdminPage,
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN'] },
+    },
+    {
+        path: 'morososAdmin',
+        component: MorososAdminPage,
         canActivate: [roleGuard],
         data: { roles: ['ADMIN'] },
     },

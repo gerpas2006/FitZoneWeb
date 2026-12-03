@@ -141,6 +141,11 @@
   background-color: #f8d2d2;
 }
 
+.btn-cancel:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 /* Tarjeta Historial */
 .history-card {
   border: 1px solid #e0dad0;

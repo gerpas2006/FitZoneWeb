@@ -13,22 +13,11 @@
 
       <!-- Tarjetas KPI / Métricas -->
       <div class="kpi-grid">
-        <div class="kpi-card">
-          <span class="kpi-value text-amber">{{ personasDentro() }}</span>
-          <span class="kpi-label">DENTRO AHORA</span>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-value text-gray">{{ aforoMaximo() }}</span>
-          <span class="kpi-label">AFORO MÁX.</span>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-value text-green">{{ entradasHoy() }}</span>
-          <span class="kpi-label">ENTRADAS HOY</span>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-value text-red">{{ denegadosHoy() }}</span>
-          <span class="kpi-label">DENEGADOS HOY</span>
-        </div>
+        <!-- Componente reutilizable KpiCard -->
+        <app-kpi-card [valor]="personasDentro()" etiqueta="DENTRO AHORA" color="ambar" />
+        <app-kpi-card [valor]="aforoMaximo()" etiqueta="AFORO MÁX." color="gris" />
+        <app-kpi-card [valor]="entradasHoy()" etiqueta="ENTRADAS HOY" color="verde" />
+        <app-kpi-card [valor]="denegadosHoy()" etiqueta="DENEGADOS HOY" color="rojo" />
       </div>
 
       <!-- Tabla de Actividad de hoy -->

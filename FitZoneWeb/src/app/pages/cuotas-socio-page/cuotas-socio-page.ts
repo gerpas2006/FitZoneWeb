@@ -4,9 +4,11 @@ import { CuotaResponseDto } from '../../dto/cuotaResponse.dto';
 import { AdminHeader } from '../../layouts/admin-header/admin-header';
 import { MenuSocio } from '../../layouts/menu-socio/menu-socio';
 import { CuotaService } from '../../service/cuota.service';
+import { KpiCard } from '../../components/kpi-card/kpi-card';
+import { EstadoCarga } from '../../components/estado-carga/estado-carga';
 
 @Component({
-  imports: [CommonModule, MenuSocio, AdminHeader],
+  imports: [CommonModule, MenuSocio, AdminHeader, KpiCard, EstadoCarga],
   selector: 'app-cuotas-socio-page',
   styleUrl: './cuotas-socio-page.css',
   templateUrl: './cuotas-socio-page.html',

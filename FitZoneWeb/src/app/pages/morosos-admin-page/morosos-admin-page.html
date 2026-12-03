@@ -1,0 +1,72 @@
+<div class="admin-layout">
+  <app-menu-admin></app-menu-admin>
+
+  <div class="page-container">
+    <app-admin-header></app-admin-header>
+
+    <main class="main-content">
+      <div class="page-header">
+        <h1 class="page-title"><span class="accent-bar">|</span> MOROSOS</h1>
+        <span class="subtitle">Socios con cuotas pendientes · {{ nombreMes(mes()) }} {{ anio() }}</span>
+      </div>
+
+      <!-- Resumen del periodo con el componente reutilizable KpiCard -->
+      <div class="kpi-grid">
+        <app-kpi-card [valor]="morosos().length" etiqueta="SOCIOS MOROSOS" color="rojo" />
+        <app-kpi-card [valor]="totalCuotasPendientes()" etiqueta="CUOTAS PENDIENTES" color="ambar" />
+      </div>
+
+      <div class="card list-card">
+        <div class="list-header">
+          <h2 class="card-title">SOCIOS MOROSOS · {{ nombreMes(mes()) | uppercase }} {{ anio() }}</h2>
+          <!-- Periodo: al cambiarlo se vuelve a pedir la lista a la API -->
+          <div class="filters">
+            <select class="filter-select" aria-label="Mes" (change)="cambiarMes($any($event.target).value)">
+              @for (nombre of meses; track nombre; let i = $index) {
+                <option [value]="i + 1" [selected]="i + 1 === mes()">{{ nombre }}</option>
+              }
+            </select>
+            <input type="number" class="filter-input-year" aria-label="Año" [value]="anio()"
+              (change)="cambiarAnio($any($event.target).value)" />
+          </div>
+        </div>
+
+        <!-- Búsqueda en cliente sobre la lista ya cargada -->
+        <input type="search" class="search-input" placeholder="Buscar por nombre o DNI..."
+          (input)="busqueda.set($any($event.target).value)" />
+
+        @if (cargando() || error()) {
+          <app-estado-carga
+            [cargando]="cargando()"
+            [error]="error()"
+            mensajeCarga="Cargando socios morosos..."
+            (reintentar)="cargarMorosos()" />
+        } @else {
+          <div class="cuotas-list">
+            @for (moroso of morososFiltrados(); track moroso.id) {
+              <div class="cuota-item">
+                <div class="user-info">
+                  <span class="user-name">{{ moroso.nombre }} {{ moroso.apellidos }}</span>
+                  <span class="user-dni">{{ moroso.dni }} · {{ moroso.email }} · {{ moroso.telefono || '—' }}</span>
+                  <span class="user-dni">
+                    Meses pendientes:
+                    @for (pendiente of moroso.mesesPendientes; track pendiente.mes + '-' + pendiente.anio; let ultimo = $last) {
+                      {{ nombreMes(pendiente.mes) }} {{ pendiente.anio }}{{ ultimo ? '' : ', ' }}
+                    }
+                  </span>
+                </div>
+                <div class="cuota-actions">
+                  <span class="badge badge-pendiente">{{ moroso.cuotasPendientes }} PENDIENTES</span>
+                </div>
+              </div>
+            } @empty {
+              <p class="report-message">
+                {{ morosos().length === 0 ? 'No hay socios morosos en este periodo.' : 'Ningún socio coincide con la búsqueda.' }}
+              </p>
+            }
+          </div>
+        }
+      </div>
+    </main>
+  </div>
+</div>

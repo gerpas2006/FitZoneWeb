@@ -1,0 +1,55 @@
+<!-- Formulario de edición de socio con estilos de Bootstrap (form-control, is-invalid, btn…) -->
+<form class="edit-form" (ngSubmit)="onSubmit()" novalidate>
+  <p class="panel-subtitle">{{ socio().nombre }} {{ socio().apellidos }} · {{ socio().dni }}</p>
+
+  <div>
+    <label class="form-label" for="edit-email">Email</label>
+    <input id="edit-email" type="email" class="form-control" name="email" [(ngModel)]="datos.email"
+      [class.is-invalid]="errorDe('email')" />
+    <div class="invalid-feedback">{{ errorDe('email') }}</div>
+  </div>
+
+  <div>
+    <label class="form-label" for="edit-telefono">Teléfono</label>
+    <input id="edit-telefono" type="tel" class="form-control" name="telefono" [(ngModel)]="datos.telefono"
+      [class.is-invalid]="errorDe('telefono')" />
+    <div class="invalid-feedback">{{ errorDe('telefono') }}</div>
+  </div>
+
+  <div>
+    <label class="form-label" for="edit-matricula">Matrícula</label>
+    <input id="edit-matricula" class="form-control" name="matricula" [(ngModel)]="datos.matricula"
+      [class.is-invalid]="errorDe('matricula')"
+      [disabled]="esPlanBasico()"
+      [placeholder]="esPlanBasico() ? 'No disponible para planes Básicos' : '1234BCD'" />
+    <div class="invalid-feedback">{{ errorDe('matricula') }}</div>
+  </div>
+
+  <div>
+    <label class="form-label" for="edit-plan">Plan</label>
+    <select id="edit-plan" class="form-select" name="planId" [(ngModel)]="datos.planId"
+      [class.is-invalid]="errorDe('planId')">
+      @for (plan of planes(); track plan.id) {
+        <option [value]="plan.id">{{ plan.nombre }}</option>
+      }
+    </select>
+    <div class="invalid-feedback">{{ errorDe('planId') }}</div>
+  </div>
+
+  <!-- Error que devuelve el servidor al guardar -->
+  @if (errorServidor()) {
+    <div class="alert alert-danger full-width" role="alert">{{ errorServidor() }}</div>
+  }
+
+  <div class="form-actions full-width">
+    <button type="button" class="btn btn-outline-secondary" (click)="cancelar.emit()">Cancelar</button>
+    <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+      @if (guardando()) {
+        <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+        Guardando…
+      } @else {
+        Guardar cambios
+      }
+    </button>
+  </div>
+</form>

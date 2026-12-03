@@ -9,7 +9,7 @@
       <div class="page-header">
         <div class="title-container">
           <h1 class="page-title"><span class="accent-bar">|</span> SOCIOS</h1>
-          <span class="total-count">{{ listaSocios().length }} total</span>
+          <span class="total-count">{{ totalSocios() }} total</span>
         </div>
         <div class="header-actions">
           <button
@@ -104,7 +104,7 @@
                     {{ socio.estado }}
                   </span>
                 </td>
-                <td class="text-secondary">{{ socio.fechaAlta }}</td>
+                <td class="text-secondary">{{ formatearFecha(socio.fechaAlta) }}</td>
               </tr>
             } @empty {
               <tr>
@@ -114,6 +114,13 @@
           </tbody>
         </table>
       </div>
+
+      <!-- Paginación del listado (componente reutilizable) -->
+      <app-paginador
+        [pagina]="pagina()"
+        [totalPaginas]="totalPaginas()"
+        [deshabilitado]="cargando()"
+        (cambiarPagina)="cargarPagina($event)" />
     </main>
     @if (registroAbierto()) {
       <app-registro-page

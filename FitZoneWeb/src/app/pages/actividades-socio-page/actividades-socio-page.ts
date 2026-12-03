@@ -14,7 +14,10 @@ import { MonitorService } from '../../service/monitor.service';
   templateUrl: './actividades-socio-page.html',
 })
 export class ActividadesSocioPage implements OnInit {
-  readonly fechaSeleccionada = signal(this.fechaLocalHoy());
+  /** Día del filtro. Vacío = se muestran las próximas actividades. */
+  readonly fechaSeleccionada = signal('');
+  /** Fecha de hoy (yyyy-MM-dd), para no dejar elegir días pasados en el calendario. */
+  readonly hoy = this.fechaLocalHoy();
   readonly actividades = signal<ActividadResponseDto[]>([]);
   readonly cargando = signal(false);
   readonly errorCarga = signal(false);
@@ -30,8 +33,8 @@ export class ActividadesSocioPage implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.cargarActividades();
     this.cargarMonitores();
+    this.cargarActividades();
   }
 
   cargarMonitores(): void {
@@ -52,7 +55,11 @@ export class ActividadesSocioPage implements OnInit {
   cargarActividades(mostrarCarga = true): void {
     this.cargando.set(mostrarCarga);
     this.errorCarga.set(false);
-    this.actividadService.buscarDisponibles(this.fechaSeleccionada()).subscribe({
+    const fecha = this.fechaSeleccionada();
+    const peticion = fecha
+      ? this.actividadService.buscarDisponibles(fecha)
+      : this.actividadService.listarProximas();
+    peticion.subscribe({
       next: actividades => {
         this.actividades.set([...actividades].sort(
           (a, b) => new Date(a.fechaHora).getTime() - new Date(b.fechaHora).getTime()
@@ -60,8 +67,12 @@ export class ActividadesSocioPage implements OnInit {
         this.cargando.set(false);
       },
       error: error => {
-        this.errorCarga.set(true);
         this.cargando.set(false);
+        this.actividades.set([]);
+        // La API responde 404 cuando ese día no tiene actividades: no es un fallo,
+        // así que no se marca como error de carga (no aparece "Reintentar")
+        const sinActividades = error instanceof HttpErrorResponse && error.status === 404;
+        this.errorCarga.set(!sinActividades);
         this.modalError.set(this.mensajeError(
           error,
           'No se han podido cargar las actividades. Inténtalo de nuevo.'
@@ -75,6 +86,18 @@ export class ActividadesSocioPage implements OnInit {
     this.fechaSeleccionada.set(fecha);
     this.mensajeReserva.set('');
     this.cargarActividades();
+  }
+
+  /** Quita el filtro de fecha y vuelve a las próximas actividades. */
+  quitarFiltroFecha(): void {
+    this.fechaSeleccionada.set('');
+    this.mensajeReserva.set('');
+    this.cargarActividades();
+  }
+
+  /** Día (dd/MM) de la actividad, para el listado de próximas. */
+  dia(fechaHora: string): string {
+    return new Date(fechaHora).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' });
   }
 
   reservar(actividad: ActividadResponseDto): void {

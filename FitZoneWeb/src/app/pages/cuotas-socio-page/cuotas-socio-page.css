@@ -56,41 +56,11 @@
   }
 }
 
-.kpi-card {
-  background-color: #ffffff;
-  border-radius: 12px;
-  padding: 20px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
-  border: 1px solid #e0dad0;
-  display: flex;
-  flex-direction: column;
-}
 
-.kpi-card.kpi-success {
-  border-color: #d8f3e1;
-}
 
-.kpi-value {
-  font-size: 2.4rem;
-  font-weight: 900;
-  line-height: 1;
-  margin-bottom: 10px;
-}
 
-.text-dark {
-  color: #111111;
-}
 
-.text-green {
-  color: #278848;
-}
 
-.kpi-label {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: #888888;
-  letter-spacing: 0.5px;
-}
 
 /* Lista de Cuotas */
 .cuotas-list {

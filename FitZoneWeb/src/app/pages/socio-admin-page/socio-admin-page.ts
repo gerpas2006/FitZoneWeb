@@ -1,4 +1,5 @@
 import { Component, OnInit, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { MenuAdmin } from '../../layouts/menu-admin/menu-admin';
 import { AdminHeader } from '../../layouts/admin-header/admin-header';
@@ -10,65 +11,122 @@ import { SocioResponseDto } from '../../dto/socioResponse.dto';
 import { PlanResponseDto } from '../../dto/planResponse.dto';
 import { CuotaResponseDto } from '../../dto/cuotaResponse.dto';
 import { RegistroPage } from '../registro-page/registro-page';
+import { SocioEditarForm } from '../../components/socio-editar-form/socio-editar-form';
+import { Paginador } from '../../components/paginador/paginador';
+import { formatearFecha } from '../../utils/formatear-fecha';
 
+/**
+ * Página de administración de socios (solo rol ADMIN).
+ *
+ * Permite listar y filtrar socios, ver su ficha con el historial de cuotas paginado,
+ * editarlos, activarlos/desactivarlos y dar de alta socios y usuarios de recepción.
+ */
 @Component({
-  imports: [MenuAdmin, AdminHeader, FormsModule, RegistroPage],
+  imports: [MenuAdmin, AdminHeader, FormsModule, RegistroPage, SocioEditarForm, Paginador],
   selector: 'app-socio-admin-page',
   styleUrl: './socio-admin-page.css',
   templateUrl: './socio-admin-page.html',
 })
 export class SocioAdminPage implements OnInit {
+  /** Se expone la función para poder usarla en la plantilla. */
+  readonly formatearFecha = formatearFecha;
+
+  // --- Datos que se muestran en la página ---
   listaSocios = signal<SocioResponseDto[]>([]);
   planes = signal<PlanResponseDto[]>([]);
+
+  // --- Paginación del listado de socios (la hace el servidor) ---
+  /** Socios por página. */
+  readonly tamanioPagina = 10;
+  paginaSocios = signal(0);
+  totalPaginasSocios = signal(0);
+  totalSocios = signal(0);
+  cargandoSocios = signal(false);
+  errorSocios = signal('');
+  /** Filtro aplicado; se guarda para mantenerlo al cambiar de página. */
+  private filtroActual: SocioFiltradoDto = {};
+
+  // --- Estado de los paneles y ventanas ---
   filtrosAbiertos = signal(false);
   fichaAbierta = signal(false);
   edicionAbierta = signal(false);
   registroAbierto = signal<'socio' | 'usuario' | null>(null);
   socioSeleccionado = signal<SocioResponseDto | null>(null);
+
+  // --- Historial de cuotas del socio seleccionado (paginado desde la API) ---
   cuotasSocio = signal<CuotaResponseDto[]>([]);
   paginaCuotas = signal(0);
   totalPaginasCuotas = signal(0);
   cargandoCuotas = signal(false);
-  datosEdicion: SocioEditarDto = {
-    email: '',
-    telefono: '',
-    matricula: '',
-    planId: '',
-  };
+
+  // --- Estado del formulario de edición (se pasa al componente hijo con input()) ---
+  guardandoEdicion = signal(false);
+  errorEdicion = signal('');
 
   constructor(
     private socioService: SocioService,
     private planService: PlanService,
   ) {}
 
-  crearSocio(): void {
-    this.registroAbierto.set('socio');
-  }
-
-  crearUsuario(): void {
-    this.registroAbierto.set('usuario');
-  }
-
-  cerrarRegistro(): void {
-    this.registroAbierto.set(null);
-  }
-
-  registroCompletado(): void {
-    this.listarSocios();
-    this.listarPlanes();
-  }
-
   ngOnInit(): void {
     this.listarSocios();
     this.listarPlanes();
   }
 
+  /** Abre el formulario de registro en modo "socio". */
+  crearSocio(): void {
+    this.registroAbierto.set('socio');
+  }
+
+  /** Abre el formulario de registro en modo "usuario de recepción". */
+  crearUsuario(): void {
+    this.registroAbierto.set('usuario');
+  }
+
+  /** Se ejecuta cuando el formulario de registro emite (cerrar). */
+  cerrarRegistro(): void {
+    this.registroAbierto.set(null);
+  }
+
+  /** Se ejecuta cuando el formulario de registro emite (registrado): se recarga el listado. */
+  registroCompletado(): void {
+    this.cargarPaginaSocios(this.paginaSocios());
+    this.listarPlanes();
+  }
+
+  /** Carga la primera página del listado de socios. */
   listarSocios(): void {
-    this.socioService.getSocios().subscribe(socios => {
-      this.listaSocios.set(socios);
+    this.cargarPaginaSocios(0);
+  }
+
+  /**
+   * Pide a la API una página de socios con el filtro actual.
+   * La página, el tamaño y los filtros viajan como parámetros de la URL
+   * (?page=0&size=10&sort=fechaAlta,asc&estado=ACTIVO...).
+   * @param pagina Número de página (empieza en 0).
+   */
+  cargarPaginaSocios(pagina: number): void {
+    this.cargandoSocios.set(true);
+    this.errorSocios.set('');
+    this.socioService.filtrar(this.filtroActual, pagina, this.tamanioPagina).subscribe({
+      next: resp => {
+        this.listaSocios.set(resp.content);
+        this.paginaSocios.set(resp.number);
+        this.totalPaginasSocios.set(resp.totalPages);
+        this.totalSocios.set(resp.totalElements);
+        this.cargandoSocios.set(false);
+      },
+      error: () => {
+        this.listaSocios.set([]);
+        this.totalPaginasSocios.set(0);
+        this.totalSocios.set(0);
+        this.errorSocios.set('No se han podido cargar los socios.');
+        this.cargandoSocios.set(false);
+      },
     });
   }
 
+  /** Carga los planes para los desplegables de filtro y edición. */
   listarPlanes(): void {
     this.planService.listarPlanes().subscribe(planes => {
       this.planes.set(planes);
@@ -79,6 +137,11 @@ export class SocioAdminPage implements OnInit {
     this.filtrosAbiertos.update(abiertos => !abiertos);
   }
 
+  /**
+   * Ejecuta la acción elegida en el desplegable de cada fila.
+   * @param socio Socio de la fila.
+   * @param accion 'FICHA' para ver la ficha o 'EDITAR' para abrir el formulario de edición.
+   */
   seleccionarAccion(socio: SocioResponseDto, accion: string): void {
     if (accion === 'FICHA') {
       this.socioService.buscarFichaSocio(socio.id).subscribe(ficha => {
@@ -89,19 +152,20 @@ export class SocioAdminPage implements OnInit {
     }
 
     if (accion === 'EDITAR') {
+      // Se piden los datos actualizados del socio antes de abrir el formulario
       this.socioService.buscarFichaSocio(socio.id).subscribe(ficha => {
         this.socioSeleccionado.set(ficha);
-        this.datosEdicion = {
-          email: ficha.email,
-          telefono: ficha.telefono,
-          matricula: ficha.matricula,
-          planId: ficha.planId,
-        };
+        this.errorEdicion.set('');
         this.edicionAbierta.set(true);
       });
     }
   }
 
+  /**
+   * Carga una página del historial de cuotas del socio (paginación en el servidor).
+   * @param id Id del socio.
+   * @param pagina Número de página, empezando en 0.
+   */
   cargarCuotasSocio(id: string, pagina: number): void {
     this.cargandoCuotas.set(true);
     this.socioService.listarCuotasSocio(id, pagina).subscribe({
@@ -119,15 +183,18 @@ export class SocioAdminPage implements OnInit {
     });
   }
 
-  cambiarPaginaCuotas(desplazamiento: number): void {
+  /**
+   * Se ejecuta cuando el paginador emite (cambiarPagina): carga esa página del historial.
+   * @param pagina Página a cargar (empieza en 0).
+   */
+  irAPaginaCuotas(pagina: number): void {
     const socio = this.socioSeleccionado();
-    const nuevaPagina = this.paginaCuotas() + desplazamiento;
-    if (!socio || nuevaPagina < 0 || nuevaPagina >= this.totalPaginasCuotas()) {
-      return;
+    if (socio) {
+      this.cargarCuotasSocio(socio.id, pagina);
     }
-    this.cargarCuotasSocio(socio.id, nuevaPagina);
   }
 
+  /** Cierra la ficha y el formulario de edición. */
   cerrarPaneles(): void {
     this.fichaAbierta.set(false);
     this.edicionAbierta.set(false);
@@ -135,22 +202,44 @@ export class SocioAdminPage implements OnInit {
     this.cuotasSocio.set([]);
   }
 
-  guardarEdicion(): void {
+  /**
+   * Recibe los datos del formulario hijo (output "guardar") y los envía a la API con PUT.
+   * @param datos Datos ya validados por el formulario.
+   */
+  guardarEdicion(datos: SocioEditarDto): void {
     const socio = this.socioSeleccionado();
     if (!socio || !window.confirm(`¿Quieres guardar los cambios de ${socio.nombre} ${socio.apellidos}?`)) {
       return;
     }
 
-    this.socioService.editarSocio(socio.id, this.datosEdicion).subscribe(socioActualizado => {
-      this.listaSocios.update(socios =>
-        socios.map(socioActual =>
-          socioActual.id === socioActualizado.id ? socioActualizado : socioActual,
-        ),
-      );
-      this.cerrarPaneles();
+    this.guardandoEdicion.set(true);
+    this.errorEdicion.set('');
+
+    this.socioService.editarSocio(socio.id, datos).subscribe({
+      next: socioActualizado => {
+        // Se sustituye el socio editado en la lista sin volver a pedirla entera
+        this.listaSocios.update(socios =>
+          socios.map(socioActual =>
+            socioActual.id === socioActualizado.id ? socioActualizado : socioActual,
+          ),
+        );
+        this.guardandoEdicion.set(false);
+        this.cerrarPaneles();
+      },
+      error: (error: HttpErrorResponse) => {
+        // Se muestra el mensaje del servidor dentro del formulario
+        const cuerpo = error.error as { message?: string; detail?: string } | null;
+        this.errorEdicion.set(cuerpo?.detail ?? cuerpo?.message ?? 'No se han podido guardar los cambios.');
+        this.guardandoEdicion.set(false);
+      },
     });
   }
 
+  /**
+   * Activa o desactiva un socio (PATCH) tras pedir confirmación.
+   * @param socio Socio de la fila.
+   * @param estadoSeleccionado Estado elegido en el desplegable.
+   */
   cambiarEstado(socio: SocioResponseDto, estadoSeleccionado: string): void {
     if (estadoSeleccionado === socio.estado) {
       return;
@@ -169,6 +258,10 @@ export class SocioAdminPage implements OnInit {
     });
   }
 
+  /**
+   * Envía los filtros a la API como parámetros de la URL.
+   * Los campos vacíos se mandan como undefined para que el servicio no los incluya.
+   */
   filtrarSocios(
     nombre: string,
     dni: string,
@@ -186,8 +279,8 @@ export class SocioAdminPage implements OnInit {
       planId: planId || undefined,
     };
 
-    this.socioService.filtrar(filtro).subscribe(resp => {
-      this.listaSocios.set(resp.content);
-    });
+    // Al cambiar el filtro se vuelve a la primera página
+    this.filtroActual = filtro;
+    this.cargarPaginaSocios(0);
   }
 }

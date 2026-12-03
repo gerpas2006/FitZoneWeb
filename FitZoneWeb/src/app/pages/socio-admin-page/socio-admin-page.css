@@ -467,57 +467,8 @@
   color: #222222 !important;
 }
 
-.edit-panel {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.edit-panel .panel-header {
-  margin-bottom: 0;
-}
-
-.edit-panel .panel-header,
-.edit-panel .panel-subtitle,
-.edit-panel .btn-primary {
-  grid-column: 1 / -1;
-}
-
-.edit-panel label {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  color: #777064;
-  font-size: 0.78rem;
-  font-weight: 700;
-}
-
-.edit-panel input,
-.edit-panel select {
-  width: 100%;
-  height: 40px;
-  padding: 0 10px;
-  background-color: #ece8df;
-  border: 1px solid #dcd5c7;
-  border-radius: 4px;
-  box-sizing: border-box;
-  color: #333333;
-  font: inherit;
-  font-weight: 400;
-}
-
-.edit-panel input:disabled {
-  color: #999999;
-  background-color: #e4e0d8;
-  cursor: not-allowed;
-}
-
 @media (max-width: 700px) {
   .profile-details {
-    grid-template-columns: 1fr;
-  }
-
-  .edit-panel {
     grid-template-columns: 1fr;
   }
 }

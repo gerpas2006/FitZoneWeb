@@ -1,0 +1,13 @@
+@if (cargando()) {
+  <!-- Spinner de Bootstrap -->
+  <div class="estado" role="status">
+    <span class="spinner-border text-carga" aria-hidden="true"></span>
+    <span>{{ mensajeCarga() }}</span>
+  </div>
+} @else if (error()) {
+  <!-- Alerta de Bootstrap con el botón para repetir la petición -->
+  <div class="alert alert-danger estado-error" role="alert">
+    <span>{{ error() }}</span>
+    <button type="button" class="btn btn-sm btn-outline-danger" (click)="reintentar.emit()">Reintentar</button>
+  </div>
+}

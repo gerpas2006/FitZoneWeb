@@ -136,6 +136,9 @@
           [value]="fechaSeleccionada()"
           (change)="cambiarFecha($any($event.target).value)"
         />
+        @if (fechaSeleccionada()) {
+          <button type="button" (click)="quitarFiltroFecha()">VER PRÓXIMAS</button>
+        }
       </div>
 
       <div class="activities-grid">
@@ -152,8 +155,11 @@
  
             <div class="activity-meta">
               <div class="meta-row">
-                <span class="meta-label">HORA</span>
-                <span class="meta-value">{{ hora(actividad.fechaHora) }}</span>
+                <span class="meta-label">{{ fechaSeleccionada() ? 'HORA' : 'DÍA Y HORA' }}</span>
+                <span class="meta-value">
+                  @if (!fechaSeleccionada()) {{{ dia(actividad.fechaHora) }} · }
+                  {{ hora(actividad.fechaHora) }}
+                </span>
               </div>
               <div class="meta-row">
                 <span class="meta-label">DURACIÓN</span>
@@ -166,7 +172,9 @@
             </div>
           </article>
         } @empty {
-          <p class="empty-plans">No hay actividades disponibles para esta fecha.</p>
+          <p class="empty-plans">
+            {{ fechaSeleccionada() ? 'No hay actividades disponibles para esta fecha.' : 'No hay próximas actividades programadas.' }}
+          </p>
         }
       </div>
     </div>

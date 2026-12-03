@@ -94,32 +94,10 @@
   }
 }
 
-.kpi-card {
-  background-color: #ffffff;
-  border-radius: 12px;
-  padding: 22px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
-  border: 1px solid #e0dad0;
-  display: flex;
-  flex-direction: column;
-}
 
-.kpi-value {
-  font-size: 2.2rem;
-  font-weight: 900;
-  line-height: 1;
-  margin-bottom: 10px;
-}
 
 .text-accent { color: #c8441b; }
-.text-gray { color: #444444; }
 
-.kpi-label {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: #888888;
-  letter-spacing: 0.5px;
-}
 
 /* Tarjeta Gráfica */
 .chart-card {

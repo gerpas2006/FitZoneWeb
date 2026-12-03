@@ -11,18 +11,10 @@
       </div>
 
       <div class="kpi-grid">
-        <div class="kpi-card">
-          <span class="kpi-value text-amber">{{ pendientes() }}</span>
-          <span class="kpi-label">PENDIENTES</span>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-value text-green">{{ pagadas() }}</span>
-          <span class="kpi-label">PAGADAS</span>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-value text-red">{{ cuotasFiltradas().length }}</span>
-          <span class="kpi-label">CUOTAS DEL MES</span>
-        </div>
+        <!-- Componente reutilizable KpiCard -->
+        <app-kpi-card [valor]="pendientes()" etiqueta="PENDIENTES" color="ambar" />
+        <app-kpi-card [valor]="pagadas()" etiqueta="PAGADAS" color="verde" />
+        <app-kpi-card [valor]="cuotasFiltradas().length" etiqueta="CUOTAS DEL MES" color="rojo" />
       </div>
 
       <!-- Grid principal de contenido -->
@@ -119,39 +111,6 @@
         </div>
       </div>
 
-      <!-- Socios con cuotas pendientes en el periodo filtrado -->
-      <div class="card list-card morosos-card">
-        <div class="list-header">
-          <h2 class="card-title">SOCIOS MOROSOS · {{ nombreMes(mesFiltro()) }} {{ anioFiltro() }}</h2>
-        </div>
-        @if (cargandoMorosos()) {
-          <p class="report-message">Cargando socios morosos...</p>
-        } @else if (errorMorosos()) {
-          <p class="report-message">No se han podido cargar los socios morosos.</p>
-        } @else {
-          <div class="cuotas-list">
-            @for (moroso of morosos(); track moroso.id) {
-              <div class="cuota-item">
-                <div class="user-info">
-                  <span class="user-name">{{ moroso.nombre }} {{ moroso.apellidos }}</span>
-                  <span class="user-dni">{{ moroso.dni }} · {{ moroso.email }} · {{ moroso.telefono || '—' }}</span>
-                  <span class="user-dni">
-                    Meses pendientes:
-                    @for (pendiente of moroso.mesesPendientes; track pendiente.mes + '-' + pendiente.anio; let ultimo = $last) {
-                      {{ nombreMes(pendiente.mes) }} {{ pendiente.anio }}{{ ultimo ? '' : ', ' }}
-                    }
-                  </span>
-                </div>
-                <div class="cuota-actions">
-                  <span class="badge badge-pendiente">{{ moroso.cuotasPendientes }} PENDIENTES</span>
-                </div>
-              </div>
-            } @empty {
-              <p class="report-message">No hay socios morosos en este periodo.</p>
-            }
-          </div>
-        }
-      </div>
     </main>
 
     <!-- Botón flotante (?) -->

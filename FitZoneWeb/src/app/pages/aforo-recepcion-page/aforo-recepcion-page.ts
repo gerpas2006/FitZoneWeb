@@ -1,5 +1,5 @@
 import { DecimalPipe, isPlatformBrowser } from '@angular/common';
-import { Component, OnInit, PLATFORM_ID, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, PLATFORM_ID, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { interval } from 'rxjs';
 import { SocioDentroGymDto } from '../../dto/socioDentroGym.dto';
@@ -16,6 +16,11 @@ import { AccesoService } from '../../service/acceso.service';
 export class AforoRecepcionPage implements OnInit {
   private readonly accesoService = inject(AccesoService);
   private readonly platformId = inject(PLATFORM_ID);
+  /**
+   * Referencia al ciclo de vida del componente. takeUntilDestroyed() sin argumentos solo
+   * funciona en el constructor; en ngOnInit hay que pasarle el DestroyRef o lanza el error NG0203.
+   */
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly aforoMaximo = 150;
   readonly sociosDentro = signal<SocioDentroGymDto[]>([]);
@@ -23,10 +28,14 @@ export class AforoRecepcionPage implements OnInit {
   readonly error = signal('');
 
   ngOnInit(): void {
+    // Solo en el navegador: en el servidor (SSR) no tiene sentido pedir datos ni lanzar temporizadores
     if (isPlatformBrowser(this.platformId)) {
+      // Carga inicial nada más entrar en la página
       this.cargarSociosDentro();
+      // Pantalla destacada: se actualiza sola cada 30 segundos.
+      // takeUntilDestroyed para el intervalo al salir de la página.
       interval(30_000)
-        .pipe(takeUntilDestroyed())
+        .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe(() => this.cargarSociosDentro());
     }
   }

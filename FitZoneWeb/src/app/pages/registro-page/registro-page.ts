@@ -1,14 +1,25 @@
-import { Component, EventEmitter, HostListener, Input, OnInit, Output, inject } from '@angular/core';
+import { Component, HostListener, OnInit, inject, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { PlanResponseDto } from '../../dto/planResponse.dto';
 import { PlanService } from '../../service/plan.service';
-import {
-	RegisterSocioRequest,
-	RegisterUsuarioRequest,
-	UsuarioService,
-} from '../../service/usuario.service';
+import { UsuarioService } from '../../service/usuario.service';
+import { Usuario } from '../../models/usuario';
+import { type CampoSocio, type DatosSocio, Socio } from '../../models/socio';
+import { LONGITUD_MINIMA_PASSWORD } from '../../utils/validaciones';
 
+/**
+ * Formulario (en ventana modal) para registrar un socio o un usuario de recepción.
+ *
+ * Es un componente reutilizable: lo usan la página de socios de administración y la de recepción.
+ * - Entrada `esRegistroSocio`: indica qué tipo de registro se hace (cambia los campos que se muestran).
+ * - Salida `cerrar`: avisa al padre de que hay que cerrar la ventana.
+ * - Salida `registrado`: avisa al padre de que el alta ha ido bien para que recargue su listado.
+ *
+ * Usa la jerarquía de clases Usuario ← Socio: el componente crea el objeto adecuado
+ * y a partir de ahí lo trata como un Usuario. La validación, el JSON y el endpoint
+ * los decide cada clase (polimorfismo).
+ */
 @Component({
 	imports: [FormsModule],
 	selector: 'app-registro-page',
@@ -19,96 +30,94 @@ export class RegistroPage implements OnInit {
 	private readonly usuarioService = inject(UsuarioService);
 	private readonly planService = inject(PlanService);
 
-	@Input() esRegistroSocio = false;
-	@Output() cerrar = new EventEmitter<void>();
-	@Output() registrado = new EventEmitter<void>();
-	protected readonly datos = {
-		nombre: '',
-		apellidos: '',
-		username: '',
-		password: '',
-		verifyPassword: '',
-		dni: '',
-		email: '',
-		telefono: '',
-		matricula: '',
-		planId: '',
-	};
+	/** true: alta de socio (con DNI, plan…); false: alta de usuario de recepción. */
+	readonly esRegistroSocio = input(false);
+	/** Se emite cuando el usuario cierra el formulario (botón, Escape o clic fuera). */
+	readonly cerrar = output<void>();
+	/** Se emite cuando la API confirma el registro. */
+	readonly registrado = output<void>();
+
+	protected readonly longitudMinimaPassword = LONGITUD_MINIMA_PASSWORD;
+
+	/** Datos del formulario, enlazados con [(ngModel)]. Incluye los campos de usuario y de socio. */
+	protected readonly datos: DatosSocio = this.datosVacios();
 	protected planes: PlanResponseDto[] = [];
 	protected cargando = false;
+	/** Mensaje de error general (normalmente el que devuelve el servidor). */
 	protected error = '';
 	protected exito = '';
+	/** Pasa a true al pulsar "Registrar": a partir de ahí se marcan los campos incorrectos. */
+	protected enviado = false;
 
 	ngOnInit(): void {
-		if (this.esRegistroSocio) {
+		// Los planes solo hacen falta para dar de alta a un socio
+		if (this.esRegistroSocio()) {
 			this.planService.listarPlanes().subscribe({
-				next: (planes) => this.planes = planes,
-				error: () => this.error = 'No se pudieron cargar los planes.',
+				next: (planes) => (this.planes = planes),
+				error: () => (this.error = 'No se pudieron cargar los planes.'),
 			});
 		}
 	}
 
-	cerrarConEscape(): void {
+	/**
+	 * Crea el objeto de dominio a partir de lo escrito en el formulario.
+	 * El tipo de la variable es Usuario aunque el objeto sea un Socio:
+	 * así el resto del componente funciona igual para los dos casos.
+	 */
+	private crearUsuario(): Usuario {
+		return this.esRegistroSocio() ? new Socio(this.datos) : new Usuario(this.datos);
+	}
+
+	/**
+	 * Devuelve el error de un campo, solo después de intentar enviar el formulario
+	 * (así no se muestran errores mientras el usuario todavía está escribiendo).
+	 * La validación la hace el propio objeto con validar() (Usuario o Socio).
+	 */
+	protected errorDe(campo: CampoSocio): string | undefined {
+		return this.enviado ? this.crearUsuario().validar()[campo] : undefined;
+	}
+
+	protected cerrarFormulario(): void {
 		this.cerrar.emit();
 	}
 
+	/** Cierra el formulario al pulsar la tecla Escape. */
 	@HostListener('document:keydown.escape')
 	onEscape(): void {
-		this.cerrarConEscape();
+		this.cerrarFormulario();
 	}
 
+	/** Cierra el formulario al hacer clic en el fondo oscuro (fuera del panel). */
 	onBackdropClick(event: MouseEvent): void {
 		if (event.target === event.currentTarget) {
-			this.cerrarConEscape();
+			this.cerrarFormulario();
 		}
 	}
 
+	/** Crea el Usuario o Socio, lo valida y, si es correcto, lo envía a la API. */
 	protected onSubmit(): void {
+		this.enviado = true;
 		this.error = '';
 		this.exito = '';
-		if (this.datos.password !== this.datos.verifyPassword) {
-			this.error = 'Las contraseñas no coinciden.';
+
+		const nuevoUsuario = this.crearUsuario();
+
+		// Si hay algún campo incorrecto no se hace la petición
+		if (!nuevoUsuario.esValido()) {
+			this.error = 'Revisa los campos marcados en rojo.';
 			return;
 		}
 
 		this.cargando = true;
-		const request: RegisterUsuarioRequest = {
-			nombre: this.datos.nombre.trim(),
-			apellidos: this.datos.apellidos.trim(),
-			username: this.datos.username.trim(),
-			password: this.datos.password,
-			verifyPassword: this.datos.verifyPassword,
-		};
-		const registro = this.esRegistroSocio
-			? this.usuarioService.registerSocio({
-				...request,
-				dni: this.datos.dni.trim(),
-				email: this.datos.email.trim(),
-				telefono: this.datos.telefono.trim(),
-				matricula: this.datos.matricula.trim() || null,
-				planId: this.datos.planId,
-			} satisfies RegisterSocioRequest)
-			: this.usuarioService.registerUsuario(request);
 
-		registro.subscribe({
+		// El servicio no necesita saber si es un Usuario o un Socio (polimorfismo)
+		this.usuarioService.registrar(nuevoUsuario).subscribe({
 			next: () => {
 				this.cargando = false;
-				this.exito = this.esRegistroSocio
-					? 'Socio registrado correctamente.'
-					: 'Usuario de recepción creado correctamente.';
+				this.enviado = false;
+				this.exito = nuevoUsuario.mensajeRegistro();
 				this.registrado.emit();
-				this.datos.nombre = '';
-				this.datos.apellidos = '';
-				this.datos.username = '';
-				this.datos.password = '';
-				this.datos.verifyPassword = '';
-				if (this.esRegistroSocio) {
-					this.datos.dni = '';
-					this.datos.email = '';
-					this.datos.telefono = '';
-					this.datos.matricula = '';
-					this.datos.planId = '';
-				}
+				this.vaciarFormulario();
 			},
 			error: (response: HttpErrorResponse) => {
 				this.cargando = false;
@@ -117,6 +126,30 @@ export class RegistroPage implements OnInit {
 		});
 	}
 
+	private datosVacios(): DatosSocio {
+		return {
+			nombre: '',
+			apellidos: '',
+			username: '',
+			password: '',
+			verifyPassword: '',
+			dni: '',
+			email: '',
+			telefono: '',
+			matricula: '',
+			planId: '',
+		};
+	}
+
+	/** Deja todos los campos del formulario vacíos. */
+	private vaciarFormulario(): void {
+		Object.assign(this.datos, this.datosVacios());
+	}
+
+	/**
+	 * Obtiene el mensaje de error que devuelve el servidor o, si no viene, uno genérico.
+	 * @param response Error HTTP recibido.
+	 */
 	private getErrorMessage(response: HttpErrorResponse): string {
 		const body = response.error as { detail?: string; message?: string; title?: string } | null;
 		if (response.status === 409) {

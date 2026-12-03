@@ -23,7 +23,8 @@ export class PaginaPublicaPage implements OnInit {
   });
 
   // Actividades
-  readonly fechaSeleccionada = signal(this.fechaLocalHoy());
+  /** Día del filtro. Vacío = se muestran las próximas actividades. */
+  readonly fechaSeleccionada = signal('');
   readonly actividades = signal<ActividadResponseDto[]>([]);
 
   constructor(
@@ -48,7 +49,11 @@ export class PaginaPublicaPage implements OnInit {
 
   cargarActividades(): void {
     this.actividades.set([]);
-    this.actividadService.buscarDisponibles(this.fechaSeleccionada()).subscribe({
+    const fecha = this.fechaSeleccionada();
+    const peticion = fecha
+      ? this.actividadService.buscarDisponibles(fecha)
+      : this.actividadService.listarProximas();
+    peticion.subscribe({
       next: actividades => {
         this.actividades.set([...actividades].sort(
           (a, b) => new Date(a.fechaHora).getTime() - new Date(b.fechaHora).getTime()
@@ -62,6 +67,17 @@ export class PaginaPublicaPage implements OnInit {
     if (!fecha) return;
     this.fechaSeleccionada.set(fecha);
     this.cargarActividades();
+  }
+
+  /** Quita el filtro de fecha y vuelve a las próximas actividades. */
+  quitarFiltroFecha(): void {
+    this.fechaSeleccionada.set('');
+    this.cargarActividades();
+  }
+
+  /** Día (dd/MM) de la actividad, para el listado de próximas. */
+  dia(fechaHora: string): string {
+    return new Date(fechaHora).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' });
   }
 
   porcentajeAforo(actividad: ActividadResponseDto): number {
@@ -78,11 +94,5 @@ export class PaginaPublicaPage implements OnInit {
       hour: '2-digit',
       minute: '2-digit',
     });
-  }
-
-  private fechaLocalHoy(): string {
-    const hoy = new Date();
-    const zonaHoraria = hoy.getTimezoneOffset() * 60000;
-    return new Date(hoy.getTime() - zonaHoraria).toISOString().slice(0, 10);
   }
 }
