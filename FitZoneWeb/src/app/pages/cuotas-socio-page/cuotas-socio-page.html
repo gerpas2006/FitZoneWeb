@@ -11,13 +11,13 @@
 
     <div class="kpi-grid">
       <!-- Componente reutilizable KpiCard (input: valor, etiqueta y color) -->
-      <app-kpi-card [valor]="cuotas().length" etiqueta="TOTAL" />
+      <app-kpi-card [valor]="totalCuotas()" etiqueta="TOTAL" />
       <app-kpi-card [valor]="pagadas()" etiqueta="PAGADAS" color="verde" />
       <app-kpi-card [valor]="pendientes()" etiqueta="PENDIENTES" />
     </div>
 
     <div class="filter-row">
-      <span class="filter-label">Filtrar cuotas</span>
+      <span class="filter-label">Filtrar esta página</span>
       <div class="status-filter" role="group" aria-label="Filtrar cuotas por estado">
         <button type="button" class="filter-option" [class.active]="filtroEstado() === 'todas'"
           [attr.aria-pressed]="filtroEstado() === 'todas'" (click)="filtroEstado.set('todas')">
@@ -67,7 +67,7 @@
           </article>
         } @empty {
           <p class="list-message">
-            @if (cuotas().length === 0) {
+            @if (totalCuotas() === 0) {
               Todavía no tienes cuotas registradas.
             } @else {
               No hay cuotas con estado {{ filtroEstado() }}.
@@ -76,6 +76,13 @@
         }
       }
     </div>
+
+    <!-- Paginación (componente reutilizable) -->
+    <app-paginador
+      [pagina]="pagina()"
+      [totalPaginas]="totalPaginas()"
+      [deshabilitado]="cargando()"
+      (cambiarPagina)="cargarCuotas($event)" />
   </main>
   </div>
 </div>

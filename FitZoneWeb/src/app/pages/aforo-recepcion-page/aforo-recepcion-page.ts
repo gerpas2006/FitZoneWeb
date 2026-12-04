@@ -4,16 +4,22 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { interval } from 'rxjs';
 import { SocioDentroGymDto } from '../../dto/socioDentroGym.dto';
 import { AdminHeader } from '../../layouts/admin-header/admin-header';
+import { UsuarioService } from '../../service/usuario.service';
+import { MenuAdmin } from '../../layouts/menu-admin/menu-admin';
 import { MenuRecepcion } from '../../layouts/menu-recepcion/menu-recepcion';
 import { AccesoService } from '../../service/acceso.service';
+import { Paginador } from '../../components/paginador/paginador';
 
 @Component({
-  imports: [MenuRecepcion, AdminHeader, DecimalPipe],
+  imports: [MenuAdmin, MenuRecepcion, AdminHeader, DecimalPipe, Paginador],
   selector: 'app-aforo-recepcion-page',
   styleUrl: './aforo-recepcion-page.css',
   templateUrl: './aforo-recepcion-page.html',
 })
 export class AforoRecepcionPage implements OnInit {
+  /** El menú lateral cambia según el rol (la página la usan ADMIN y RECEPCION). */
+  protected readonly esAdmin = inject(UsuarioService).tieneRol('ADMIN');
+
   private readonly accesoService = inject(AccesoService);
   private readonly platformId = inject(PLATFORM_ID);
   /**
@@ -22,8 +28,13 @@ export class AforoRecepcionPage implements OnInit {
    */
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly aforoMaximo = 150;
+  /** Personas dentro y aforo máximo, tal y como los calcula la API (RN-07). */
+  readonly personasDentro = signal(0);
+  readonly aforoMaximo = signal(150);
   readonly sociosDentro = signal<SocioDentroGymDto[]>([]);
+  // Paginación de la lista de socios dentro (la hace el servidor)
+  readonly pagina = signal(0);
+  readonly totalPaginas = signal(0);
   readonly cargando = signal(false);
   readonly error = signal('');
 
@@ -36,17 +47,31 @@ export class AforoRecepcionPage implements OnInit {
       // takeUntilDestroyed para el intervalo al salir de la página.
       interval(30_000)
         .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe(() => this.cargarSociosDentro());
+        // Al refrescar se mantiene la página que se está viendo
+        .subscribe(() => this.cargarSociosDentro(this.pagina()));
     }
   }
 
-  cargarSociosDentro(): void {
+  /**
+   * Carga el aforo y una página de los socios que están dentro.
+   * @param pagina Número de página (empieza en 0).
+   */
+  cargarSociosDentro(pagina = 0): void {
     this.cargando.set(true);
     this.error.set('');
 
-    this.accesoService.getSociosDentro().subscribe({
-      next: (socios) => {
-        this.sociosDentro.set(socios);
+    this.accesoService.contarAforo().subscribe({
+      next: (aforo) => {
+        this.personasDentro.set(aforo.personasDentro);
+        this.aforoMaximo.set(aforo.aforoMaximo);
+      },
+    });
+
+    this.accesoService.getSociosDentro(pagina).subscribe({
+      next: (resp) => {
+        this.sociosDentro.set(resp.content);
+        this.pagina.set(resp.number);
+        this.totalPaginas.set(resp.totalPages);
         this.cargando.set(false);
       },
       error: () => {
@@ -57,6 +82,6 @@ export class AforoRecepcionPage implements OnInit {
   }
 
   porcentajeAforo(): number {
-    return Math.min((this.sociosDentro().length / this.aforoMaximo) * 100, 100);
+    return Math.min((this.personasDentro() / this.aforoMaximo()) * 100, 100);
   }
 }

@@ -40,7 +40,7 @@
         <!-- Campos que solo aparecen al registrar un socio -->
         @if (esRegistroSocio()) {
           <div>
-            <label class="form-label" for="reg-dni">DNI / NIE</label>
+            <label class="form-label" for="reg-dni">DNI</label>
             <input id="reg-dni" class="form-control" name="dni" [(ngModel)]="datos.dni"
               [class.is-invalid]="errorDe('dni')" placeholder="12345678Z" autocomplete="off" />
             <div class="invalid-feedback">{{ errorDe('dni') }}</div>

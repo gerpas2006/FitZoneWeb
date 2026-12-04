@@ -6,9 +6,10 @@ import { MenuSocio } from '../../layouts/menu-socio/menu-socio';
 import { CuotaService } from '../../service/cuota.service';
 import { KpiCard } from '../../components/kpi-card/kpi-card';
 import { EstadoCarga } from '../../components/estado-carga/estado-carga';
+import { Paginador } from '../../components/paginador/paginador';
 
 @Component({
-  imports: [CommonModule, MenuSocio, AdminHeader, KpiCard, EstadoCarga],
+  imports: [CommonModule, MenuSocio, AdminHeader, KpiCard, EstadoCarga, Paginador],
   selector: 'app-cuotas-socio-page',
   styleUrl: './cuotas-socio-page.css',
   templateUrl: './cuotas-socio-page.html',
@@ -18,6 +19,14 @@ export class CuotasSocioPage implements OnInit {
   readonly cuotas = signal<CuotaResponseDto[]>([]);
   readonly cargando = signal(false);
   readonly error = signal(false);
+
+  // --- Paginación (la hace el servidor) ---
+  readonly pagina = signal(0);
+  readonly totalPaginas = signal(0);
+  /** Total de cuotas del socio (de todas las páginas). */
+  readonly totalCuotas = signal(0);
+
+  // Pagadas y pendientes se cuentan sobre la página que se está viendo
   readonly pagadas = computed(() =>
     this.cuotas().filter(cuota => cuota.estadoCuota.toLowerCase() === 'pagada').length
   );
@@ -36,12 +45,19 @@ export class CuotasSocioPage implements OnInit {
     this.cargarCuotas();
   }
 
-  cargarCuotas(): void {
+  /**
+   * Pide a la API una página de cuotas del socio (las más recientes primero).
+   * @param pagina Número de página (empieza en 0).
+   */
+  cargarCuotas(pagina = 0): void {
     this.cargando.set(true);
     this.error.set(false);
-    this.cuotaService.listarMisCuotas().subscribe({
-      next: cuotas => {
-        this.cuotas.set(cuotas);
+    this.cuotaService.listarMisCuotas(pagina).subscribe({
+      next: resp => {
+        this.cuotas.set(resp.content);
+        this.pagina.set(resp.number);
+        this.totalPaginas.set(resp.totalPages);
+        this.totalCuotas.set(resp.totalElements);
         this.cargando.set(false);
       },
       error: () => {

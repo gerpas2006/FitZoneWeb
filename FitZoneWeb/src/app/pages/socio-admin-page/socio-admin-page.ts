@@ -1,6 +1,8 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
+import { MenuRecepcion } from '../../layouts/menu-recepcion/menu-recepcion';
+import { UsuarioService } from '../../service/usuario.service';
 import { MenuAdmin } from '../../layouts/menu-admin/menu-admin';
 import { AdminHeader } from '../../layouts/admin-header/admin-header';
 import { SocioService } from '../../service/socio.service';
@@ -16,18 +18,24 @@ import { Paginador } from '../../components/paginador/paginador';
 import { formatearFecha } from '../../utils/formatear-fecha';
 
 /**
- * Página de administración de socios (solo rol ADMIN).
+ * Página de socios para ADMIN y RECEPCION.
+ *
+ * Recepción puede dar de alta, consultar la ficha con el historial de cuotas y editar socios.
+ * Solo el administrador puede crear usuarios internos y activar/desactivar socios.
  *
  * Permite listar y filtrar socios, ver su ficha con el historial de cuotas paginado,
  * editarlos, activarlos/desactivarlos y dar de alta socios y usuarios de recepción.
  */
 @Component({
-  imports: [MenuAdmin, AdminHeader, FormsModule, RegistroPage, SocioEditarForm, Paginador],
+  imports: [MenuRecepcion, MenuAdmin, AdminHeader, FormsModule, RegistroPage, SocioEditarForm, Paginador],
   selector: 'app-socio-admin-page',
   styleUrl: './socio-admin-page.css',
   templateUrl: './socio-admin-page.html',
 })
 export class SocioAdminPage implements OnInit {
+  /** El menú lateral cambia según el rol (la página la usan ADMIN y RECEPCION). */
+  protected readonly esAdmin = inject(UsuarioService).tieneRol('ADMIN');
+
   /** Se expone la función para poder usarla en la plantilla. */
   readonly formatearFecha = formatearFecha;
 

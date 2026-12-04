@@ -7,13 +7,19 @@ import { MenuSocio } from '../../layouts/menu-socio/menu-socio';
 import { ActividadService } from '../../service/actividad.service';
 import { MonitorService } from '../../service/monitor.service';
 
+import { Paginador } from '../../components/paginador/paginador';
+
 @Component({
-  imports: [CommonModule, MenuSocio, AdminHeader],
+  imports: [CommonModule, MenuSocio, AdminHeader, Paginador],
   selector: 'app-actividades-socio-page',
   styleUrl: './actividades-socio-page.css',
   templateUrl: './actividades-socio-page.html',
 })
 export class ActividadesSocioPage implements OnInit {
+
+  // --- Paginación (la hace el servidor) ---
+  readonly pagina = signal(0);
+  readonly totalPaginas = signal(0);
   /** Día del filtro. Vacío = se muestran las próximas actividades. */
   readonly fechaSeleccionada = signal('');
   /** Fecha de hoy (yyyy-MM-dd), para no dejar elegir días pasados en el calendario. */
@@ -52,18 +58,24 @@ export class ActividadesSocioPage implements OnInit {
     return actividad.monitorId ? this.monitores().get(actividad.monitorId) ?? null : null;
   }
 
-  cargarActividades(mostrarCarga = true): void {
+  /**
+   * Carga una página de las próximas actividades, o de las del día elegido.
+   * @param pagina Número de página (empieza en 0).
+   * @param mostrarCarga false para refrescar sin enseñar el spinner (tras reservar).
+   */
+  cargarActividades(pagina = 0, mostrarCarga = true): void {
     this.cargando.set(mostrarCarga);
     this.errorCarga.set(false);
     const fecha = this.fechaSeleccionada();
     const peticion = fecha
-      ? this.actividadService.buscarDisponibles(fecha)
-      : this.actividadService.listarProximas();
+      ? this.actividadService.buscarDisponibles(fecha, pagina)
+      : this.actividadService.listarProximas(pagina);
     peticion.subscribe({
-      next: actividades => {
-        this.actividades.set([...actividades].sort(
-          (a, b) => new Date(a.fechaHora).getTime() - new Date(b.fechaHora).getTime()
-        ));
+      next: resp => {
+        // La API ya las devuelve ordenadas por fecha
+        this.actividades.set(resp.content);
+        this.pagina.set(resp.number);
+        this.totalPaginas.set(resp.totalPages);
         this.cargando.set(false);
       },
       error: error => {
@@ -108,7 +120,8 @@ export class ActividadesSocioPage implements OnInit {
         this.actualizarSet(this.reservadas, actividad.id, true);
         this.actualizarSet(this.reservando, actividad.id, false);
         this.mensajeReserva.set(`Plaza reservada para ${actividad.nombre}.`);
-        this.cargarActividades(false);
+        // Se refresca la misma página para ver las plazas actualizadas
+        this.cargarActividades(this.pagina(), false);
       },
       error: error => {
         this.actualizarSet(this.reservando, actividad.id, false);

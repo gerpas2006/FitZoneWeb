@@ -5,6 +5,7 @@ import { ActividadResponseDto } from '../dto/actividadResponse.dto';
 import { ReservaResponseDto } from '../dto/reservaResponse.dto';
 import { CrearActividadRequestDto } from '../dto/crearActividadRequest.dto';
 import { environment } from '../../environments/environment';
+import { PageResponseDto } from '../dto/pageResponse.dto';
 
 /**
  * Servicio de actividades dirigidas y reservas del socio.
@@ -20,17 +21,18 @@ export class ActividadService {
 	 * Próximas actividades (de ahora en adelante), ordenadas por fecha. Endpoint público.
 	 * Es el listado por defecto de la página pública y del resto de pantallas.
 	 */
-	listarProximas(): Observable<ActividadResponseDto[]> {
-		return this.http.get<ActividadResponseDto[]>(`${this.URL_ACTIVIDAD}/proximas`);
+	listarProximas(page = 0, size = 10): Observable<PageResponseDto<ActividadResponseDto>> {
+		const params = new HttpParams().set('page', page).set('size', size);
+		return this.http.get<PageResponseDto<ActividadResponseDto>>(`${this.URL_ACTIVIDAD}/proximas`, { params });
 	}
 
 	/**
 	 * Filtro: actividades de un día concreto. La fecha se envía como parámetro de la URL (?fecha=yyyy-MM-dd).
 	 * @param fecha Día a consultar en formato yyyy-MM-dd.
 	 */
-	buscarDisponibles(fecha: string): Observable<ActividadResponseDto[]> {
-		const params = new HttpParams().set('fecha', fecha);
-		return this.http.get<ActividadResponseDto[]>(`${this.URL_ACTIVIDAD}/disponibles`, { params });
+	buscarDisponibles(fecha: string, page = 0, size = 10): Observable<PageResponseDto<ActividadResponseDto>> {
+		const params = new HttpParams().set('fecha', fecha).set('page', page).set('size', size);
+		return this.http.get<PageResponseDto<ActividadResponseDto>>(`${this.URL_ACTIVIDAD}/disponibles`, { params });
 	}
 
 	/**
@@ -42,8 +44,9 @@ export class ActividadService {
 	}
 
 	/** Reservas del socio que ha iniciado sesión (la API lo identifica por el token). */
-	listarMisReservas(): Observable<ReservaResponseDto[]> {
-		return this.http.get<ReservaResponseDto[]>(`${this.URL_RESERVA}/mis-reservas`);
+	listarMisReservas(page = 0, size = 10): Observable<PageResponseDto<ReservaResponseDto>> {
+		const params = new HttpParams().set('page', page).set('size', size);
+		return this.http.get<PageResponseDto<ReservaResponseDto>>(`${this.URL_RESERVA}/mis-reservas`, { params });
 	}
 
 	/**

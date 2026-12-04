@@ -5,9 +5,10 @@ import { AdminHeader } from '../../layouts/admin-header/admin-header';
 import { MenuSocio } from '../../layouts/menu-socio/menu-socio';
 import { ActividadService } from '../../service/actividad.service';
 import { EstadoCarga } from '../../components/estado-carga/estado-carga';
+import { Paginador } from '../../components/paginador/paginador';
 
 @Component({
-  imports: [MenuSocio, AdminHeader, EstadoCarga],
+  imports: [MenuSocio, AdminHeader, EstadoCarga, Paginador],
   selector: 'app-reservas-socio-page',
   styleUrl: './reservas-socio-page.css',
   templateUrl: './reservas-socio-page.html',
@@ -21,9 +22,15 @@ export class ReservasSocioPage implements OnInit {
   /** Mensajes de resultado de la cancelación. */
   readonly mensajeExito = signal('');
   readonly mensajeError = signal('');
+  // --- Paginación (la hace el servidor) ---
+  readonly pagina = signal(0);
+  readonly totalPaginas = signal(0);
+
+  // La API las devuelve de la más reciente a la más antigua, así que las futuras
+  // (como mucho 3) están en la primera página. Se muestran en orden cronológico.
   readonly proximas = computed(() => this.reservas().filter(reserva =>
     new Date(reserva.fechaActividad).getTime() >= Date.now()
-  ));
+  ).reverse());
   readonly historial = computed(() => this.reservas().filter(reserva =>
     new Date(reserva.fechaActividad).getTime() < Date.now()
   ));
@@ -34,12 +41,18 @@ export class ReservasSocioPage implements OnInit {
     this.cargarReservas();
   }
 
-  cargarReservas(): void {
+  /**
+   * Pide a la API una página de reservas del socio.
+   * @param pagina Número de página (empieza en 0).
+   */
+  cargarReservas(pagina = 0): void {
     this.cargando.set(true);
     this.errorCarga.set(false);
-    this.actividadService.listarMisReservas().subscribe({
-      next: reservas => {
-        this.reservas.set(reservas);
+    this.actividadService.listarMisReservas(pagina).subscribe({
+      next: resp => {
+        this.reservas.set(resp.content);
+        this.pagina.set(resp.number);
+        this.totalPaginas.set(resp.totalPages);
         this.cargando.set(false);
       },
       error: () => {

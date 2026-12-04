@@ -65,6 +65,12 @@
                 </p>
               }
             </div>
+            <!-- Paginación (componente reutilizable) -->
+            <app-paginador
+              [pagina]="pagina()"
+              [totalPaginas]="totalPaginas()"
+              [deshabilitado]="cargando()"
+              (cambiarPagina)="cargarActividades($event)" />
           }
         </div>
       </div>

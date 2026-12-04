@@ -6,9 +6,10 @@ import { CuotaResponseDto } from '../../dto/cuotaResponse.dto';
 import { CuotaService } from '../../service/cuota.service';
 import { GenerarCuotasResponse } from '../../dto/generarCuotasResponse.dto';
 import { KpiCard } from '../../components/kpi-card/kpi-card';
+import { Paginador } from '../../components/paginador/paginador';
 
 @Component({
-  imports: [CommonModule, MenuAdmin, AdminHeader, KpiCard],
+  imports: [CommonModule, MenuAdmin, AdminHeader, KpiCard, Paginador],
   selector: 'app-cuotas-admin-page',
   styleUrl: './cuotas-admin-page.css',
   templateUrl: './cuotas-admin-page.html',
@@ -33,6 +34,11 @@ export class CuotasAdminPage implements OnInit {
   readonly error = signal(false);
   readonly errorGeneracion = signal('');
   readonly mensajeGeneracion = signal<GenerarCuotasResponse | null>(null);
+
+  // --- Paginación (la hace el servidor; las más recientes primero) ---
+  // El mes, el año y los KPI se aplican sobre la página que se está viendo.
+  readonly pagina = signal(0);
+  readonly totalPaginas = signal(0);
 // Signals de pago
   readonly pagandoId = signal<string | null>(null);
   readonly errorPago = signal('');
@@ -79,42 +85,38 @@ export class CuotasAdminPage implements OnInit {
     return diferencia >= 0 && diferencia <= 1;
   }
 
-  cargarCuotas(): void {
+  /**
+   * Pide a la API una página: de todas las cuotas o, si hay búsqueda, de las de ese socio.
+   * @param pagina Número de página (empieza en 0).
+   */
+  cargarCuotas(pagina = 0): void {
+    const termino = this.busqueda();
+    const peticion = termino
+      ? this.cuotaService.buscarCuotaSocio(termino, pagina)
+      : this.cuotaService.listarTodasLasCuotas(pagina);
+
     this.cargando.set(true);
     this.error.set(false);
-    this.cuotaService.listarTodasLasCuotas().subscribe({
-      next: cuotas => {
-        this.cuotas.set(cuotas);
+    peticion.subscribe({
+      next: resp => {
+        this.cuotas.set(resp.content);
+        this.pagina.set(resp.number);
+        this.totalPaginas.set(resp.totalPages);
         this.cargando.set(false);
       },
       error: () => {
+        this.cuotas.set([]);
+        this.totalPaginas.set(0);
         this.error.set(true);
         this.cargando.set(false);
       },
     });
   }
 
+  /** Busca por nombre de socio (vacío = todas) y vuelve a la primera página. */
   buscarCuota(nombre: string): void {
-    const termino = nombre.trim().normalize('NFC');
-    this.busqueda.set(termino);
-
-    if (!termino) {
-      this.cargarCuotas();
-      return;
-    }
-
-    this.cargando.set(true);
-    this.cuotaService.buscarCuotaSocio(termino).subscribe({
-      next: cuotas => {
-        this.cuotas.set(cuotas);
-        this.cargando.set(false);
-      },
-      error: response => {
-        this.cuotas.set(response.status === 404 ? [] : this.cuotas());
-        this.error.set(response.status !== 404);
-        this.cargando.set(false);
-      },
-    });
+    this.busqueda.set(nombre.trim().normalize('NFC'));
+    this.cargarCuotas(0);
   }
 
   generarCuotas(): void {

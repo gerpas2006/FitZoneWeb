@@ -1,10 +1,11 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { UsuarioLoginDto } from '../dto/usuarioLogin.dto';
 import { LoginInterface } from '../interface/login.interface';
 import type { Usuario } from '../models/usuario';
 import { environment } from '../../environments/environment';
+import { PageResponseDto } from '../dto/pageResponse.dto';
 
 /** Datos que se envían para registrar un usuario de recepción. */
 export interface RegisterUsuarioRequest {
@@ -93,9 +94,10 @@ export class UsuarioService {
 		);
 	}
 
-	/** Lista todos los usuarios de la aplicación (solo ADMIN). */
-	listarUsuarios(): Observable<UsuarioResponse[]> {
-		return this.http.get<UsuarioResponse[]>(`${environment.apiUrl}/usuario/listar`);
+	/** Lista paginada de los usuarios de la aplicación (solo ADMIN). */
+	listarUsuarios(page = 0, size = 10): Observable<PageResponseDto<UsuarioResponse>> {
+		const params = new HttpParams().set('page', page).set('size', size);
+		return this.http.get<PageResponseDto<UsuarioResponse>>(`${environment.apiUrl}/usuario/listar`, { params });
 	}
 
 	/** Devuelve el token JWT guardado o null si no hay sesión. */
@@ -129,6 +131,16 @@ export class UsuarioService {
 		} catch {
 			return [];
 		}
+	}
+
+	/**
+	 * true si el usuario tiene el rol indicado.
+	 * Los roles pueden venir como "ROLE_ADMIN" o "ADMIN", así que se quita el prefijo.
+	 */
+	tieneRol(rol: string): boolean {
+		return this.getRoles()
+			.map((r) => r.replace(/^ROLE_/, '').toUpperCase())
+			.includes(rol.toUpperCase());
 	}
 
 	/** true si hay un token guardado. */

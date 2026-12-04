@@ -1,10 +1,11 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { CuotaResponseDto } from '../dto/cuotaResponse.dto';
 import { GenerarCuotasResponse } from '../dto/generarCuotasResponse.dto';
 import { IngresosPorMesPlanDto } from '../dto/ingresosPorMesPlan.dto';
 import { environment } from '../../environments/environment';
+import { PageResponseDto } from '../dto/pageResponse.dto';
 
 /**
  * Servicio de cuotas mensuales: generación, cobro, consulta e informes.
@@ -30,23 +31,31 @@ export class CuotaService {
 		);
 	}
 
-	/** Todas las cuotas de todos los socios. */
-	listarTodasLasCuotas(): Observable<CuotaResponseDto[]> {
-		return this.http.get<CuotaResponseDto[]>(`${this.URL_BASE}/todas-las-cuotas`);
+	/**
+	 * Todas las cuotas de todos los socios, paginadas (las más recientes primero).
+	 * @param page Página (empieza en 0).
+	 * @param size Elementos por página.
+	 */
+	listarTodasLasCuotas(page = 0, size = 10): Observable<PageResponseDto<CuotaResponseDto>> {
+		const params = new HttpParams().set('page', page).set('size', size);
+		return this.http.get<PageResponseDto<CuotaResponseDto>>(`${this.URL_BASE}/todas-las-cuotas`, { params });
 	}
 
-	/** Cuotas del socio que ha iniciado sesión. */
-	listarMisCuotas(): Observable<CuotaResponseDto[]> {
-		return this.http.get<CuotaResponseDto[]>(`${this.URL_BASE}/mis-cuotas`);
+	/** Cuotas del socio que ha iniciado sesión, paginadas. */
+	listarMisCuotas(page = 0, size = 10): Observable<PageResponseDto<CuotaResponseDto>> {
+		const params = new HttpParams().set('page', page).set('size', size);
+		return this.http.get<PageResponseDto<CuotaResponseDto>>(`${this.URL_BASE}/mis-cuotas`, { params });
 	}
 
 	/**
-	 * Busca las cuotas de un socio por su nombre.
+	 * Busca las cuotas de un socio por su nombre, paginadas.
 	 * @param nombre Texto a buscar.
 	 */
-	buscarCuotaSocio(nombre: string): Observable<CuotaResponseDto[]> {
-		return this.http.get<CuotaResponseDto[]>(
-			`${this.URL_BASE}/buscar/${encodeURIComponent(nombre)}`
+	buscarCuotaSocio(nombre: string, page = 0, size = 10): Observable<PageResponseDto<CuotaResponseDto>> {
+		const params = new HttpParams().set('page', page).set('size', size);
+		return this.http.get<PageResponseDto<CuotaResponseDto>>(
+			`${this.URL_BASE}/buscar/${encodeURIComponent(nombre)}`,
+			{ params },
 		);
 	}
 

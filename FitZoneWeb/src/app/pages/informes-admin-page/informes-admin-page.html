@@ -5,26 +5,19 @@
     <app-admin-header></app-admin-header>
 
     <main class="main-content">
-      <!-- Encabezado con selectores -->
+      <!-- Encabezado con el selector de año -->
       <div class="page-header">
-        <div class="header-titles">
+        <div>
           <h1 class="page-title"><span class="accent-bar">|</span> INFORMES DE INGRESOS</h1>
           <span class="subtitle">Cuotas pagadas por mes y plan</span>
         </div>
 
-        <div class="year-selector">
-          <label for="planSelect">Plan:</label>
-          <select id="planSelect" class="year-input"
-            (change)="cambiarPlan($any($event.target).value)">
-            <option value="" [selected]="planSeleccionado() === ''">Todos los planes</option>
-            @for (plan of planes(); track plan) {
-              <option [value]="plan" [selected]="plan === planSeleccionado()">{{ plan }}</option>
-            }
-          </select>
-
-          <label for="anoSelect">Año:</label>
-          <input type="number" id="anoSelect" class="year-input"
-            [value]="anio()" (change)="cambiarAnio($any($event.target).value)" />
+        <div class="year-selector" role="group" aria-label="Año del informe">
+          <button type="button" class="year-arrow" (click)="moverAnio(-1)" [disabled]="cargando()"
+            aria-label="Año anterior">‹</button>
+          <span class="year-value">{{ anio() }}</span>
+          <button type="button" class="year-arrow" (click)="moverAnio(1)" [disabled]="cargando()"
+            aria-label="Año siguiente">›</button>
         </div>
       </div>
 
@@ -32,57 +25,91 @@
         <p class="report-message">Cargando informe...</p>
       } @else if (error()) {
         <p class="report-message">No se ha podido cargar el informe.</p>
+      } @else if (ingresos().length === 0) {
+        <p class="report-message">No hay cuotas pagadas en {{ anio() }}.</p>
       } @else {
 
-        <!-- Tarjetas de resumen -->
+        <!-- Resumen (componente reutilizable KpiCard) -->
         <div class="kpi-grid">
-          <!-- Componente reutilizable KpiCard: el texto se calcula aquí y se pasa por input() -->
-          <app-kpi-card
-            [valor]="(total() | number:'1.2-2') + '€'"
-            [etiqueta]="'TOTAL ' + anio() + ' · ' + (planSeleccionado() ? (planSeleccionado() | uppercase) : 'TODOS LOS PLANES')"
-            color="acento" />
-          <app-kpi-card
-            [valor]="mejorMes()?.nombre ?? '—'"
-            [etiqueta]="mejorMes() ? 'MEJOR MES · ' + (mejorMes()!.total | number:'1.2-2') + '€' : 'MEJOR MES'"
-            color="gris" />
-          <app-kpi-card
-            [valor]="planTop() ? (planTop()!.total | number:'1.2-2') + '€' : '—'"
-            [etiqueta]="planTop() ? 'PLAN QUE MÁS GANA · ' + (planTop()!.plan | uppercase) : 'PLAN QUE MÁS GANA'"
-            color="gris" />
+          <app-kpi-card [valor]="(total() | number:'1.0-0') + ' €'" etiqueta="TOTAL DEL AÑO" color="acento" />
+          <app-kpi-card [valor]="(mediaMensual() | number:'1.0-0') + ' €'" etiqueta="MEDIA MENSUAL" />
+          <app-kpi-card [valor]="mejorMes()?.nombre ?? '—'" etiqueta="MEJOR MES" />
+          <app-kpi-card [valor]="planes()[0]?.plan ?? '—'" etiqueta="PLAN QUE MÁS INGRESA" />
         </div>
 
-        <!-- Tabla por mes -->
-        <div class="table-card">
+        <div class="charts-grid">
+          <!-- Reparto por plan: al pulsar uno se filtra el gráfico de meses -->
+          <section class="chart-card" aria-labelledby="titulo-planes">
+            <div class="chart-header">
+              <h2 id="titulo-planes" class="chart-title">Por plan</h2>
+              <span class="chart-hint">Pulsa uno para filtrar</span>
+            </div>
+
+            <ul class="plan-list">
+              @for (p of planes(); track p.plan) {
+                <li>
+                  <button type="button" class="plan-row"
+                    [class.is-selected]="p.plan === planSeleccionado()"
+                    [class.is-dimmed]="planSeleccionado() && p.plan !== planSeleccionado()"
+                    [attr.aria-pressed]="p.plan === planSeleccionado()"
+                    (click)="elegirPlan(p.plan)">
+                    <span class="plan-name">{{ p.plan }}</span>
+                    <span class="plan-total">{{ p.total | number:'1.0-0' }} €</span>
+                    <span class="plan-track"><span class="plan-bar" [style.width.%]="p.porcentaje"></span></span>
+                  </button>
+                </li>
+              }
+            </ul>
+          </section>
+
+          <!-- Gráfico de barras por mes -->
+          <section class="chart-card" aria-labelledby="titulo-meses">
+            <div class="chart-header">
+              <h2 id="titulo-meses" class="chart-title">Ingresos por mes</h2>
+              @if (planSeleccionado()) {
+                <button type="button" class="chip" (click)="elegirPlan(planSeleccionado())">
+                  {{ planSeleccionado() }} <span aria-hidden="true">✕</span>
+                </button>
+              }
+            </div>
+
+            <div class="bars">
+              @for (mes of meses(); track mes.nombre) {
+                <div class="bar-column" tabindex="0"
+                  [attr.aria-label]="mes.nombre + ': ' + (mes.total | number:'1.2-2') + ' €'">
+                  <div class="bar-area">
+                    <!-- Solo se escribe la cifra del mejor mes; el resto se ve al pasar el ratón -->
+                    @if (mes.esMejor) {
+                      <span class="bar-label">{{ mes.total | number:'1.0-0' }} €</span>
+                    }
+                    <div class="bar" [style.height.%]="mes.porcentaje"></div>
+                    <span class="tooltip">{{ mes.nombre }}<strong>{{ mes.total | number:'1.2-2' }} €</strong></span>
+                  </div>
+                  <span class="bar-month" [class.is-best]="mes.esMejor">{{ mes.corto }}</span>
+                </div>
+              }
+            </div>
+          </section>
+        </div>
+
+        <!-- Los números exactos, en una tabla que se despliega -->
+        <details class="table-card">
+          <summary>Ver el detalle por mes</summary>
           <table class="data-table">
             <thead>
-              <tr>
-                <th>MES</th>
-                <th>INGRESOS</th>
-                <th></th>
-              </tr>
+              <tr><th>MES</th><th class="num">INGRESOS</th></tr>
             </thead>
             <tbody>
-              @for (fila of filas(); track fila.nombre) {
+              @for (mes of meses(); track mes.nombre) {
                 <tr>
-                  <td class="font-bold">{{ fila.nombre }}</td>
-                  <td [class.text-accent]="fila.esMejor" [class.font-bold]="fila.esMejor">
-                    {{ fila.total | number:'1.2-2' }}€
-                  </td>
-                  <td>
-                    <div class="barra-fondo">
-                      <div class="barra-valor" [style.width.%]="fila.porcentaje"></div>
-                    </div>
-                  </td>
+                  <td>{{ mes.nombre }}</td>
+                  <td class="num" [class.font-bold]="mes.esMejor">{{ mes.total | number:'1.2-2' }} €</td>
                 </tr>
               }
             </tbody>
           </table>
-        </div>
-
+        </details>
       }
     </main>
-
-    <!-- Botón flotante (?) -->
-    <button class="floating-help-btn" type="button" aria-label="Ayuda">?</button>
   </div>
 </div>

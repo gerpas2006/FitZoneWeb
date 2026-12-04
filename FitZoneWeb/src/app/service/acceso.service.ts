@@ -1,10 +1,11 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { AforoResponseDto } from '../dto/aforoResponse.dto';
 import { AccesoResponseDto } from '../dto/accesoResponse.dto';
 import { SocioDentroGymDto } from '../dto/socioDentroGym.dto';
 import { environment } from '../../environments/environment';
+import { PageResponseDto } from '../dto/pageResponse.dto';
 
 /**
  * Servicio del control de accesos al gimnasio (torno y aforo).
@@ -18,8 +19,9 @@ export class AccesoService {
 	constructor(private http: HttpClient) {}
 
 	/** Socios que están ahora mismo dentro del gimnasio (se usa en la pantalla de aforo). */
-	getSociosDentro(): Observable<SocioDentroGymDto[]> {
-		return this.http.get<SocioDentroGymDto[]>(`${this.URL_BASE}/dentro`);
+	getSociosDentro(page = 0, size = 10): Observable<PageResponseDto<SocioDentroGymDto>> {
+		const params = new HttpParams().set('page', page).set('size', size);
+		return this.http.get<PageResponseDto<SocioDentroGymDto>>(`${this.URL_BASE}/dentro`, { params });
 	}
 
 	/** Número de personas dentro y aforo máximo. */
@@ -43,8 +45,9 @@ export class AccesoService {
 		return this.http.post<AccesoResponseDto>(`${this.URL_BASE}/salida/${encodeURIComponent(dni)}`, null);
 	}
 
-	/** Últimos accesos registrados (entradas y salidas). */
-	getAccesosRecientes(): Observable<AccesoResponseDto[]> {
-		return this.http.get<AccesoResponseDto[]>(`${this.URL_BASE}/reciente`);
+	/** Últimos accesos registrados (entradas y salidas), paginados. */
+	getAccesosRecientes(page = 0, size = 10): Observable<PageResponseDto<AccesoResponseDto>> {
+		const params = new HttpParams().set('page', page).set('size', size);
+		return this.http.get<PageResponseDto<AccesoResponseDto>>(`${this.URL_BASE}/reciente`, { params });
 	}
 }

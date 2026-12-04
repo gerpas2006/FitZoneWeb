@@ -177,6 +177,11 @@
           </p>
         }
       </div>
+      <!-- Paginación (componente reutilizable) -->
+      <app-paginador
+        [pagina]="pagina()"
+        [totalPaginas]="totalPaginas()"
+        (cambiarPagina)="cargarActividades($event)" />
     </div>
   </section>
 

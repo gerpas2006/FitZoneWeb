@@ -368,6 +368,12 @@
   box-shadow: 0 0 0 3px rgba(200, 68, 27, 0.12);
 }
 
+/* Estado sin desplegable (recepción no puede cambiarlo) */
+.estado-fijo {
+  display: inline-block;
+  cursor: default;
+}
+
 .estado-activo {
   background-color: #e2f6e9;
   color: #278848;

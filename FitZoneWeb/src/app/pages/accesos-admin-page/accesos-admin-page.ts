@@ -5,9 +5,10 @@ import { AdminHeader } from '../../layouts/admin-header/admin-header';
 import { AccesoResponseDto } from '../../dto/accesoResponse.dto';
 import { AccesoService } from '../../service/acceso.service';
 import { KpiCard } from '../../components/kpi-card/kpi-card';
+import { Paginador } from '../../components/paginador/paginador';
 
 @Component({
-  imports: [MenuAdmin, AdminHeader, DatePipe, KpiCard],
+  imports: [MenuAdmin, AdminHeader, DatePipe, KpiCard, Paginador],
   selector: 'app-accesos-admin-page',
   styleUrl: './accesos-admin-page.css',
   templateUrl: './accesos-admin-page.html',
@@ -18,14 +19,23 @@ export class AccesosAdminPage implements OnInit {
 
   personasDentro = signal(0);
   aforoMaximo = signal(0);
+  /** Página de accesos que se muestra en la tabla (los más recientes primero). */
   accesos = signal<AccesoResponseDto[]>([]);
   cargando = signal(false);
 
-  // Solo los accesos de hoy, ordenados del más reciente al más antiguo
-  accesosHoy = computed(() =>
-    this.accesos()
-      .filter((acceso) => this.esHoy(this.fechaAcceso(acceso)))
-      .sort((a, b) => this.timestamp(b) - this.timestamp(a))
+  // --- Paginación (la hace el servidor) ---
+  pagina = signal(0);
+  totalPaginas = signal(0);
+
+  /**
+   * Primera página de accesos: los KPI de "hoy" se calculan siempre sobre ella,
+   * para que no cambien al moverse por las páginas de la tabla.
+   */
+  private readonly accesosRecientes = signal<AccesoResponseDto[]>([]);
+
+  // Solo los accesos de hoy dentro de los más recientes
+  private readonly accesosHoy = computed(() =>
+    this.accesosRecientes().filter((acceso) => this.esHoy(this.fechaAcceso(acceso)))
   );
 
   entradasHoy = computed(() =>
@@ -51,11 +61,6 @@ export class AccesosAdminPage implements OnInit {
     return acceso.fechaHoraSalida ?? acceso.fechaHoraEntrada;
   }
 
-   timestamp(acceso: AccesoResponseDto): number {
-    const fecha = this.fechaAcceso(acceso);
-    return fecha ? new Date(fecha).getTime() : 0;
-  }
-
    cargarAforo(): void {
     this.accesoService.contarAforo().subscribe({
       next: (aforo) => {
@@ -65,11 +70,20 @@ export class AccesosAdminPage implements OnInit {
     });
   }
 
-   cargarAccesos(): void {
+  /**
+   * Pide a la API una página de accesos.
+   * @param pagina Número de página (empieza en 0).
+   */
+   cargarAccesos(pagina = 0): void {
     this.cargando.set(true);
-    this.accesoService.getAccesosRecientes().subscribe({
-      next: (accesos) => {
-        this.accesos.set(accesos);
+    this.accesoService.getAccesosRecientes(pagina).subscribe({
+      next: (resp) => {
+        this.accesos.set(resp.content);
+        this.pagina.set(resp.number);
+        this.totalPaginas.set(resp.totalPages);
+        if (resp.number === 0) {
+          this.accesosRecientes.set(resp.content);
+        }
         this.cargando.set(false);
       },
       error: () => this.cargando.set(false),

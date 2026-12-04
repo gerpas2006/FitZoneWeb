@@ -8,7 +8,6 @@ import { LoginPages } from './pages/login-pages/login-pages';
 import { TornoRecepcionPage } from './pages/torno-recepcion-page/torno-recepcion-page';
 import { AforoRecepcionPage } from './pages/aforo-recepcion-page/aforo-recepcion-page';
 import { CuotasRecepcionPage } from './pages/cuotas-recepcion-page/cuotas-recepcion-page';
-import { SociosRecepcionPage } from './pages/socios-recepcion-page/socios-recepcion-page';
 import { FichaSocioPage } from './pages/ficha-socio-page/ficha-socio-page';
 import { CuotasSocioPage } from './pages/cuotas-socio-page/cuotas-socio-page';
 import { ActividadesSocioPage } from './pages/actividades-socio-page/actividades-socio-page';
@@ -102,10 +101,17 @@ export const routes: Routes = [
     },    
     {
         path: 'sociosRecepcion',
-        component: SociosRecepcionPage,
+        // Misma página que el administrador: oculta lo que recepción no puede hacer
+        component: SocioAdminPage,
         canActivate: [roleGuard],
         data: { roles: ['RECEPCION', 'ADMIN'] },
     },  
+    {
+        path: 'morososRecepcion',
+        component: MorososAdminPage,
+        canActivate: [roleGuard],
+        data: { roles: ['RECEPCION', 'ADMIN'] },
+    },
     {
         path: 'fichaSocio',
         component: FichaSocioPage,

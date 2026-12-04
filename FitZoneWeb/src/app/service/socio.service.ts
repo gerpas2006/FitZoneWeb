@@ -10,15 +10,10 @@ import { SocioResponseDto } from '../dto/socioResponse.dto';
 import { CuotaResponseDto } from '../dto/cuotaResponse.dto';
 import { SocioMorosoResponseDto } from '../dto/socioMoroso.dto';
 import { environment } from '../../environments/environment';
+import { PageResponseDto } from '../dto/pageResponse.dto';
 
-/** Respuesta paginada de Spring (Page<T>): contenido de la página y datos de paginación. */
-export interface PageResponseDto<T> {
-	content: T[];
-	totalElements: number;
-	totalPages: number;
-	size: number;
-	number: number;
-}
+// Se reexporta para no romper los imports que lo cogían de aquí
+export type { PageResponseDto };
 
 /**
  * Servicio de socios: listado, búsqueda, filtros paginados, edición, estado y morosos.
@@ -31,9 +26,14 @@ export class SocioService {
 
 	constructor(private http: HttpClient) {}
 
-	/** Lista de todos los socios. */
-	getSocios(): Observable<SocioResponseDto[]> {
-		return this.http.get<SocioResponseDto[]>(`${this.URL_BASE}/listar`);
+	/**
+	 * Listado paginado de todos los socios.
+	 * @param page Página (empieza en 0).
+	 * @param size Elementos por página.
+	 */
+	getSocios(page = 0, size = 10): Observable<PageResponseDto<SocioResponseDto>> {
+		const params = new HttpParams().set('page', page).set('size', size);
+		return this.http.get<PageResponseDto<SocioResponseDto>>(`${this.URL_BASE}/listar`, { params });
 	}
 
 	/** Ficha del socio que ha iniciado sesión. */
@@ -117,8 +117,12 @@ export class SocioService {
 	 * Busca socios cuyo nombre contenga el texto indicado.
 	 * @param nombre Texto a buscar.
 	 */
-	buscarPorNombre(nombre: string): Observable<SocioResponseDto[]> {
-		return this.http.get<SocioResponseDto[]>(`${this.URL_BASE}/buscar/nombre/${encodeURIComponent(nombre)}`);
+	buscarPorNombre(nombre: string, page = 0, size = 10): Observable<PageResponseDto<SocioResponseDto>> {
+		const params = new HttpParams().set('page', page).set('size', size);
+		return this.http.get<PageResponseDto<SocioResponseDto>>(
+			`${this.URL_BASE}/buscar/nombre/${encodeURIComponent(nombre)}`,
+			{ params },
+		);
 	}
 
 	/**
@@ -137,8 +141,8 @@ export class SocioService {
 	 * @param mes Mes de 1 a 12.
 	 * @param anio Año.
 	 */
-	listarMorosos(mes: number, anio: number): Observable<SocioMorosoResponseDto[]> {
-		const params = new HttpParams().set('mes', mes).set('anio', anio);
-		return this.http.get<SocioMorosoResponseDto[]>(`${this.URL_BASE}/cuotas/pendientes`, { params });
+	listarMorosos(mes: number, anio: number, page = 0, size = 10): Observable<PageResponseDto<SocioMorosoResponseDto>> {
+		const params = new HttpParams().set('mes', mes).set('anio', anio).set('page', page).set('size', size);
+		return this.http.get<PageResponseDto<SocioMorosoResponseDto>>(`${this.URL_BASE}/cuotas/pendientes`, { params });
 	}
 }

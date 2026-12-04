@@ -10,12 +10,7 @@
     <div class="page-header">
       <div class="title-container">
         <h1 class="page-title"><span class="accent-bar">|</span> USUARIOS</h1>
-        <span class="total-count">
-          {{ usuarios().length }} registrados ·
-          {{ contarPorRol('ADMIN') }} admin ·
-          {{ contarPorRol('RECEPCION') }} recepción ·
-          {{ contarPorRol('SOCIO') }} socios
-        </span>
+        <span class="total-count">{{ totalUsuarios() }} registrados</span>
       </div>
     </div>
 
@@ -24,7 +19,7 @@
       <input
         type="search"
         class="search-input"
-        placeholder="Buscar por nombre o usuario..."
+        placeholder="Filtrar esta página por nombre o usuario..."
         [value]="busqueda()"
         (input)="busqueda.set($any($event.target).value)"
       />
@@ -73,6 +68,13 @@
         </tbody>
       </table>
     </div>
+
+    <!-- Paginación (componente reutilizable) -->
+    <app-paginador
+      [pagina]="pagina()"
+      [totalPaginas]="totalPaginas()"
+      [deshabilitado]="cargando()"
+      (cambiarPagina)="listarUsuarios($event)" />
   </main>
 
   <!-- Botón flotante de ayuda -->

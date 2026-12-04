@@ -6,31 +6,25 @@
  * El servidor vuelve a validar los datos; esto solo mejora la experiencia de uso.
  */
 
-/** Letras de control del DNI/NIE, ordenadas según el resto de dividir el número entre 23. */
+/** Letras de control del DNI, ordenadas según el resto de dividir el número entre 23. */
 const LETRAS_DNI = 'TRWAGMYFPDXBNJZSQVHLCKE';
 
 /** Longitud mínima de la contraseña (la misma que pide el formulario de registro). */
 export const LONGITUD_MINIMA_PASSWORD = 8;
 
 /**
- * Valida un DNI o NIE español comprobando el formato y la letra de control.
- * @param valor DNI (12345678Z) o NIE (X1234567L). Admite minúsculas y espacios alrededor.
- * @returns true si el documento es válido.
+ * Valida un DNI español: 8 dígitos y la letra de control correcta (RN-01).
+ * Es la misma regla que aplica el backend, que no admite NIE.
+ * @param valor DNI (12345678Z). Admite minúsculas y espacios alrededor.
+ * @returns true si el DNI es válido.
  * @example validarDni('12345678Z') // true
  * @example validarDni('12345678A') // false (la letra no corresponde)
  */
 export function validarDni(valor: string): boolean {
 	const dni = valor.trim().toUpperCase();
-	if (!/^[XYZ]?\d{7,8}[A-Z]$/.test(dni)) return false;
+	if (!/^\d{8}[A-Z]$/.test(dni)) return false;
 
-	// En el NIE la letra inicial se sustituye por un número (X=0, Y=1, Z=2)
-	const numeroTexto = dni
-		.slice(0, -1)
-		.replace('X', '0')
-		.replace('Y', '1')
-		.replace('Z', '2');
-	const numero = Number.parseInt(numeroTexto, 10);
-
+	const numero = Number.parseInt(dni.slice(0, 8), 10);
 	return LETRAS_DNI.charAt(numero % 23) === dni.slice(-1);
 }
 

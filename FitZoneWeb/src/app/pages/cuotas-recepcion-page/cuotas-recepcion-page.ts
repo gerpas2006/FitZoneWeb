@@ -1,18 +1,32 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, OnInit, signal } from '@angular/core';
+import { Component, computed, OnInit, signal, inject } from '@angular/core';
 import { AdminHeader } from '../../layouts/admin-header/admin-header';
+import { UsuarioService } from '../../service/usuario.service';
+import { MenuAdmin } from '../../layouts/menu-admin/menu-admin';
 import { MenuRecepcion } from '../../layouts/menu-recepcion/menu-recepcion';
 import { CuotaResponseDto } from '../../dto/cuotaResponse.dto';
 import { CuotaService } from '../../service/cuota.service';
+import { Paginador } from '../../components/paginador/paginador';
 
 @Component({
-  imports: [CommonModule, MenuRecepcion, AdminHeader],
+  imports: [MenuAdmin, CommonModule, MenuRecepcion, AdminHeader, Paginador],
   selector: 'app-cuotas-recepcion-page',
   styleUrl: './cuotas-recepcion-page.css',
   templateUrl: './cuotas-recepcion-page.html',
 })
 export class CuotasRecepcionPage implements OnInit {
+  /** El menú lateral cambia según el rol (la página la usan ADMIN y RECEPCION). */
+  protected readonly esAdmin = inject(UsuarioService).tieneRol('ADMIN');
+
   cuotas = signal<CuotaResponseDto[]>([]);
+
+  // --- Paginación (la hace el servidor) ---
+  pagina = signal(0);
+  totalPaginas = signal(0);
+  totalCuotas = signal(0);
+  cargando = signal(false);
+  /** Nombre buscado; vacío = todas las cuotas. Se mantiene al cambiar de página. */
+  private terminoBusqueda = '';
   mesSeleccionado = signal<number | null>(null);
   anioSeleccionado = signal<number | null>(null);
 
@@ -54,26 +68,41 @@ export class CuotasRecepcionPage implements OnInit {
     this.getCuotas();
   }
 
+  /** Carga la primera página de todas las cuotas (sin búsqueda). */
   getCuotas(): void {
-    this.cuotaService.listarTodasLasCuotas().subscribe(resp => {
-      this.cuotas.set(resp);
-    });
+    this.terminoBusqueda = '';
+    this.cargarPagina(0);
   }
 
+  /** Busca las cuotas de un socio por nombre y muestra la primera página. */
   buscarCuota(nombreSocio: string): void {
-    const nombre = nombreSocio.trim().normalize('NFC');
+    this.terminoBusqueda = nombreSocio.trim().normalize('NFC');
+    this.cargarPagina(0);
+  }
 
-    if (!nombre) {
-      this.getCuotas();
-      return;
-    }
+  /**
+   * Pide a la API una página: de todas las cuotas o de la búsqueda actual.
+   * @param pagina Número de página (empieza en 0).
+   */
+  cargarPagina(pagina: number): void {
+    const peticion = this.terminoBusqueda
+      ? this.cuotaService.buscarCuotaSocio(this.terminoBusqueda, pagina)
+      : this.cuotaService.listarTodasLasCuotas(pagina);
 
-    this.cuotaService.buscarCuotaSocio(nombre).subscribe({
-      next: resp => this.cuotas.set(resp),
-      error: error => {
-        if (error.status === 404) {
-          this.cuotas.set([]);
-        }
+    this.cargando.set(true);
+    peticion.subscribe({
+      next: resp => {
+        this.cuotas.set(resp.content);
+        this.pagina.set(resp.number);
+        this.totalPaginas.set(resp.totalPages);
+        this.totalCuotas.set(resp.totalElements);
+        this.cargando.set(false);
+      },
+      error: () => {
+        this.cuotas.set([]);
+        this.totalPaginas.set(0);
+        this.totalCuotas.set(0);
+        this.cargando.set(false);
       },
     });
   }

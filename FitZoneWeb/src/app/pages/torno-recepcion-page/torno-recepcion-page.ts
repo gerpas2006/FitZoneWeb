@@ -1,20 +1,26 @@
 import { DatePipe, DecimalPipe, isPlatformBrowser } from '@angular/common';
 import { Component, OnInit, PLATFORM_ID, inject, signal } from '@angular/core';
 import { AdminHeader } from '../../layouts/admin-header/admin-header';
+import { UsuarioService } from '../../service/usuario.service';
+import { MenuAdmin } from '../../layouts/menu-admin/menu-admin';
 import { MenuRecepcion } from '../../layouts/menu-recepcion/menu-recepcion';
 import { AccesoService } from '../../service/acceso.service';
 import { Router } from '@angular/router';
 
 import { AccesoResponseDto } from '../../dto/accesoResponse.dto';
 import { RegistroPage } from '../registro-page/registro-page';
+import { Paginador } from '../../components/paginador/paginador';
 
 @Component({
-  imports: [MenuRecepcion, AdminHeader, DecimalPipe, DatePipe, RegistroPage],
+  imports: [MenuAdmin, MenuRecepcion, AdminHeader, DecimalPipe, DatePipe, RegistroPage, Paginador],
   selector: 'app-torno-recepcion-page',
   styleUrl: './torno-recepcion-page.css',
   templateUrl: './torno-recepcion-page.html',
 })
 export class TornoRecepcionPage implements OnInit {
+  /** El menú lateral cambia según el rol (la página la usan ADMIN y RECEPCION). */
+  protected readonly esAdmin = inject(UsuarioService).tieneRol('ADMIN');
+
   private readonly accesoService = inject(AccesoService);
   private readonly router = inject(Router);
   private readonly platformId = inject(PLATFORM_ID);
@@ -26,6 +32,9 @@ export class TornoRecepcionPage implements OnInit {
   procesando = signal(false);
   actividades = signal<AccesoResponseDto[]>([]);
   cargandoActividades = signal(false);
+  // Paginación de los accesos recientes (la hace el servidor)
+  paginaActividades = signal(0);
+  totalPaginasActividades = signal(0);
   registroAbierto = signal(false);
 
   crearSocio(): void {
@@ -103,11 +112,17 @@ export class TornoRecepcionPage implements OnInit {
     });
   }
 
-  private cargarAccesosRecientes(): void {
+  /**
+   * Pide a la API una página de accesos recientes.
+   * @param pagina Número de página (empieza en 0).
+   */
+  cargarAccesosRecientes(pagina = 0): void {
     this.cargandoActividades.set(true);
-    this.accesoService.getAccesosRecientes().subscribe({
-      next: (accesos) => {
-        this.actividades.set(accesos);
+    this.accesoService.getAccesosRecientes(pagina).subscribe({
+      next: (resp) => {
+        this.actividades.set(resp.content);
+        this.paginaActividades.set(resp.number);
+        this.totalPaginasActividades.set(resp.totalPages);
         this.cargandoActividades.set(false);
       },
       error: () => this.cargandoActividades.set(false),

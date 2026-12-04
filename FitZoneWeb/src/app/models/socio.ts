@@ -63,7 +63,7 @@ export class Socio extends Usuario {
 	 */
 	override validar(): Partial<Record<string, string>> {
 		const errores: Partial<Record<CampoSocio, string>> = { ...super.validar() };
-		if (!validarDni(this._dni)) errores.dni = 'DNI/NIE no válido (revisa la letra).';
+		if (!validarDni(this._dni)) errores.dni = 'DNI no válido: 8 números y la letra correcta.';
 		if (!validarEmail(this._email)) errores.email = 'Introduce un correo válido.';
 		if (!validarTelefono(this._telefono)) errores.telefono = 'Debe tener 9 cifras y empezar por 6, 7, 8 o 9.';
 		if (this._matricula && !validarMatricula(this._matricula)) errores.matricula = 'Formato 1234BCD.';

@@ -17,14 +17,19 @@ import { formatearFecha } from '../../utils/formatear-fecha';
  * - Izquierda: formulario (componente ActividadForm) para crear actividades.
  * - Derecha: próximas actividades, con filtro opcional por día.
  */
+import { Paginador } from '../../components/paginador/paginador';
+
 @Component({
-  imports: [MenuAdmin, AdminHeader, ActividadForm, EstadoCarga],
+  imports: [MenuAdmin, AdminHeader, ActividadForm, EstadoCarga, Paginador],
   selector: 'app-actividades-admin-page',
   // Reutiliza los estilos de tarjetas y listas de la página de cuotas
   styleUrls: ['../cuotas-admin-page/cuotas-admin-page.css', './actividades-admin-page.css'],
   templateUrl: './actividades-admin-page.html',
 })
 export class ActividadesAdminPage implements OnInit {
+  // --- Paginación (la hace el servidor) ---
+  readonly pagina = signal(0);
+  readonly totalPaginas = signal(0);
   readonly formatearFecha = formatearFecha;
 
   /** Referencia al formulario hijo, para vaciarlo cuando la actividad se crea bien. */
@@ -67,17 +72,22 @@ export class ActividadesAdminPage implements OnInit {
     });
   }
 
-  /** Carga las próximas actividades, o las del día seleccionado si hay filtro. */
-  cargarActividades(): void {
+  /**
+   * Carga una página de las próximas actividades, o de las del día seleccionado si hay filtro.
+   * @param pagina Número de página (empieza en 0).
+   */
+  cargarActividades(pagina = 0): void {
     this.cargando.set(true);
     this.errorListado.set('');
     const fecha = this.fecha();
     const peticion = fecha
-      ? this.actividadService.buscarDisponibles(fecha)
-      : this.actividadService.listarProximas();
+      ? this.actividadService.buscarDisponibles(fecha, pagina)
+      : this.actividadService.listarProximas(pagina);
     peticion.subscribe({
-      next: actividades => {
-        this.actividades.set(actividades);
+      next: resp => {
+        this.actividades.set(resp.content);
+        this.pagina.set(resp.number);
+        this.totalPaginas.set(resp.totalPages);
         this.cargando.set(false);
       },
       error: (error: HttpErrorResponse) => {

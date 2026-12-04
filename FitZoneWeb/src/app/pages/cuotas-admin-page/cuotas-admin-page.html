@@ -50,7 +50,14 @@
             }
           </form>
           @if (mensajeGeneracion(); as resultado) {
-            <p class="success-message">{{ resultado.cuotasCreadas }} cuotas creadas. {{ resultado.sociosInactivos }} socios inactivos.</p>
+            <p class="success-message">
+              @if (resultado.cuotasCreadas === 0) {
+                Las cuotas de este periodo ya estaban generadas.
+              } @else {
+                {{ resultado.cuotasCreadas }} cuotas creadas.
+              }
+              {{ resultado.sociosInactivos }} socios pasan a inactivos.
+            </p>
           }
           @if (errorGeneracion(); as mensaje) {
             <p class="error-message">{{ mensaje }}</p>
@@ -107,6 +114,12 @@
                 <p class="report-message">No se encontraron cuotas para este periodo.</p>
               }
             </div>
+            <!-- Paginación (componente reutilizable) -->
+            <app-paginador
+              [pagina]="pagina()"
+              [totalPaginas]="totalPaginas()"
+              [deshabilitado]="cargando()"
+              (cambiarPagina)="cargarCuotas($event)" />
           }
         </div>
       </div>

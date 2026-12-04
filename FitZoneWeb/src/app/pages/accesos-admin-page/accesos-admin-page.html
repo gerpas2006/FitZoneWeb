@@ -20,16 +20,16 @@
         <app-kpi-card [valor]="denegadosHoy()" etiqueta="DENEGADOS HOY" color="rojo" />
       </div>
 
-      <!-- Tabla de Actividad de hoy -->
+      <!-- Tabla de últimos accesos (paginada) -->
       <div class="table-card">
         <div class="table-header">
-          <h2 class="table-title">Actividad de hoy</h2>
+          <h2 class="table-title">Últimos accesos</h2>
         </div>
 
         <table class="data-table">
           <thead>
             <tr>
-              <th>HORA</th>
+              <th>FECHA</th>
               <th>SOCIO</th>
               <th>TIPO</th>
               <th>RESULTADO</th>
@@ -39,13 +39,13 @@
           <tbody>
             @if (cargando()) {
               <tr><td class="table-message" colspan="5">Cargando accesos...</td></tr>
-            } @else if (accesosHoy().length === 0) {
-              <tr><td class="table-message" colspan="5">No hay accesos hoy.</td></tr>
+            } @else if (accesos().length === 0) {
+              <tr><td class="table-message" colspan="5">No hay accesos registrados.</td></tr>
             } @else {
-              @for (acceso of accesosHoy(); track acceso.id) {
+              @for (acceso of accesos(); track acceso.id) {
                 <tr>
                   <td class="text-secondary font-mono">
-                    {{ fechaAcceso(acceso) ? (fechaAcceso(acceso) | date:'HH:mm:ss') : '-' }}
+                    {{ fechaAcceso(acceso) ? (fechaAcceso(acceso) | date:'dd/MM HH:mm:ss') : '-' }}
                   </td>
                   <td class="font-bold">{{ acceso.socioNombre }}</td>
                   <td>
@@ -67,6 +67,13 @@
           </tbody>
         </table>
       </div>
+
+      <!-- Paginación (componente reutilizable) -->
+      <app-paginador
+        [pagina]="pagina()"
+        [totalPaginas]="totalPaginas()"
+        [deshabilitado]="cargando()"
+        (cambiarPagina)="cargarAccesos($event)" />
     </main>
 
     <!-- Botón flotante (?) -->

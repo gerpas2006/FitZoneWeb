@@ -6,13 +6,19 @@ import { PlanResponseDto } from '../../dto/planResponse.dto';
 import { ActividadService } from '../../service/actividad.service';
 import { PlanService } from '../../service/plan.service';
 
+import { Paginador } from '../../components/paginador/paginador';
+
 @Component({
-  imports: [RouterLink, DecimalPipe],
+  imports: [RouterLink, DecimalPipe, Paginador],
   selector: 'app-pagina-publica-page',
   styleUrls: ['./pagina-publica-page.css'],
   templateUrl: './pagina-publica-page.html',
 })
 export class PaginaPublicaPage implements OnInit {
+
+  // --- Paginación (la hace el servidor) ---
+  readonly pagina = signal(0);
+  readonly totalPaginas = signal(0);
   // Planes
   planes = signal<PlanResponseDto[]>([]);
   tipoPlanSeleccionado = signal('');
@@ -47,19 +53,27 @@ export class PaginaPublicaPage implements OnInit {
     this.tipoPlanSeleccionado.set((event.target as HTMLSelectElement).value);
   }
 
-  cargarActividades(): void {
+  /**
+   * Carga una página de las próximas actividades, o de las del día elegido.
+   * @param pagina Número de página (empieza en 0).
+   */
+  cargarActividades(pagina = 0): void {
     this.actividades.set([]);
     const fecha = this.fechaSeleccionada();
     const peticion = fecha
-      ? this.actividadService.buscarDisponibles(fecha)
-      : this.actividadService.listarProximas();
+      ? this.actividadService.buscarDisponibles(fecha, pagina)
+      : this.actividadService.listarProximas(pagina);
     peticion.subscribe({
-      next: actividades => {
-        this.actividades.set([...actividades].sort(
-          (a, b) => new Date(a.fechaHora).getTime() - new Date(b.fechaHora).getTime()
-        ));
+      next: resp => {
+        // La API ya las devuelve ordenadas por fecha
+        this.actividades.set(resp.content);
+        this.pagina.set(resp.number);
+        this.totalPaginas.set(resp.totalPages);
       },
-      error: () => this.actividades.set([]),
+      error: () => {
+        this.actividades.set([]);
+        this.totalPaginas.set(0);
+      },
     });
   }
 
