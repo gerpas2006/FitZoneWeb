@@ -413,3 +413,44 @@
 .btn-modal-accept:hover {
   background-color: #ae3814;
 }
+
+/* ---------- Móvil ---------- */
+@media (max-width: 768px) {
+  .main-content {
+    padding: 20px 12px;
+  }
+  /* Las columnas del grid pueden encoger por debajo del ancho de su contenido */
+  .content-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card {
+    min-width: 0;
+    padding: 20px 16px;
+  }
+
+  /* Título arriba y filtros (mes + año) debajo, ocupando todo el ancho */
+  .list-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .list-header .card-title {
+    margin-bottom: 0;
+  }
+
+  .filters {
+    width: 100%;
+  }
+
+  .filters .filter-select {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .filter-input-year {
+    width: 80px;
+    flex: 0 0 80px;
+  }
+}

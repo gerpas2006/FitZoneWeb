@@ -3,3 +3,119 @@ html,
 body {
 	margin: 0;
 }
+
+/* Evita que cualquier elemento suelto haga que la página entera se desplace de lado en el móvil */
+html,
+body {
+	max-width: 100%;
+	overflow-x: clip;
+}
+
+/* =====================================================================
+ * Tablas responsive
+ * En móvil, una tabla con la clase "tabla-responsive" se muestra como una
+ * lista de tarjetas: cada fila es una tarjeta y cada celda una línea
+ * "ETIQUETA ...... valor". La etiqueta sale del atributo data-label del <td>.
+ * Se usa !important porque los estilos de cada componente (encapsulados por
+ * Angular) tienen más especificidad que una regla global.
+ * ===================================================================== */
+@media (max-width: 768px) {
+	table.tabla-responsive {
+		min-width: 0 !important;
+		width: 100% !important;
+		border-collapse: separate !important;
+	}
+
+	table.tabla-responsive thead {
+		display: none !important;
+	}
+
+	table.tabla-responsive,
+	table.tabla-responsive tbody,
+	table.tabla-responsive tr,
+	table.tabla-responsive td {
+		display: block !important;
+		box-sizing: border-box;
+	}
+
+	table.tabla-responsive tr {
+		display: flex !important;
+		flex-direction: column;
+		padding: 10px 14px !important;
+		border-bottom: 1px solid #eee8dd !important;
+	}
+
+	table.tabla-responsive tr:last-child {
+		border-bottom: none !important;
+	}
+
+	table.tabla-responsive td {
+		display: flex !important;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		padding: 6px 0 !important;
+		border: none !important;
+		text-align: right !important;
+		white-space: normal !important;
+		word-break: break-word;
+		min-height: 0;
+	}
+
+	table.tabla-responsive td::before {
+		content: attr(data-label);
+		flex: 0 0 auto;
+		max-width: 45%;
+		text-align: left;
+		font-family: inherit;
+		font-size: 0.68rem;
+		font-weight: 700;
+		letter-spacing: 0.5px;
+		text-transform: uppercase;
+		color: #777064;
+	}
+
+	/* Primera celda = título de la tarjeta, sin etiqueta y algo más grande */
+	table.tabla-responsive td.celda-titulo {
+		order: -1;
+		justify-content: flex-start;
+		text-align: left !important;
+		font-size: 1rem;
+		font-weight: 700;
+		padding-bottom: 8px !important;
+	}
+
+	table.tabla-responsive td.celda-titulo::before {
+		content: none;
+	}
+
+	/* Filas de mensaje (cargando, sin datos...) que ocupan toda la tabla */
+	table.tabla-responsive td[colspan] {
+		justify-content: center;
+		text-align: center !important;
+	}
+
+	table.tabla-responsive td[colspan]::before {
+		content: none;
+	}
+
+	/* Los selects y botones dentro de una tarjeta no deben estirarse a lo loco */
+	table.tabla-responsive td select,
+	table.tabla-responsive td button {
+		max-width: 60%;
+	}
+}
+
+/* =====================================================================
+ * Móvil: hueco para la barra de menú inferior (ver menu-*.css)
+ * ===================================================================== */
+@media (max-width: 768px) {
+	body:has(.sidebar-nav) {
+		padding-bottom: calc(68px + env(safe-area-inset-bottom));
+	}
+
+	/* El botón flotante de ayuda se sube para no quedar debajo de la barra */
+	.floating-help-btn {
+		bottom: calc(84px + env(safe-area-inset-bottom)) !important;
+	}
+}

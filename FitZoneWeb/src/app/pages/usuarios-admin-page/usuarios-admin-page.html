@@ -33,7 +33,7 @@
 
     <!-- Tabla de usuarios -->
     <div class="table-card">
-      <table class="data-table">
+      <table class="data-table tabla-responsive">
         <thead>
           <tr>
             <th>USUARIO</th>
@@ -54,10 +54,10 @@
           } @else {
             @for (usuario of usuariosFiltrados(); track usuario.id) {
               <tr>
-                <td class="text-secondary">{{ usuario.username }}</td>
-                <td class="font-bold">{{ usuario.nombre }} {{ usuario.apellidos }}</td>
-                <td><span class="badge badge-plan-basic">{{ usuario.rol }}</span></td>
-                <td class="text-secondary">{{ usuario.socioId ? 'Sí' : '—' }}</td>
+                <td data-label="Usuario" class="celda-titulo text-secondary">{{ usuario.username }}</td>
+                <td data-label="Nombre" class="font-bold">{{ usuario.nombre }} {{ usuario.apellidos }}</td>
+                <td data-label="Rol"><span class="badge badge-plan-basic">{{ usuario.rol }}</span></td>
+                <td data-label="Socio asociado" class="text-secondary">{{ usuario.socioId ? 'Sí' : '—' }}</td>
               </tr>
             } @empty {
               <tr>

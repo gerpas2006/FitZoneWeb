@@ -187,3 +187,9 @@
   color: #777777;
   font-size: 0.85rem;
 }
+/* ---------- Móvil ---------- */
+@media (max-width: 768px) {
+  .main-content {
+    padding: 20px 12px;
+  }
+}

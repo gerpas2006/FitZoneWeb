@@ -293,3 +293,9 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   cursor: pointer;
 }
+/* ---------- Móvil ---------- */
+@media (max-width: 768px) {
+  .main-content {
+    padding: 20px 12px;
+  }
+}

@@ -51,7 +51,7 @@
 
       <!-- Tabla de Cuotas -->
       <div class="table-card">
-        <table class="data-table">
+        <table class="data-table tabla-responsive">
           <thead>
             <tr>
               <th>SOCIO</th>
@@ -68,14 +68,14 @@
           <tbody>
             @for (cuota of cuotasFiltradas(); track cuota.id) {
               <tr>
-                <td class="text-secondary font-mono">{{ cuota.nombreSocio }} {{ cuota.apellidoSocio }}</td>
-                <td class="text-secondary font-mono">{{ cuota.dniSocio }}</td>
-                <td class="text-secondary font-mono">{{ cuota.nombrePlan }}</td>
-                <td class="text-secondary">{{ cuota.mes }}</td>
-                <td class="text-secondary">{{ cuota.anio }}</td>
-                <td class="font-black">{{ cuota.importe | number:'1.2-2' }}€</td>
-                <td class="text-secondary">{{ cuota.fechaPago ? (cuota.fechaPago | date:'dd/MM/yyyy HH:mm') : '-' }}</td>
-                <td>
+                <td data-label="Socio" class="celda-titulo text-secondary font-mono">{{ cuota.nombreSocio }} {{ cuota.apellidoSocio }}</td>
+                <td data-label="DNI" class="text-secondary font-mono">{{ cuota.dniSocio }}</td>
+                <td data-label="Plan" class="text-secondary font-mono">{{ cuota.nombrePlan }}</td>
+                <td data-label="Mes" class="text-secondary">{{ cuota.mes }}</td>
+                <td data-label="Año" class="text-secondary">{{ cuota.anio }}</td>
+                <td data-label="Importe" class="font-black">{{ cuota.importe | number:'1.2-2' }}€</td>
+                <td data-label="Fecha de pago" class="text-secondary">{{ cuota.fechaPago ? (cuota.fechaPago | date:'dd/MM/yyyy HH:mm') : '-' }}</td>
+                <td data-label="Estado">
                   <span
                     class="badge"
                     [class.badge-pagada]="cuota.estadoCuota.toLowerCase() === 'pagada'"
@@ -83,7 +83,7 @@
                     {{ cuota.estadoCuota }}
                   </span>
                 </td>
-                <td>
+                <td data-label="Acciones">
                   @if (cuota.estadoCuota.toLowerCase() !== 'pagada') {
                     <button
                       type="button"

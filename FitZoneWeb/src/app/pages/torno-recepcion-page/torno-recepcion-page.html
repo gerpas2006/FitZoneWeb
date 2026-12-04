@@ -101,7 +101,7 @@
         </div>
       } @else {
         <div class="activity-table-wrapper">
-          <table class="activity-table">
+          <table class="activity-table tabla-responsive">
             <thead>
               <tr>
                 <th scope="col">Tipo</th>
@@ -115,15 +115,15 @@
             <tbody>
               @for (actividad of actividades(); track actividad.id) {
                 <tr>
-                  <td class="activity-type">{{ tipoAcceso(actividad) }}</td>
-                  <td class="activity-person">{{ actividad.socioNombre }}</td>
-                  <td>
+                  <td data-label="Tipo" class="activity-type">{{ tipoAcceso(actividad) }}</td>
+                  <td data-label="Socio" class="celda-titulo activity-person">{{ actividad.socioNombre }}</td>
+                  <td data-label="Entrada">
                     {{ actividad.fechaHoraEntrada ? (actividad.fechaHoraEntrada | date:'dd/MM/yyyy HH:mm') : '-' }}
                   </td>
-                  <td>
+                  <td data-label="Salida">
                     {{ actividad.fechaHoraSalida ? (actividad.fechaHoraSalida | date:'dd/MM/yyyy HH:mm') : '-' }}
                   </td>
-                  <td>
+                  <td data-label="Estado">
                     <span [class.activity-approved]="actividad.resultado" [class.activity-rejected]="!actividad.resultado">
                       {{ actividad.resultado ? 'Correcta' : 'Rechazada' }}
                     </span>
@@ -131,7 +131,7 @@
                       <small class="activity-reason">{{ actividad.motivoRechazo }}</small>
                     }
                   </td>
-                  <td>
+                  <td data-label="Parking">
                     <span [class.parking-badge]="actividad.bonificacionParkingAplicada">
                       {{ actividad.bonificacionParkingAplicada ? 'Bonificado' : '-' }}
                     </span>

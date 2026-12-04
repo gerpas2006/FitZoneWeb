@@ -255,3 +255,22 @@
     justify-content: space-between;
   }
 }
+/* ---------- Móvil ---------- */
+@media (max-width: 768px) {
+  .main-content {
+    padding: 20px 12px;
+  }
+
+  /* Los tres botones (Todas / Pagadas / Pendientes) caben en la fila */
+  .status-filter {
+    box-sizing: border-box;
+    max-width: 100%;
+  }
+
+  .filter-option {
+    min-width: 0;
+    gap: 4px;
+    padding: 6px 4px;
+    font-size: 0.78rem;
+  }
+}

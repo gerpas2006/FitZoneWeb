@@ -75,3 +75,55 @@
   height: 4px;
   background-color: #c8441b;
 }
+
+/* ---------- Móvil ---------- */
+@media (max-width: 768px) {
+  .top-header {
+    height: auto;
+    min-height: 56px;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .header-brand {
+    min-width: 0;
+    gap: 6px;
+  }
+
+  /* Se quitan el subtítulo y el separador para dejar sitio */
+  .brand-subtitle,
+  .divider-vertical {
+    display: none;
+  }
+
+  .section-name {
+    font-size: 0.8rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .header-user {
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .username {
+    max-width: 90px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .btn-logout {
+    padding: 6px 8px;
+    font-size: 0.65rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .username {
+    display: none;
+  }
+}

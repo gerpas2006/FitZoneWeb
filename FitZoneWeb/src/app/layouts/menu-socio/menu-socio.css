@@ -196,3 +196,122 @@
 .sidebar.collapsed .nav-text {
 	display: none;
 }
+
+/* Fondo oscuro del menú desplegable: ya no se usa (en móvil el menú va abajo) */
+.sidebar-backdrop {
+  display: none;
+}
+
+/* =====================================================================
+ * Móvil: el menú lateral pasa a ser una barra fija en la parte inferior
+ * (como la de una app). Si hay más secciones de las que caben, la barra
+ * se desliza en horizontal.
+ * ===================================================================== */
+@media (max-width: 768px) {
+  /* El componente ya no ocupa hueco a la izquierda del contenido */
+  :host {
+    flex: 0 0 0;
+    width: 0;
+    min-height: 0;
+  }
+
+  .sidebar,
+  .sidebar.collapsed {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
+    z-index: 1000;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    height: auto;
+    min-height: 0;
+    flex-direction: row;
+    border-right: none;
+    border-top: 1px solid #e8e3dc;
+    background-color: #fcfbfa;
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+    padding-bottom: env(safe-area-inset-bottom);
+    transition: none;
+    overflow: visible;
+  }
+
+  /* Sin cabecera ni botón de plegar: no tienen sentido abajo */
+  .sidebar-header-line,
+  .sidebar-header,
+  .sidebar-backdrop,
+  .sidebar-backdrop.visible {
+    display: none;
+  }
+
+  .sidebar-nav,
+  .sidebar.collapsed .sidebar-nav {
+    width: 100%;
+    padding: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .sidebar-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sidebar-nav ul,
+  .sidebar.collapsed .sidebar-nav ul {
+    flex-direction: row;
+    gap: 0;
+    width: max-content;
+    min-width: 100%;
+  }
+
+  .nav-item,
+  .sidebar.collapsed .nav-item {
+    flex: 1 0 68px;
+    width: auto;
+  }
+
+  .nav-item a,
+  .sidebar.collapsed .nav-item a {
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    width: auto;
+    min-width: 0;
+    margin: 0;
+    padding: 7px 4px 6px;
+    border: none;
+    border-top: 3px solid transparent;
+    border-radius: 0;
+  }
+
+  .badge {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    font-size: 0.68rem;
+  }
+
+  .nav-text,
+  .sidebar.collapsed .nav-text {
+    display: block;
+    opacity: 1;
+    font-size: 0.68rem;
+    font-weight: 500;
+  }
+
+  /* Activo: raya naranja arriba en lugar de a la izquierda */
+  .nav-item.active a,
+  .sidebar.collapsed .nav-item.active a,
+  .sidebar.collapsed .nav-item.active:hover a {
+    border: none;
+    border-top: 3px solid #cb461c;
+    background-color: #f7ebe4;
+  }
+
+  .nav-item:hover a {
+    border-color: transparent;
+  }
+}

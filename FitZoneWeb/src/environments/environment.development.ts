@@ -5,5 +5,5 @@
 export const environment = {
 	production: false,
 	/** URL base de la API REST en local (sin barra final). */
-	apiUrl: 'http://localhost:8080/api/v1',
+	apiUrl: '/api/v1', // TEMPORAL ngrok (original: 'http://localhost:8080/api/v1')
 };

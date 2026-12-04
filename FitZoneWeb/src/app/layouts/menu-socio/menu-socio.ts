@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
 @Component({
@@ -8,7 +9,8 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
   templateUrl: './menu-socio.html',
 })
 export class MenuSocio {
-  isCollapsed = false;
+  // En pantallas pequeñas el menú empieza cerrado para no tapar el contenido
+  isCollapsed = isPlatformBrowser(inject(PLATFORM_ID)) && window.innerWidth <= 768;
 
   toggleSidebar(): void {
     this.isCollapsed = !this.isCollapsed;

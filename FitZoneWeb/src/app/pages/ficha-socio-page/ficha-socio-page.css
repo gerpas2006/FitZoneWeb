@@ -370,3 +370,10 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Móvil ---------- */
+@media (max-width: 768px) {
+  .main-content {
+    padding: 20px 12px;
+  }
+}

@@ -228,3 +228,9 @@
   font-size: 0.8rem;
   line-height: 1.4;
 }
+/* ---------- Móvil ---------- */
+@media (max-width: 480px) {
+  .card-body {
+    padding: 28px 20px 32px;
+  }
+}

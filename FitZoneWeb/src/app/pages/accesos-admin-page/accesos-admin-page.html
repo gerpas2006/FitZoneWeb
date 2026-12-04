@@ -26,7 +26,7 @@
           <h2 class="table-title">Últimos accesos</h2>
         </div>
 
-        <table class="data-table">
+        <table class="data-table tabla-responsive">
           <thead>
             <tr>
               <th>FECHA</th>
@@ -44,21 +44,21 @@
             } @else {
               @for (acceso of accesos(); track acceso.id) {
                 <tr>
-                  <td class="text-secondary font-mono">
+                  <td data-label="Fecha" class="text-secondary font-mono">
                     {{ fechaAcceso(acceso) ? (fechaAcceso(acceso) | date:'dd/MM HH:mm:ss') : '-' }}
                   </td>
-                  <td class="font-bold">{{ acceso.socioNombre }}</td>
-                  <td>
+                  <td data-label="Socio" class="celda-titulo font-bold">{{ acceso.socioNombre }}</td>
+                  <td data-label="Tipo">
                     <span class="badge" [class.badge-salida]="acceso.fechaHoraSalida" [class.badge-entrada]="!acceso.fechaHoraSalida">
                       {{ tipoAcceso(acceso) }}
                     </span>
                   </td>
-                  <td>
+                  <td data-label="Resultado">
                     <span class="badge" [class.badge-permitido]="acceso.resultado" [class.badge-denegado]="!acceso.resultado">
                       {{ acceso.resultado ? 'PERMITIDO' : 'DENEGADO' }}
                     </span>
                   </td>
-                  <td [class.text-warning]="!acceso.resultado" [class.font-mono]="!acceso.resultado">
+                  <td data-label="Motivo" [class.text-warning]="!acceso.resultado" [class.font-mono]="!acceso.resultado">
                     {{ acceso.motivoRechazo ?? '—' }}
                   </td>
                 </tr>

@@ -728,3 +728,28 @@ a {
     padding: 32px 22px;
   }
 }
+
+/* ---------- Móvil pequeño: la barra de navegación tiene que caber en una línea ---------- */
+@media (max-width: 520px) {
+  .navbar {
+    padding: 14px 16px;
+    gap: 12px;
+  }
+
+  /* Los enlaces a secciones sobran: se llega a ellas haciendo scroll */
+  .nav-links a.nav-item {
+    display: none;
+  }
+
+  .brand-sub {
+    display: none;
+  }
+
+  .btn-nav {
+    white-space: nowrap;
+  }
+
+  .hero-left {
+    padding: 110px 20px 56px;
+  }
+}

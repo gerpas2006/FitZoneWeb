@@ -77,7 +77,7 @@
 
     <!-- Tabla de Socios -->
     <div class="table-card">
-      <table class="data-table">
+      <table class="data-table tabla-responsive">
         <thead>
           <tr>
             <th>DNI</th>
@@ -93,11 +93,11 @@
         <tbody>
           @for (socio of listaSocios(); track socio.id) {
             <tr>
-              <td class="text-secondary">{{ socio.dni }}</td>
-              <td class="font-bold">{{ socio.nombre }} {{ socio.apellidos }}</td>
-              <td class="text-secondary">{{ socio.email }}</td>
-              <td><span class="badge badge-plan-basic">{{ socio.planNombre }}</span></td>
-              <td>
+              <td data-label="DNI" class="text-secondary">{{ socio.dni }}</td>
+              <td data-label="Nombre" class="celda-titulo font-bold">{{ socio.nombre }} {{ socio.apellidos }}</td>
+              <td data-label="Email" class="text-secondary">{{ socio.email }}</td>
+              <td data-label="Plan"><span class="badge badge-plan-basic">{{ socio.planNombre }}</span></td>
+              <td data-label="Estado">
                 <!-- Solo el administrador puede activar o desactivar socios -->
                 @if (esAdmin) {
                 <select
@@ -117,9 +117,9 @@
                     [class.estado-inactivo]="socio.estado !== 'ACTIVO'">{{ socio.estado }}</span>
                 }
               </td>
-              <td class="text-secondary">{{ socio.telefono || '—' }}</td>
-              <td class="text-secondary">{{ formatearFecha(socio.fechaAlta) }}</td>
-              <td class="actions-cell">
+              <td data-label="Teléfono" class="text-secondary">{{ socio.telefono || '—' }}</td>
+              <td data-label="Alta" class="text-secondary">{{ formatearFecha(socio.fechaAlta) }}</td>
+              <td data-label="Acciones" class="actions-cell">
                 <select
                   class="action-select"
                   aria-label="Acciones para el socio"

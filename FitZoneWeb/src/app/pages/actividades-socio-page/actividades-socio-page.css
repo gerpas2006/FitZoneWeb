@@ -304,3 +304,26 @@
     animation: none;
   }
 }
+/* ---------- Móvil ---------- */
+@media (max-width: 768px) {
+  .main-content {
+    padding: 20px 12px;
+  }
+
+  /* Título arriba y selector de fecha debajo a todo el ancho */
+  .page-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .page-title {
+    font-size: 1.8rem;
+  }
+
+  .date-picker-container,
+  .date-input {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
