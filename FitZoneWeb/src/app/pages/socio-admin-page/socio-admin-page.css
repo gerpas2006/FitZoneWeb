@@ -233,7 +233,8 @@
   flex: none;
 }
 
-.filters-container .btn-primary {
+.filters-container .btn-primary,
+.filters-container .btn-limpiar {
   height: 44px;
   white-space: nowrap;
 }
@@ -267,6 +268,7 @@
   .filters-container > .search-input,
   .filters-container > .filter-select,
   .filters-container > .btn-primary,
+  .filters-container > .btn-limpiar,
   .date-filter,
   .date-filter .search-input {
     width: 100%;

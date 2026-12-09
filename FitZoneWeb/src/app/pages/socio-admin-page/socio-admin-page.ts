@@ -291,4 +291,10 @@ export class SocioAdminPage implements OnInit {
     this.filtroActual = filtro;
     this.cargarPaginaSocios(0);
   }
+
+  /** Quita todos los filtros y vuelve a mostrar todos los socios desde la primera página. */
+  limpiarFiltros(): void {
+    this.filtroActual = {};
+    this.cargarPaginaSocios(0);
+  }
 }

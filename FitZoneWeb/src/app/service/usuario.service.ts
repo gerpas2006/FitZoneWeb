@@ -79,6 +79,18 @@ export class UsuarioService {
 	}
 
 	/**
+	 * Recupera la contraseña: si el email pertenece a un socio, el backend genera
+	 * una contraseña nueva y se la envía por correo.
+	 * Devuelve 404 si no existe ningún socio con ese email.
+	 */
+	recuperarPassword(email: string): Observable<{ message: string }> {
+		return this.http.post<{ message: string }>(
+			`${environment.apiUrl}/auth/recuperar-password`,
+			{ email },
+		);
+	}
+
+	/**
 	 * Registra un usuario de recepción o un socio (POST).
 	 *
 	 * Polimorfismo: recibe un `Usuario`, que puede ser un objeto Usuario o un Socio

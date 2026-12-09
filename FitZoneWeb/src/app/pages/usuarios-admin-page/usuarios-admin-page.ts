@@ -3,6 +3,7 @@ import { MenuAdmin } from '../../layouts/menu-admin/menu-admin';
 import { AdminHeader } from '../../layouts/admin-header/admin-header';
 import { UsuarioResponse, UsuarioService } from '../../service/usuario.service';
 import { Paginador } from '../../components/paginador/paginador';
+import { crearPaginacion, TAM_TODO } from '../../utils/paginacion';
 
 @Component({
   imports: [MenuAdmin, AdminHeader, Paginador],
@@ -18,9 +19,6 @@ export class UsuariosAdminPage implements OnInit {
   readonly cargando = signal(false);
   readonly error = signal(false);
 
-  // --- Paginación (la hace el servidor) ---
-  readonly pagina = signal(0);
-  readonly totalPaginas = signal(0);
   readonly totalUsuarios = signal(0);
 
   readonly usuariosFiltrados = computed(() => {
@@ -33,24 +31,24 @@ export class UsuariosAdminPage implements OnInit {
     });
   });
 
+  // --- Paginación (en el cliente) ---
+  // Se traen todos los usuarios y se pagina DESPUÉS de filtrar por rol y búsqueda,
+  // para que el filtro encuentre usuarios de cualquier página.
+  readonly paginacion = crearPaginacion(this.usuariosFiltrados);
+
   constructor(private usuarioService: UsuarioService) {}
 
   ngOnInit(): void {
     this.listarUsuarios();
   }
 
-  /**
-   * Pide a la API una página de usuarios.
-   * @param pagina Número de página (empieza en 0).
-   */
-  listarUsuarios(pagina = 0): void {
+  /** Pide a la API todos los usuarios (la paginación se hace en el cliente). */
+  listarUsuarios(): void {
     this.cargando.set(true);
     this.error.set(false);
-    this.usuarioService.listarUsuarios(pagina).subscribe({
+    this.usuarioService.listarUsuarios(0, TAM_TODO).subscribe({
       next: resp => {
         this.usuarios.set(resp.content);
-        this.pagina.set(resp.number);
-        this.totalPaginas.set(resp.totalPages);
         this.totalUsuarios.set(resp.totalElements);
         this.cargando.set(false);
       },
@@ -59,5 +57,22 @@ export class UsuariosAdminPage implements OnInit {
         this.cargando.set(false);
       },
     });
+  }
+
+  cambiarBusqueda(texto: string): void {
+    this.busqueda.set(texto);
+    this.paginacion.reiniciar();
+  }
+
+  /** Quita la búsqueda y el filtro de rol. */
+  limpiarFiltros(): void {
+    this.busqueda.set('');
+    this.rolFiltro.set('');
+    this.paginacion.reiniciar();
+  }
+
+  cambiarRol(rol: string): void {
+    this.rolFiltro.set(rol);
+    this.paginacion.reiniciar();
   }
 }

@@ -72,6 +72,12 @@
         (click)="filtrarSocios(nombre.value, dni.value, estado.value, fechaInicio.value, fechaFin.value, planId.value)">
         Filtrar
       </button>
+      <button
+        type="button"
+        class="btn-limpiar"
+        (click)="nombre.value = ''; dni.value = ''; estado.value = ''; fechaInicio.value = ''; fechaFin.value = ''; planId.value = ''; limpiarFiltros()">
+        Limpiar filtros
+      </button>
     </div>
     }
 

@@ -8,6 +8,7 @@ import { AdminHeader } from '../../layouts/admin-header/admin-header';
 import { KpiCard } from '../../components/kpi-card/kpi-card';
 import { EstadoCarga } from '../../components/estado-carga/estado-carga';
 import { Paginador } from '../../components/paginador/paginador';
+import { crearPaginacion, TAM_TODO } from '../../utils/paginacion';
 import { SocioService } from '../../service/socio.service';
 import { SocioMorosoResponseDto } from '../../dto/socioMoroso.dto';
 
@@ -43,13 +44,10 @@ export class MorososAdminPage implements OnInit {
   readonly cargando = signal(false);
   readonly error = signal('');
 
-  // --- Paginación (la hace el servidor) ---
-  readonly pagina = signal(0);
-  readonly totalPaginas = signal(0);
-  /** Total de socios morosos del periodo (de todas las páginas). */
+  /** Total de socios morosos del periodo. */
   readonly totalMorosos = signal(0);
 
-  /** Texto para filtrar la página por nombre o DNI (se filtra en cliente). */
+  /** Texto para filtrar por nombre o DNI (se filtra en cliente sobre todos los morosos). */
   readonly busqueda = signal('');
 
   /** Morosos que coinciden con la búsqueda, ordenados de más a menos cuotas pendientes. */
@@ -64,7 +62,12 @@ export class MorososAdminPage implements OnInit {
       .sort((a, b) => b.cuotasPendientes - a.cuotasPendientes);
   });
 
-  /** Suma de las cuotas pendientes de los morosos de esta página (reduce). */
+  // --- Paginación (en el cliente) ---
+  // Se traen todos los morosos del periodo y se pagina DESPUÉS de buscar,
+  // así la búsqueda encuentra socios de cualquier página.
+  readonly paginacion = crearPaginacion(this.morososFiltrados);
+
+  /** Suma de las cuotas pendientes de todos los morosos del periodo (reduce). */
   readonly totalCuotasPendientes = computed(() =>
     this.morosos().reduce((total, moroso) => total + moroso.cuotasPendientes, 0),
   );
@@ -76,24 +79,21 @@ export class MorososAdminPage implements OnInit {
   }
 
   /**
-   * Pide a la API una página de morosos del periodo elegido
-   * (mes, año, página y tamaño van como parámetros de la URL).
-   * @param pagina Número de página (empieza en 0).
+   * Pide a la API todos los morosos del periodo elegido
+   * (la paginación se hace después en el cliente).
    */
-  cargarMorosos(pagina = 0): void {
+  cargarMorosos(): void {
     this.cargando.set(true);
     this.error.set('');
-    this.socioService.listarMorosos(this.mes(), this.anio(), pagina).subscribe({
+    this.paginacion.reiniciar();
+    this.socioService.listarMorosos(this.mes(), this.anio(), 0, TAM_TODO).subscribe({
       next: resp => {
         this.morosos.set(resp.content);
-        this.pagina.set(resp.number);
-        this.totalPaginas.set(resp.totalPages);
         this.totalMorosos.set(resp.totalElements);
         this.cargando.set(false);
       },
       error: (_response: HttpErrorResponse) => {
         this.morosos.set([]);
-        this.totalPaginas.set(0);
         this.totalMorosos.set(0);
         this.error.set('No se han podido cargar los socios morosos.');
         this.cargando.set(false);
@@ -110,6 +110,28 @@ export class MorososAdminPage implements OnInit {
     const valor = Number(anio);
     if (Number.isInteger(valor) && valor > 2000) {
       this.anio.set(valor);
+      this.cargarMorosos();
+    }
+  }
+
+  cambiarBusqueda(texto: string): void {
+    this.busqueda.set(texto);
+    this.paginacion.reiniciar();
+  }
+
+  /** Año actual (para restaurar el campo del año al limpiar). */
+  protected readonly anioActual = new Date().getFullYear();
+
+  /** Vuelve al mes y año actuales y quita la búsqueda. */
+  limpiarFiltros(): void {
+    const hoy = new Date();
+    const cambiaPeriodo = this.mes() !== hoy.getMonth() + 1 || this.anio() !== hoy.getFullYear();
+    this.mes.set(hoy.getMonth() + 1);
+    this.anio.set(hoy.getFullYear());
+    this.busqueda.set('');
+    this.paginacion.reiniciar();
+    // Solo se vuelve a pedir a la API si el periodo era otro
+    if (cambiaPeriodo) {
       this.cargarMorosos();
     }
   }

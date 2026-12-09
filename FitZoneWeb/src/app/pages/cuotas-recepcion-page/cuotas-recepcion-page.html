@@ -18,6 +18,7 @@
       <!-- Buscador -->
       <div class="search-container">
         <input
+          #buscador
           type="text"
           class="search-input"
           placeholder="Buscar socio..."
@@ -28,7 +29,7 @@
       <div class="filters-container">
         <label>
           <span>Mes</span>
-          <select [value]="mesSeleccionado() ?? ''" (change)="mesSeleccionado.set($any($event.target).value ? +$any($event.target).value : null)">
+          <select [value]="mesSeleccionado() ?? ''" (change)="cambiarMes($any($event.target).value)">
             <option value="">Todos los meses</option>
             @for (mes of meses; track mes.valor) {
               <option [value]="mes.valor">{{ mes.nombre }}</option>
@@ -38,7 +39,7 @@
 
         <label>
           <span>Año</span>
-          <select [value]="anioSeleccionado() ?? ''" (change)="anioSeleccionado.set($any($event.target).value ? +$any($event.target).value : null)">
+          <select [value]="anioSeleccionado() ?? ''" (change)="cambiarAnio($any($event.target).value)">
             <option value="">Todos los años</option>
             @for (anio of aniosDisponibles(); track anio) {
               <option [value]="anio">{{ anio }}</option>
@@ -46,7 +47,7 @@
           </select>
         </label>
 
-        <button type="button" class="btn-limpiar" (click)="limpiarFiltros()">Limpiar filtros</button>
+        <button type="button" class="btn-limpiar" (click)="buscador.value = ''; limpiarFiltros()">Limpiar filtros</button>
       </div>
 
       <!-- Tabla de Cuotas -->
@@ -66,7 +67,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (cuota of cuotasFiltradas(); track cuota.id) {
+            @for (cuota of paginacion.elementos(); track cuota.id) {
               <tr>
                 <td data-label="Socio" class="celda-titulo text-secondary font-mono">{{ cuota.nombreSocio }} {{ cuota.apellidoSocio }}</td>
                 <td data-label="DNI" class="text-secondary font-mono">{{ cuota.dniSocio }}</td>
@@ -104,12 +105,11 @@
             }
           </tbody>
         </table>
-        <!-- Paginación (componente reutilizable). Mes y año filtran la página que se ve -->
+        <!-- Paginación (componente reutilizable), en el cliente después de filtrar -->
         <app-paginador
-          [pagina]="pagina()"
-          [totalPaginas]="totalPaginas()"
-          [deshabilitado]="cargando()"
-          (cambiarPagina)="cargarPagina($event)" />
+          [pagina]="paginacion.pagina()"
+          [totalPaginas]="paginacion.totalPaginas()"
+          (cambiarPagina)="paginacion.irA($event)" />
       </div>
     </main>
   </div>

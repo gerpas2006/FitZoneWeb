@@ -76,10 +76,13 @@
               </select>
               <input type="number" class="filter-input-year" [value]="anioFiltro()"
                 (change)="cambiarAnioFiltro($any($event.target).value)" />
+              <button type="button" class="btn-limpiar" (click)="buscador.value = ''; limpiarFiltros()">
+                Limpiar filtros
+              </button>
             </div>
           </div>
 
-          <input type="search" class="search-input" placeholder="Buscar socio..."
+          <input #buscador type="search" class="search-input" placeholder="Buscar socio..."
             (keyup.enter)="buscarCuota($any($event.target).value)" />
 
           @if (cargando()) {
@@ -88,7 +91,7 @@
             <p class="report-message">No se han podido cargar las cuotas.</p>
           } @else {
             <div class="cuotas-list">
-              @for (cuota of cuotasFiltradas(); track cuota.id) {
+              @for (cuota of paginacion.elementos(); track cuota.id) {
                 <div class="cuota-item">
                   <div class="user-info">
                     <span class="user-name">{{ cuota.nombreSocio }} {{ cuota.apellidoSocio }}</span>
@@ -116,10 +119,9 @@
             </div>
             <!-- Paginación (componente reutilizable) -->
             <app-paginador
-              [pagina]="pagina()"
-              [totalPaginas]="totalPaginas()"
-              [deshabilitado]="cargando()"
-              (cambiarPagina)="cargarCuotas($event)" />
+              [pagina]="paginacion.pagina()"
+              [totalPaginas]="paginacion.totalPaginas()"
+              (cambiarPagina)="paginacion.irA($event)" />
           }
         </div>
       </div>

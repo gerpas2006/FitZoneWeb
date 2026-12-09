@@ -119,3 +119,20 @@ body {
 		bottom: calc(84px + env(safe-area-inset-bottom)) !important;
 	}
 }
+
+/* Botón "Limpiar filtros" (se usa en los listados con filtros) */
+.btn-limpiar {
+	height: 36px;
+	padding: 0 14px;
+	background-color: transparent;
+	border: 1px solid #c8441b;
+	border-radius: 4px;
+	color: #c8441b;
+	cursor: pointer;
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+.btn-limpiar:hover {
+	background-color: #fff0e9;
+}

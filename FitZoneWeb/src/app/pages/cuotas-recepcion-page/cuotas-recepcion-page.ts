@@ -7,6 +7,7 @@ import { MenuRecepcion } from '../../layouts/menu-recepcion/menu-recepcion';
 import { CuotaResponseDto } from '../../dto/cuotaResponse.dto';
 import { CuotaService } from '../../service/cuota.service';
 import { Paginador } from '../../components/paginador/paginador';
+import { crearPaginacion, TAM_TODO } from '../../utils/paginacion';
 
 @Component({
   imports: [MenuAdmin, CommonModule, MenuRecepcion, AdminHeader, Paginador],
@@ -20,9 +21,6 @@ export class CuotasRecepcionPage implements OnInit {
 
   cuotas = signal<CuotaResponseDto[]>([]);
 
-  // --- Paginación (la hace el servidor) ---
-  pagina = signal(0);
-  totalPaginas = signal(0);
   totalCuotas = signal(0);
   cargando = signal(false);
   /** Nombre buscado; vacío = todas las cuotas. Se mantiene al cambiar de página. */
@@ -42,6 +40,11 @@ export class CuotasRecepcionPage implements OnInit {
       return coincideMes && coincideAnio;
     })
   );
+
+  // --- Paginación (en el cliente) ---
+  // Se traen todas las cuotas y se pagina DESPUÉS de filtrar por mes y año,
+  // para que ninguna página se quede vacía por tener cuotas de otro periodo.
+  readonly paginacion = crearPaginacion(this.cuotasFiltradas);
 
   aniosDisponibles = computed(() =>
     [...new Set(this.cuotas().map(cuota => cuota.anio))].sort((a, b) => b - a)
@@ -71,45 +74,59 @@ export class CuotasRecepcionPage implements OnInit {
   /** Carga la primera página de todas las cuotas (sin búsqueda). */
   getCuotas(): void {
     this.terminoBusqueda = '';
-    this.cargarPagina(0);
+    this.cargarCuotas();
   }
 
   /** Busca las cuotas de un socio por nombre y muestra la primera página. */
   buscarCuota(nombreSocio: string): void {
     this.terminoBusqueda = nombreSocio.trim().normalize('NFC');
-    this.cargarPagina(0);
+    this.cargarCuotas();
   }
 
   /**
-   * Pide a la API una página: de todas las cuotas o de la búsqueda actual.
-   * @param pagina Número de página (empieza en 0).
+   * Pide a la API todas las cuotas o todas las de la búsqueda actual.
+   * La paginación se hace después en el cliente, sobre la lista ya filtrada.
    */
-  cargarPagina(pagina: number): void {
+  private cargarCuotas(): void {
     const peticion = this.terminoBusqueda
-      ? this.cuotaService.buscarCuotaSocio(this.terminoBusqueda, pagina)
-      : this.cuotaService.listarTodasLasCuotas(pagina);
+      ? this.cuotaService.buscarCuotaSocio(this.terminoBusqueda, 0, TAM_TODO)
+      : this.cuotaService.listarTodasLasCuotas(0, TAM_TODO);
 
+    this.paginacion.reiniciar();
     this.cargando.set(true);
     peticion.subscribe({
       next: resp => {
         this.cuotas.set(resp.content);
-        this.pagina.set(resp.number);
-        this.totalPaginas.set(resp.totalPages);
         this.totalCuotas.set(resp.totalElements);
         this.cargando.set(false);
       },
       error: () => {
         this.cuotas.set([]);
-        this.totalPaginas.set(0);
         this.totalCuotas.set(0);
         this.cargando.set(false);
       },
     });
   }
 
+  /** Quita el mes, el año y la búsqueda por socio. */
   limpiarFiltros(): void {
     this.mesSeleccionado.set(null);
     this.anioSeleccionado.set(null);
+    this.paginacion.reiniciar();
+    // Solo se vuelve a pedir a la API si había una búsqueda aplicada
+    if (this.terminoBusqueda) {
+      this.getCuotas();
+    }
+  }
+
+  cambiarMes(valor: string): void {
+    this.mesSeleccionado.set(valor ? Number(valor) : null);
+    this.paginacion.reiniciar();
+  }
+
+  cambiarAnio(valor: string): void {
+    this.anioSeleccionado.set(valor ? Number(valor) : null);
+    this.paginacion.reiniciar();
   }
 
   solicitarConfirmacionPago(cuota: CuotaResponseDto): void {

@@ -7,6 +7,7 @@ import { CuotaService } from '../../service/cuota.service';
 import { GenerarCuotasResponse } from '../../dto/generarCuotasResponse.dto';
 import { KpiCard } from '../../components/kpi-card/kpi-card';
 import { Paginador } from '../../components/paginador/paginador';
+import { crearPaginacion, TAM_TODO } from '../../utils/paginacion';
 
 @Component({
   imports: [CommonModule, MenuAdmin, AdminHeader, KpiCard, Paginador],
@@ -35,10 +36,6 @@ export class CuotasAdminPage implements OnInit {
   readonly errorGeneracion = signal('');
   readonly mensajeGeneracion = signal<GenerarCuotasResponse | null>(null);
 
-  // --- Paginación (la hace el servidor; las más recientes primero) ---
-  // El mes, el año y los KPI se aplican sobre la página que se está viendo.
-  readonly pagina = signal(0);
-  readonly totalPaginas = signal(0);
 // Signals de pago
   readonly pagandoId = signal<string | null>(null);
   readonly errorPago = signal('');
@@ -60,6 +57,12 @@ export class CuotasAdminPage implements OnInit {
 
   readonly pagadas = computed(() => this.cuotasFiltradas().filter(cuota => cuota.estadoCuota.toLocaleLowerCase() === 'pagada').length);
   readonly pendientes = computed(() => this.cuotasFiltradas().length - this.pagadas());
+
+  // --- Paginación (en el cliente) ---
+  // Se traen todas las cuotas y se pagina DESPUÉS de filtrar por mes y año.
+  // Si se paginara en el servidor, una página podía quedarse vacía porque
+  // sus cuotas eran de otro mes (por ejemplo, la página 3 no mostraba nada).
+  readonly paginacion = crearPaginacion(this.cuotasFiltradas);
 
   constructor(private cuotaService: CuotaService) {}
 
@@ -86,27 +89,24 @@ export class CuotasAdminPage implements OnInit {
   }
 
   /**
-   * Pide a la API una página: de todas las cuotas o, si hay búsqueda, de las de ese socio.
-   * @param pagina Número de página (empieza en 0).
+   * Pide a la API todas las cuotas o, si hay búsqueda, todas las de ese socio.
+   * La paginación se hace después en el cliente, sobre la lista ya filtrada.
    */
-  cargarCuotas(pagina = 0): void {
+  cargarCuotas(): void {
     const termino = this.busqueda();
     const peticion = termino
-      ? this.cuotaService.buscarCuotaSocio(termino, pagina)
-      : this.cuotaService.listarTodasLasCuotas(pagina);
+      ? this.cuotaService.buscarCuotaSocio(termino, 0, TAM_TODO)
+      : this.cuotaService.listarTodasLasCuotas(0, TAM_TODO);
 
     this.cargando.set(true);
     this.error.set(false);
     peticion.subscribe({
       next: resp => {
         this.cuotas.set(resp.content);
-        this.pagina.set(resp.number);
-        this.totalPaginas.set(resp.totalPages);
         this.cargando.set(false);
       },
       error: () => {
         this.cuotas.set([]);
-        this.totalPaginas.set(0);
         this.error.set(true);
         this.cargando.set(false);
       },
@@ -116,7 +116,8 @@ export class CuotasAdminPage implements OnInit {
   /** Busca por nombre de socio (vacío = todas) y vuelve a la primera página. */
   buscarCuota(nombre: string): void {
     this.busqueda.set(nombre.trim().normalize('NFC'));
-    this.cargarCuotas(0);
+    this.paginacion.reiniciar();
+    this.cargarCuotas();
   }
 
   generarCuotas(): void {
@@ -150,10 +151,25 @@ export class CuotasAdminPage implements OnInit {
 
   cambiarMesFiltro(mes: string): void {
     this.mesFiltro.set(Number(mes));
+    this.paginacion.reiniciar();
   }
 
   cambiarAnioFiltro(anio: string): void {
     this.anioFiltro.set(Number(anio));
+    this.paginacion.reiniciar();
+  }
+
+  /** Vuelve al mes y año actuales y quita la búsqueda por socio. */
+  limpiarFiltros(): void {
+    const hoy = new Date();
+    this.mesFiltro.set(hoy.getMonth() + 1);
+    this.anioFiltro.set(hoy.getFullYear());
+    this.paginacion.reiniciar();
+    // Solo se vuelve a pedir a la API si había una búsqueda aplicada
+    if (this.busqueda()) {
+      this.busqueda.set('');
+      this.cargarCuotas();
+    }
   }
 
   cambiarMesGeneracion(mes: string): void {

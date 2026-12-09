@@ -14,41 +14,75 @@
 
       <hr class="divider" />
 
-      <!-- Textos de Encabezado -->
-      <span class="section-tag">ACCESO DE MIEMBROS</span>
-      <h1 class="main-title">BIENVENIDO A FITZONE</h1>
-      <p class="description">Identifícate para entrar en tu zona del gimnasio.</p>
+      @if (!modoRecuperar) {
+        <!-- Textos de Encabezado -->
+        <span class="section-tag">ACCESO DE MIEMBROS</span>
+        <h1 class="main-title">BIENVENIDO A FITZONE</h1>
+        <p class="description">Identifícate para entrar en tu zona del gimnasio.</p>
 
-      <!-- Formulario de Acceso -->
-      <form class="login-form" (ngSubmit)="onSubmit()" #loginForm="ngForm">
-        <div class="form-group">
-          <label for="usuario">USUARIO</label>
-          <input type="text" id="usuario" name="username" [(ngModel)]="credentials.username" autocomplete="username" required />
-        </div>
-
-        <div class="form-group">
-          <label for="password">CONTRASEÑA</label>
-          <div class="password-input-container">
-            <input [type]="showPassword ? 'text' : 'password'" id="password" name="password" [(ngModel)]="credentials.password" autocomplete="current-password" required />
-            <button
-              type="button"
-              class="password-toggle"
-              [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
-              [attr.title]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
-              (click)="showPassword = !showPassword">
-              {{ showPassword ? 'OCULTAR' : 'MOSTRAR' }}
-            </button>
+        <!-- Formulario de Acceso -->
+        <form class="login-form" (ngSubmit)="onSubmit()" #loginForm="ngForm">
+          <div class="form-group">
+            <label for="usuario">USUARIO</label>
+            <input type="text" id="usuario" name="username" [(ngModel)]="credentials.username" autocomplete="username" required />
           </div>
-        </div>
 
-        @if (errorMessage) {
-          <p class="error-message" role="alert">{{ errorMessage }}</p>
-        }
+          <div class="form-group">
+            <label for="password">CONTRASEÑA</label>
+            <div class="password-input-container">
+              <input [type]="showPassword ? 'text' : 'password'" id="password" name="password" [(ngModel)]="credentials.password" autocomplete="current-password" required />
+              <button
+                type="button"
+                class="password-toggle"
+                [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+                [attr.title]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+                (click)="showPassword = !showPassword">
+                {{ showPassword ? 'OCULTAR' : 'MOSTRAR' }}
+              </button>
+            </div>
+          </div>
 
-        <button type="submit" class="btn-submit" [disabled]="loading || loginForm.invalid">
-          {{ loading ? 'ENTRANDO...' : 'ENTRAR' }}
-        </button>
-      </form>
+          @if (errorMessage) {
+            <p class="error-message" role="alert">{{ errorMessage }}</p>
+          }
+
+          <button type="submit" class="btn-submit" [disabled]="loading || loginForm.invalid">
+            {{ loading ? 'ENTRANDO...' : 'ENTRAR' }}
+          </button>
+
+          <button type="button" class="forgot-link" (click)="abrirRecuperar()">
+            ¿HAS OLVIDADO TU CONTRASEÑA?
+          </button>
+        </form>
+      } @else {
+        <!-- Recuperar contraseña -->
+        <span class="section-tag">RECUPERAR CONTRASEÑA</span>
+        <h1 class="main-title">¿OLVIDASTE TU CONTRASEÑA?</h1>
+        <p class="description">Introduce el correo con el que te registraste y te enviaremos una contraseña nueva.</p>
+
+        <form class="login-form" (ngSubmit)="onRecuperar()" #recuperarForm="ngForm">
+          <div class="form-group">
+            <label for="email-recuperar">CORREO ELECTRÓNICO</label>
+            <input type="email" id="email-recuperar" name="email" [(ngModel)]="emailRecuperar" autocomplete="email" required email />
+          </div>
+
+          @if (recuperarError) {
+            <p class="error-message" role="alert">{{ recuperarError }}</p>
+          }
+
+          @if (recuperarExito) {
+            <p class="success-message" role="status">{{ recuperarExito }}</p>
+          }
+
+          <button type="submit" class="btn-submit" [disabled]="recuperando || recuperarForm.invalid">
+            {{ recuperando ? 'ENVIANDO...' : 'ENVIAR NUEVA CONTRASEÑA' }}
+          </button>
+
+          <button type="button" class="forgot-link" (click)="volverAlLogin()">
+            ← VOLVER AL LOGIN
+          </button>
+        </form>
+      }
 
       <a routerLink="/inicio" class="back-link">← VOLVER AL INICIO</a>
     </div>

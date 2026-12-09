@@ -17,7 +17,7 @@
       <!-- Resumen del periodo con el componente reutilizable KpiCard -->
       <div class="kpi-grid">
         <app-kpi-card [valor]="totalMorosos()" etiqueta="SOCIOS MOROSOS" color="rojo" />
-        <app-kpi-card [valor]="totalCuotasPendientes()" etiqueta="CUOTAS PENDIENTES (PÁGINA)" color="ambar" />
+        <app-kpi-card [valor]="totalCuotasPendientes()" etiqueta="CUOTAS PENDIENTES" color="ambar" />
       </div>
 
       <div class="card list-card">
@@ -30,14 +30,17 @@
                 <option [value]="i + 1" [selected]="i + 1 === mes()">{{ nombre }}</option>
               }
             </select>
-            <input type="number" class="filter-input-year" aria-label="Año" [value]="anio()"
+            <input #anioInput type="number" class="filter-input-year" aria-label="Año" [value]="anio()"
               (change)="cambiarAnio($any($event.target).value)" />
+            <button type="button" class="btn-limpiar" (click)="anioInput.value = '' + anioActual; limpiarFiltros()">
+              Limpiar filtros
+            </button>
           </div>
         </div>
 
         <!-- Búsqueda en cliente sobre la lista ya cargada -->
-        <input type="search" class="search-input" placeholder="Filtrar esta página por nombre o DNI..."
-          (input)="busqueda.set($any($event.target).value)" />
+        <input type="search" class="search-input" placeholder="Filtrar por nombre o DNI..."
+          [value]="busqueda()" (input)="cambiarBusqueda($any($event.target).value)" />
 
         @if (cargando() || error()) {
           <app-estado-carga
@@ -47,7 +50,7 @@
             (reintentar)="cargarMorosos()" />
         } @else {
           <div class="cuotas-list">
-            @for (moroso of morososFiltrados(); track moroso.id) {
+            @for (moroso of paginacion.elementos(); track moroso.id) {
               <div class="cuota-item">
                 <div class="user-info">
                   <span class="user-name">{{ moroso.nombre }} {{ moroso.apellidos }}</span>
@@ -73,10 +76,9 @@
       </div>
       <!-- Paginación (componente reutilizable) -->
       <app-paginador
-        [pagina]="pagina()"
-        [totalPaginas]="totalPaginas()"
-        [deshabilitado]="cargando()"
-        (cambiarPagina)="cargarMorosos($event)" />
+        [pagina]="paginacion.pagina()"
+        [totalPaginas]="paginacion.totalPaginas()"
+        (cambiarPagina)="paginacion.irA($event)" />
     </main>
   </div>
 </div>

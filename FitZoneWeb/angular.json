@@ -32,7 +32,7 @@
             "server": "src/main.server.ts",
             "outputMode": "server",
             "security": {
-              "allowedHosts": []
+              "allowedHosts": [".ngrok-free.app", ".ngrok-free.dev", ".ngrok.app", ".ngrok.dev"]
             },
             "ssr": {
               "entry": "src/server.ts"
@@ -80,6 +80,10 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": {
+            "proxyConfig": "proxy.conf.json",
+            "allowedHosts": [".ngrok-free.app", ".ngrok-free.dev", ".ngrok.app", ".ngrok.dev"]
+          },
           "configurations": {
             "production": {
               "buildTarget": "FitZoneWeb:build:production"

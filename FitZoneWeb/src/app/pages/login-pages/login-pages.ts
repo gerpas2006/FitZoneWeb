@@ -23,6 +23,60 @@ export class LoginPages {
   protected errorMessage = '';
   protected showPassword = false;
 
+  // Recuperar contraseña
+  protected modoRecuperar = false;
+  protected emailRecuperar = '';
+  protected recuperando = false;
+  protected recuperarError = '';
+  protected recuperarExito = '';
+
+  protected abrirRecuperar(): void {
+    this.modoRecuperar = true;
+    this.emailRecuperar = '';
+    this.recuperarError = '';
+    this.recuperarExito = '';
+    this.errorMessage = '';
+  }
+
+  protected volverAlLogin(): void {
+    this.modoRecuperar = false;
+    this.recuperarError = '';
+    this.recuperarExito = '';
+  }
+
+  protected onRecuperar(): void {
+    const email = this.emailRecuperar.trim();
+    if (!email) {
+      this.recuperarError = 'Introduce tu correo electrónico.';
+      return;
+    }
+
+    this.recuperando = true;
+    this.recuperarError = '';
+    this.recuperarExito = '';
+
+    this.usuarioService.recuperarPassword(email).subscribe({
+      next: (response) => {
+        this.recuperando = false;
+        this.recuperarExito = response.message
+          ?? 'Te hemos enviado un correo con tu nueva contraseña.';
+      },
+      error: (error: { status?: number; error?: { message?: string } }) => {
+        this.recuperando = false;
+        if (error.status === 404) {
+          this.recuperarError = 'No existe ningún socio registrado con ese correo.';
+        } else if (error.status === 400) {
+          this.recuperarError = 'El correo no tiene un formato válido.';
+        } else if (error.status === 503) {
+          this.recuperarError = error.error?.message
+            ?? 'No se ha podido enviar el correo. Inténtalo más tarde.';
+        } else {
+          this.recuperarError = 'No se ha podido conectar con el servidor.';
+        }
+      },
+    });
+  }
+
   protected onSubmit(): void {
     if (!this.credentials.username.trim() || !this.credentials.password) {
       this.errorMessage = 'Introduce tu usuario y contraseña.';

@@ -19,16 +19,17 @@
       <input
         type="search"
         class="search-input"
-        placeholder="Filtrar esta página por nombre o usuario..."
+        placeholder="Filtrar por nombre o usuario..."
         [value]="busqueda()"
-        (input)="busqueda.set($any($event.target).value)"
+        (input)="cambiarBusqueda($any($event.target).value)"
       />
-      <select class="filter-select" [value]="rolFiltro()" (change)="rolFiltro.set($any($event.target).value)">
+      <select class="filter-select" [value]="rolFiltro()" (change)="cambiarRol($any($event.target).value)">
         <option value="">Todos los roles</option>
         @for (rol of roles; track rol) {
           <option [value]="rol">{{ rol }}</option>
         }
       </select>
+      <button type="button" class="btn-limpiar" (click)="limpiarFiltros()">Limpiar filtros</button>
     </div>
 
     <!-- Tabla de usuarios -->
@@ -52,7 +53,7 @@
               <td colspan="4" class="text-secondary empty-state">No se han podido cargar los usuarios.</td>
             </tr>
           } @else {
-            @for (usuario of usuariosFiltrados(); track usuario.id) {
+            @for (usuario of paginacion.elementos(); track usuario.id) {
               <tr>
                 <td data-label="Usuario" class="celda-titulo text-secondary">{{ usuario.username }}</td>
                 <td data-label="Nombre" class="font-bold">{{ usuario.nombre }} {{ usuario.apellidos }}</td>
@@ -71,10 +72,9 @@
 
     <!-- Paginación (componente reutilizable) -->
     <app-paginador
-      [pagina]="pagina()"
-      [totalPaginas]="totalPaginas()"
-      [deshabilitado]="cargando()"
-      (cambiarPagina)="listarUsuarios($event)" />
+      [pagina]="paginacion.pagina()"
+      [totalPaginas]="paginacion.totalPaginas()"
+      (cambiarPagina)="paginacion.irA($event)" />
   </main>
 
   <!-- Botón flotante de ayuda -->

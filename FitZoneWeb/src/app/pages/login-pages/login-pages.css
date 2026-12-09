@@ -234,3 +234,32 @@
     padding: 28px 20px 32px;
   }
 }
+
+/* ---------- Recuperar contraseña ---------- */
+.forgot-link {
+  align-self: center;
+  border: none;
+  background: transparent;
+  color: #cb461c;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.forgot-link:hover {
+  text-decoration: underline;
+}
+
+.forgot-link:focus-visible {
+  outline: 2px solid #cb461c;
+  outline-offset: 2px;
+}
+
+.success-message {
+  margin: 0;
+  color: #1e7a3c;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
