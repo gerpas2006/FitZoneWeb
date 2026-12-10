@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit, inject, input, output } from '@angular/core';
+import { Component, HostListener, OnInit, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { PlanResponseDto } from '../../dto/planResponse.dto';
@@ -41,20 +41,21 @@ export class RegistroPage implements OnInit {
 
 	/** Datos del formulario, enlazados con [(ngModel)]. Incluye los campos de usuario y de socio. */
 	protected readonly datos: DatosSocio = this.datosVacios();
-	protected planes: PlanResponseDto[] = [];
-	protected cargando = false;
+	// Signals: la app no usa zone.js y la vista solo se repinta sola si cambia un signal
+	protected readonly planes = signal<PlanResponseDto[]>([]);
+	protected readonly cargando = signal(false);
 	/** Mensaje de error general (normalmente el que devuelve el servidor). */
-	protected error = '';
-	protected exito = '';
+	protected readonly error = signal('');
+	protected readonly exito = signal('');
 	/** Pasa a true al pulsar "Registrar": a partir de ahí se marcan los campos incorrectos. */
-	protected enviado = false;
+	protected readonly enviado = signal(false);
 
 	ngOnInit(): void {
 		// Los planes solo hacen falta para dar de alta a un socio
 		if (this.esRegistroSocio()) {
 			this.planService.listarPlanes().subscribe({
-				next: (planes) => (this.planes = planes),
-				error: () => (this.error = 'No se pudieron cargar los planes.'),
+				next: (planes) => this.planes.set(planes),
+				error: () => this.error.set('No se pudieron cargar los planes.'),
 			});
 		}
 	}
@@ -74,7 +75,7 @@ export class RegistroPage implements OnInit {
 	 * La validación la hace el propio objeto con validar() (Usuario o Socio).
 	 */
 	protected errorDe(campo: CampoSocio): string | undefined {
-		return this.enviado ? this.crearUsuario().validar()[campo] : undefined;
+		return this.enviado() ? this.crearUsuario().validar()[campo] : undefined;
 	}
 
 	protected cerrarFormulario(): void {
@@ -96,32 +97,32 @@ export class RegistroPage implements OnInit {
 
 	/** Crea el Usuario o Socio, lo valida y, si es correcto, lo envía a la API. */
 	protected onSubmit(): void {
-		this.enviado = true;
-		this.error = '';
-		this.exito = '';
+		this.enviado.set(true);
+		this.error.set('');
+		this.exito.set('');
 
 		const nuevoUsuario = this.crearUsuario();
 
 		// Si hay algún campo incorrecto no se hace la petición
 		if (!nuevoUsuario.esValido()) {
-			this.error = 'Revisa los campos marcados en rojo.';
+			this.error.set('Revisa los campos marcados en rojo.');
 			return;
 		}
 
-		this.cargando = true;
+		this.cargando.set(true);
 
 		// El servicio no necesita saber si es un Usuario o un Socio (polimorfismo)
 		this.usuarioService.registrar(nuevoUsuario).subscribe({
 			next: () => {
-				this.cargando = false;
-				this.enviado = false;
-				this.exito = nuevoUsuario.mensajeRegistro();
+				this.cargando.set(false);
+				this.enviado.set(false);
+				this.exito.set(nuevoUsuario.mensajeRegistro());
 				this.registrado.emit();
 				this.vaciarFormulario();
 			},
 			error: (response: HttpErrorResponse) => {
-				this.cargando = false;
-				this.error = this.getErrorMessage(response);
+				this.cargando.set(false);
+				this.error.set(this.getErrorMessage(response));
 			},
 		});
 	}

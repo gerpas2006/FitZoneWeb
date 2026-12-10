@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { UsuarioLoginDto } from '../../dto/usuarioLogin.dto';
@@ -19,59 +19,62 @@ export class LoginPages {
     username: '',
     password: '',
   };
-  protected loading = false;
-  protected errorMessage = '';
-  protected showPassword = false;
+  // La app no usa zone.js: el estado que cambia dentro de subscribe() tiene que ser
+  // un signal para que la vista se actualice sola al llegar la respuesta.
+  protected readonly loading = signal(false);
+  protected readonly errorMessage = signal('');
+  /** Mensaje informativo en la pantalla de login (p. ej. tras recuperar la contraseña). */
+  protected readonly infoMessage = signal('');
+  protected readonly showPassword = signal(false);
 
   // Recuperar contraseña
-  protected modoRecuperar = false;
+  protected readonly modoRecuperar = signal(false);
   protected emailRecuperar = '';
-  protected recuperando = false;
-  protected recuperarError = '';
-  protected recuperarExito = '';
+  protected readonly recuperando = signal(false);
+  protected readonly recuperarError = signal('');
 
   protected abrirRecuperar(): void {
-    this.modoRecuperar = true;
+    this.modoRecuperar.set(true);
     this.emailRecuperar = '';
-    this.recuperarError = '';
-    this.recuperarExito = '';
-    this.errorMessage = '';
+    this.recuperarError.set('');
+    this.errorMessage.set('');
+    this.infoMessage.set('');
   }
 
   protected volverAlLogin(): void {
-    this.modoRecuperar = false;
-    this.recuperarError = '';
-    this.recuperarExito = '';
+    this.modoRecuperar.set(false);
+    this.recuperarError.set('');
   }
 
   protected onRecuperar(): void {
     const email = this.emailRecuperar.trim();
     if (!email) {
-      this.recuperarError = 'Introduce tu correo electrónico.';
+      this.recuperarError.set('Introduce tu correo electrónico.');
       return;
     }
 
-    this.recuperando = true;
-    this.recuperarError = '';
-    this.recuperarExito = '';
+    this.recuperando.set(true);
+    this.recuperarError.set('');
 
     this.usuarioService.recuperarPassword(email).subscribe({
       next: (response) => {
-        this.recuperando = false;
-        this.recuperarExito = response.message
-          ?? 'Te hemos enviado un correo con tu nueva contraseña.';
+        this.recuperando.set(false);
+        // Correo enviado: se vuelve directamente al login mostrando el aviso
+        this.volverAlLogin();
+        this.infoMessage.set(response?.message
+          ?? 'Te hemos enviado un correo con tu nueva contraseña.');
       },
       error: (error: { status?: number; error?: { message?: string } }) => {
-        this.recuperando = false;
+        this.recuperando.set(false);
         if (error.status === 404) {
-          this.recuperarError = 'No existe ningún socio registrado con ese correo.';
+          this.recuperarError.set('No existe ningún socio registrado con ese correo.');
         } else if (error.status === 400) {
-          this.recuperarError = 'El correo no tiene un formato válido.';
+          this.recuperarError.set('El correo no tiene un formato válido.');
         } else if (error.status === 503) {
-          this.recuperarError = error.error?.message
-            ?? 'No se ha podido enviar el correo. Inténtalo más tarde.';
+          this.recuperarError.set(error.error?.message
+            ?? 'No se ha podido enviar el correo. Inténtalo más tarde.');
         } else {
-          this.recuperarError = 'No se ha podido conectar con el servidor.';
+          this.recuperarError.set('No se ha podido conectar con el servidor.');
         }
       },
     });
@@ -79,19 +82,20 @@ export class LoginPages {
 
   protected onSubmit(): void {
     if (!this.credentials.username.trim() || !this.credentials.password) {
-      this.errorMessage = 'Introduce tu usuario y contraseña.';
+      this.errorMessage.set('Introduce tu usuario y contraseña.');
       return;
     }
 
-    this.loading = true;
-    this.errorMessage = '';
+    this.loading.set(true);
+    this.errorMessage.set('');
+    this.infoMessage.set('');
 
     this.usuarioService.login({
       username: this.credentials.username.trim(),
       password: this.credentials.password,
     }).subscribe({
       next: (response: LoginInterface) => {
-        this.loading = false;
+        this.loading.set(false);
         const roles = Array.isArray(response.roles) ? response.roles : [response.roles];
         const normalizedRoles = roles.map((role) => role.replace(/^ROLE_/, '').toUpperCase());
 
@@ -110,13 +114,13 @@ export class LoginPages {
           return;
         }
 
-        this.errorMessage = 'El usuario no tiene un rol válido.';
+        this.errorMessage.set('El usuario no tiene un rol válido.');
       },
       error: (error: { status?: number }) => {
-        this.loading = false;
-        this.errorMessage = error.status === 401
+        this.loading.set(false);
+        this.errorMessage.set(error.status === 401
           ? 'El usuario o la contraseña no son válidos.'
-          : 'No se ha podido conectar con el servidor.';
+          : 'No se ha podido conectar con el servidor.');
       },
     });
   }

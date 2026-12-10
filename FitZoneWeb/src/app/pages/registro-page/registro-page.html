@@ -72,7 +72,7 @@
             <select id="reg-plan" class="form-select" name="planId" [(ngModel)]="datos.planId"
               [class.is-invalid]="errorDe('planId')">
               <option value="" disabled>Selecciona un plan</option>
-              @for (plan of planes; track plan.id) {
+              @for (plan of planes(); track plan.id) {
                 <option [value]="plan.id">{{ plan.nombre }} · {{ plan.precioMensual }} €/mes</option>
               }
             </select>
@@ -104,13 +104,13 @@
       </div>
 
       <!-- Mensajes de resultado con las alertas de Bootstrap -->
-      @if (error) { <div class="alert alert-danger mt-feedback" role="alert">{{ error }}</div> }
-      @if (exito) { <div class="alert alert-success mt-feedback" role="status">{{ exito }}</div> }
+      @if (error()) { <div class="alert alert-danger mt-feedback" role="alert">{{ error() }}</div> }
+      @if (exito()) { <div class="alert alert-success mt-feedback" role="status">{{ exito() }}</div> }
 
       <div class="form-actions">
         <button type="button" class="btn btn-outline-secondary" (click)="cerrarFormulario()">Cancelar</button>
-        <button type="submit" class="btn btn-primary" [disabled]="cargando || (esRegistroSocio() && planes.length === 0)">
-          @if (cargando) {
+        <button type="submit" class="btn btn-primary" [disabled]="cargando() || (esRegistroSocio() && planes().length === 0)">
+          @if (cargando()) {
             <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
             Guardando…
           } @else {

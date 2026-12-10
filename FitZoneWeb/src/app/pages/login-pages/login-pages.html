@@ -14,7 +14,7 @@
 
       <hr class="divider" />
 
-      @if (!modoRecuperar) {
+      @if (!modoRecuperar()) {
         <!-- Textos de Encabezado -->
         <span class="section-tag">ACCESO DE MIEMBROS</span>
         <h1 class="main-title">BIENVENIDO A FITZONE</h1>
@@ -30,24 +30,28 @@
           <div class="form-group">
             <label for="password">CONTRASEÑA</label>
             <div class="password-input-container">
-              <input [type]="showPassword ? 'text' : 'password'" id="password" name="password" [(ngModel)]="credentials.password" autocomplete="current-password" required />
+              <input [type]="showPassword() ? 'text' : 'password'" id="password" name="password" [(ngModel)]="credentials.password" autocomplete="current-password" required />
               <button
                 type="button"
                 class="password-toggle"
-                [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
-                [attr.title]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
-                (click)="showPassword = !showPassword">
-                {{ showPassword ? 'OCULTAR' : 'MOSTRAR' }}
+                [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+                [attr.title]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+                (click)="showPassword.set(!showPassword())">
+                {{ showPassword() ? 'OCULTAR' : 'MOSTRAR' }}
               </button>
             </div>
           </div>
 
-          @if (errorMessage) {
-            <p class="error-message" role="alert">{{ errorMessage }}</p>
+          @if (infoMessage()) {
+            <p class="success-message" role="status">{{ infoMessage() }}</p>
           }
 
-          <button type="submit" class="btn-submit" [disabled]="loading || loginForm.invalid">
-            {{ loading ? 'ENTRANDO...' : 'ENTRAR' }}
+          @if (errorMessage()) {
+            <p class="error-message" role="alert">{{ errorMessage() }}</p>
+          }
+
+          <button type="submit" class="btn-submit" [disabled]="loading() || loginForm.invalid">
+            {{ loading() ? 'ENTRANDO...' : 'ENTRAR' }}
           </button>
 
           <button type="button" class="forgot-link" (click)="abrirRecuperar()">
@@ -66,16 +70,12 @@
             <input type="email" id="email-recuperar" name="email" [(ngModel)]="emailRecuperar" autocomplete="email" required email />
           </div>
 
-          @if (recuperarError) {
-            <p class="error-message" role="alert">{{ recuperarError }}</p>
+          @if (recuperarError()) {
+            <p class="error-message" role="alert">{{ recuperarError() }}</p>
           }
 
-          @if (recuperarExito) {
-            <p class="success-message" role="status">{{ recuperarExito }}</p>
-          }
-
-          <button type="submit" class="btn-submit" [disabled]="recuperando || recuperarForm.invalid">
-            {{ recuperando ? 'ENVIANDO...' : 'ENVIAR NUEVA CONTRASEÑA' }}
+          <button type="submit" class="btn-submit" [disabled]="recuperando() || recuperarForm.invalid">
+            {{ recuperando() ? 'ENVIANDO...' : 'ENVIAR NUEVA CONTRASEÑA' }}
           </button>
 
           <button type="button" class="forgot-link" (click)="volverAlLogin()">
