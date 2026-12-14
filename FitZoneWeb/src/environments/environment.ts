@@ -5,5 +5,5 @@
 export const environment = {
 	production: true,
 	/** URL base de la API REST (sin barra final). */
-	apiUrl: 'http://localhost:8080/api/v1',
+	apiUrl: 'http://localhost:8082/api/v1',
 };

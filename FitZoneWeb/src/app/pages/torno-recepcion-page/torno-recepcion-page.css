@@ -382,3 +382,59 @@
     padding: 20px 12px;
   }
 }
+
+/* ---------- Aviso de integración con ParkControl ---------- */
+.integracion-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border-left: 4px solid #999999;
+  background: #f4f4f4;
+}
+
+.integracion-estado {
+  font-weight: 800;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.integracion-detalle {
+  font-size: 0.85rem;
+  color: #555555;
+}
+
+.integracion-banner.int-ok {
+  border-left-color: #2f7d4a;
+  background: #eaf6ee;
+}
+.integracion-banner.int-ok .integracion-estado {
+  color: #2f7d4a;
+}
+
+.integracion-banner.int-noaplica {
+  border-left-color: #8a8a8a;
+  background: #f1f1f1;
+}
+.integracion-banner.int-noaplica .integracion-estado {
+  color: #6b6b6b;
+}
+
+.integracion-banner.int-rechazado {
+  border-left-color: #c9892b;
+  background: #fbf2e3;
+}
+.integracion-banner.int-rechazado .integracion-estado {
+  color: #a86a16;
+}
+
+.integracion-banner.int-nodisponible {
+  border-left-color: #b23a2d;
+  background: #fbeae8;
+}
+.integracion-banner.int-nodisponible .integracion-estado {
+  color: #b23a2d;
+}

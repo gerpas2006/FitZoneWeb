@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { AforoResponseDto } from '../dto/aforoResponse.dto';
-import { AccesoResponseDto } from '../dto/accesoResponse.dto';
+import { AccesoResponseDto, AccesoIntegracionResponseDto } from '../dto/accesoResponse.dto';
 import { SocioDentroGymDto } from '../dto/socioDentroGym.dto';
 import { environment } from '../../environments/environment';
 import { PageResponseDto } from '../dto/pageResponse.dto';
@@ -33,8 +33,8 @@ export class AccesoService {
 	 * Registra la entrada de un socio por el torno (POST).
 	 * @param dni DNI del socio; se codifica para usarlo de forma segura en la URL.
 	 */
-	tornoEntrada(dni: string): Observable<AccesoResponseDto> {
-		return this.http.post<AccesoResponseDto>(`${this.URL_BASE}/entrada/${encodeURIComponent(dni)}`, null);
+	tornoEntrada(dni: string): Observable<AccesoIntegracionResponseDto> {
+		return this.http.post<AccesoIntegracionResponseDto>(`${this.URL_BASE}/entrada/${encodeURIComponent(dni)}`, null);
 	}
 
 	/**

@@ -58,6 +58,18 @@
         @if (mensaje() && !error()) {
           <p class="success-message">{{ mensaje() }}</p>
         }
+        @if (integracion(); as integ) {
+          <div
+            class="integracion-banner"
+            [class.int-ok]="integ.estado === 'OK'"
+            [class.int-noaplica]="integ.estado === 'NO_APLICA'"
+            [class.int-rechazado]="integ.estado === 'RECHAZADO'"
+            [class.int-nodisponible]="integ.estado === 'NO_DISPONIBLE'"
+          >
+            <span class="integracion-estado">{{ etiquetaIntegracion(integ.estado) }}</span>
+            <span class="integracion-detalle">{{ integ.detalle }}</span>
+          </div>
+        }
       </div>
 
       <!-- Tarjeta Aforo Actual -->

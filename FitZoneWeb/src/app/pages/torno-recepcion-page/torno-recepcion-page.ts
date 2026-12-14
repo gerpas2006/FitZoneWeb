@@ -7,7 +7,8 @@ import { MenuRecepcion } from '../../layouts/menu-recepcion/menu-recepcion';
 import { AccesoService } from '../../service/acceso.service';
 import { Router } from '@angular/router';
 
-import { AccesoResponseDto } from '../../dto/accesoResponse.dto';
+import { AccesoResponseDto, AccesoIntegracionResponseDto } from '../../dto/accesoResponse.dto';
+import { EstadoIntegracion, ResultadoIntegracionDto } from '../../dto/resultadoIntegracion.dto';
 import { RegistroPage } from '../registro-page/registro-page';
 import { Paginador } from '../../components/paginador/paginador';
 
@@ -30,6 +31,8 @@ export class TornoRecepcionPage implements OnInit {
   error = signal('');
   mensaje = signal('');
   procesando = signal(false);
+  /** Resultado de la bonificación de parking (ParkControl) tras la última entrada. */
+  integracion = signal<ResultadoIntegracionDto | null>(null);
   actividades = signal<AccesoResponseDto[]>([]);
   cargandoActividades = signal(false);
   // Paginación de los accesos recientes (la hace el servidor)
@@ -76,6 +79,7 @@ export class TornoRecepcionPage implements OnInit {
     this.procesando.set(true);
     this.error.set('');
     this.mensaje.set('');
+    this.integracion.set(null);
 
     const peticion = tipo === 'Entrada'
       ? this.accesoService.tornoEntrada(dniNormalizado)
@@ -90,6 +94,10 @@ export class TornoRecepcionPage implements OnInit {
             : acceso.motivoRechazo ?? `No se pudo registrar la ${tipo.toLowerCase()}.`,
         );
         this.error.set(acceso.resultado ? '' : this.mensaje());
+        // Solo la entrada trae el bloque de integración con ParkControl.
+        if (tipo === 'Entrada' && 'integracion' in acceso) {
+          this.integracion.set((acceso as AccesoIntegracionResponseDto).integracion);
+        }
         this.procesando.set(false);
         this.cargarAforo();
       },
@@ -99,6 +107,22 @@ export class TornoRecepcionPage implements OnInit {
         this.procesando.set(false);
       },
     });
+  }
+
+  /** Texto corto del estado de la bonificación de parking, para mostrar al usuario. */
+  etiquetaIntegracion(estado: EstadoIntegracion): string {
+    switch (estado) {
+      case 'OK':
+        return 'Parking bonificado';
+      case 'NO_APLICA':
+        return 'Sin bonificación';
+      case 'RECHAZADO':
+        return 'Parking rechazado';
+      case 'NO_DISPONIBLE':
+        return 'Parking no disponible';
+      default:
+        return estado;
+    }
   }
 
   private cargarAforo(): void {
